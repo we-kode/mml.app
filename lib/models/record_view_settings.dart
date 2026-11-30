@@ -34,4 +34,8 @@ class RecordViewSettings {
 
   /// Converts the current model to a json object/map.
   Map<String, dynamic> toJson() => _$RecordViewSettingsToJson(this);
+
+  /// Converts a map of the model for inserting into db.
+  Map<String, Object?> toMap() =>
+      toJson().map((key, value) => MapEntry(key, value == true ? 1 : 0));
 }
