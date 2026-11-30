@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/horizontal_spacer.dart';
+import 'package:mml_app/components/lazy_list_loader.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and
 /// loading an amount of [take] data.
-typedef LoadDataFunction =
-    Future<ModelList> Function({String? filter, int? offset, int? take});
+typedef LoadDataFunction = Future<ModelList> Function({
+  String? filter,
+  int? offset,
+  int? take,
+});
 
 /// A dialog including a selection list.
 ///
@@ -33,31 +37,22 @@ class AsyncSelectListDialog extends StatefulWidget {
 }
 
 class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
-  /// Initial offset to start loading data from.
-  final int _initialOffset = 0;
+  /// Loader of the lazy loaded items.
+  late final LazyListLoader _loader = LazyListLoader(
+    load: (offset, take) =>
+        widget.loadData(filter: _filter, offset: offset, take: take),
+    onChanged: (apply) {
+      if (mounted) {
+        setState(apply);
+      }
+    },
+  );
 
-  /// Initial amount of data that should be loaded.
-  final int _initialTake = 100;
-
-  /// Delta the [_offset] should be increased or decreased while scrolling and
-  /// lazy loading next/previous data.
-  final int _offsetDelta = 50;
-
-  /// List of lazy loaded items.
-  ModelList? _items;
+  /// Controller of the list and its scrollbar.
+  final ScrollController _scrollController = ScrollController();
 
   /// Filter to send to the sever.
   String? _filter;
-
-  /// Offset to start loading data from.
-  int _offset = 0;
-
-  /// Amount of data that should be loaded starting from [_offset].
-  int _take = 100;
-
-  /// Indicates, whether data is loading and an loading indicator should be
-  /// shown.
-  bool _isLoadingData = true;
 
   /// Identifiers of the selected items in the list.
   List<dynamic> _selectedValues = [];
@@ -82,7 +77,7 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
 
             // List, loading indicator or no data widget.
             Expanded(
-              child: _isLoadingData
+              child: _loader.isLoading
                   ? _createLoadingWidget()
                   : (_items!.totalCount > 0
                         ? _createListViewWidget()
@@ -109,57 +104,22 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
     });
   }
 
-  /// Reloads the data starting from initial offset with initial count.
+  /// Lazy loaded items.
+  ModelList? get _items => _loader.items;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Reloads the data starting from the beginning.
   void _reloadData() {
     if (!mounted) {
       return;
     }
 
-    _offset = _initialOffset;
-    _take = _initialTake;
-
-    _loadData();
-  }
-
-  /// Loads the data for the [_offset] and [_take].
-  ///
-  /// Shows a loading indicator instead of the list during load, if
-  /// [showLoadingOverlay] is true.
-  /// Otherwise the data will be loaded lazy in the background.
-  void _loadData({bool showLoadingOverlay = true}) {
-    if (showLoadingOverlay) {
-      setState(() {
-        _isLoadingData = true;
-      });
-    }
-
-    var dataFuture = widget.loadData(
-      filter: _filter,
-      offset: _offset,
-      take: _take,
-    );
-
-    dataFuture
-        .then((value) {
-          if (!mounted) {
-            return;
-          }
-
-          setState(() {
-            _isLoadingData = false;
-            _items = value;
-          });
-        })
-        .onError((e, _) {
-          if (!mounted) {
-            return;
-          }
-
-          setState(() {
-            _isLoadingData = false;
-            _items = ModelList([], _initialOffset, 0);
-          });
-        });
+    _loader.reload();
   }
 
   /// Creates a loading indicator widget.
@@ -177,7 +137,7 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
           Text(AppLocalizations.of(context)!.noData, softWrap: true),
           horizontalSpacer,
           TextButton.icon(
-            onPressed: _loadData,
+            onPressed: _reloadData,
             icon: const Icon(Symbols.refresh),
             label: Text(AppLocalizations.of(context)!.reload),
           ),
@@ -217,40 +177,22 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
 
   /// Creates the list view widget.
   Widget _createListViewWidget() {
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-      child: ListView.separated(
-        separatorBuilder: (context, index) {
-          return const Divider(height: 1);
-        },
-        itemBuilder: (context, index) {
-          var endNotReached = (_offset + _take) <= _items!.totalCount;
-          var loadNextIndexReached =
-              index == (_offset + _take - (_offsetDelta / 2).ceil());
-          var loadPreviousIndexReached = index == _offset;
-          var beginNotReached = index > 0;
-
-          if (endNotReached && loadNextIndexReached) {
-            _offset = _offset + _offsetDelta;
-            _take = _initialTake + _offsetDelta;
-
-            Future.microtask(() {
-              _loadData(showLoadingOverlay: false);
-            });
-          } else if (beginNotReached && loadPreviousIndexReached) {
-            _offset = _offset - _offsetDelta;
-            _take = _initialTake + _offsetDelta;
-
-            Future.microtask(() {
-              _loadData(showLoadingOverlay: false);
-            });
-          }
-
-          var itemLoaded = index < (_offset + _take) && (index - _offset) >= 0;
-
-          return itemLoaded ? _createListTile(index) : _createLoadingTile();
-        },
-        itemCount: _items?.totalCount ?? 0,
+    return Scrollbar(
+      controller: _scrollController,
+      interactive: true,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: ListView.separated(
+          controller: _scrollController,
+          separatorBuilder: (context, index) {
+            return const Divider(height: 1);
+          },
+          itemBuilder: (context, index) {
+            _loader.request(index);
+            return _createListTile(index);
+          },
+          itemCount: _items?.totalCount ?? 0,
+        ),
       ),
     );
   }
