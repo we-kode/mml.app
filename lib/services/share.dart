@@ -32,6 +32,7 @@ class ShareService {
   static const String _hasLinksKey = 'hasLinks';
   static const String _validForHoursKey = 'validForHours';
   static const String _singleUseKey = 'singleUse';
+  static const String _allowListeningKey = 'allowListening';
   static const String _useDefaultsKey = 'useDefaults';
 
   /// The running refresh, so parallel calls wait for the same request.
@@ -77,9 +78,8 @@ class ShareService {
 
       await _store.setJson(SecureStorageService.shareStateStorageKey, {
         _canShareKey: capability.data == true,
-        _userChoosesOptionsKey: ShareSettings.fromJson(
-          settings.data,
-        ).userSettingsAllowed,
+        _userChoosesOptionsKey: ShareSettings.fromJson(settings.data)
+            .userSettingsAllowed,
         _hasLinksKey: (await getLinks(silent: true)).isNotEmpty,
       });
       supported.value = true;
@@ -161,6 +161,9 @@ class ShareService {
           ? hours as int
           : ShareOptions.validForHoursChoices.last,
       singleUse: defaults[_singleUseKey] != false,
+      allowListening:
+          defaults[_allowListeningKey] ??
+          !defaults.containsKey(_useDefaultsKey),
     );
   }
 
@@ -177,6 +180,7 @@ class ShareService {
     await _store.setJson(SecureStorageService.shareDefaultsStorageKey, {
       _validForHoursKey: options.validForHours,
       _singleUseKey: options.singleUse,
+      _allowListeningKey: options.allowListening,
       _useDefaultsKey: useDefaults,
     });
   }
@@ -214,6 +218,7 @@ class ShareService {
         ..._body(recordIds, folders),
         if (options != null) 'validForHours': options.validForHours,
         if (options != null) 'singleUse': options.singleUse,
+        if (options != null) 'allowListening': options.allowListening,
       },
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );

@@ -33,6 +33,29 @@ class _Api extends Fake implements ApiService {
   }
 }
 
+/// Api, which records the body of the last request and answers with a token.
+class _RecordingApi extends Fake implements ApiService {
+  dynamic data;
+
+  @override
+  Future<Response<T>> request<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    String apiVersion = '2.0',
+  }) async {
+    this.data = data;
+    return Response(
+      requestOptions: RequestOptions(path: path),
+      data: {'token': 't'} as T,
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final service = ShareService.getInstance();
@@ -82,19 +105,64 @@ void main() {
 
     expect(options.validForHours, ShareOptions.validForHoursChoices.last);
     expect(options.singleUse, isTrue);
+    expect(options.allowListening, isTrue);
     expect(await service.useDefaults(), isFalse);
   });
 
   test('defaults are stored together and restored', () async {
     await service.saveDefaults(
-      ShareOptions(validForHours: 24, singleUse: false),
+      ShareOptions(validForHours: 24, singleUse: false, allowListening: false),
       true,
     );
 
     final options = await service.loadDefaults();
     expect(options.validForHours, 24);
     expect(options.singleUse, isFalse);
+    expect(options.allowListening, isFalse);
     expect(await service.useDefaults(), isTrue);
+  });
+
+  test(
+    'defaults stored before listening existed do not allow listening',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({
+        SecureStorageService.shareDefaultsStorageKey:
+            '{"validForHours":24,"singleUse":true,"useDefaults":true}',
+      });
+
+      expect((await service.loadDefaults()).allowListening, isFalse);
+    },
+  );
+
+  group('creating a link', () {
+    test('sends the chosen options including listening', () async {
+      final api = _RecordingApi();
+
+      await ShareService.withApi(api)
+          .create(['r1'], [], ShareOptions(singleUse: false));
+
+      expect(api.data['validForHours'], 2160);
+      expect(api.data['singleUse'], isFalse);
+      expect(api.data['allowListening'], isTrue);
+    });
+
+    test('sends a disabled listening option', () async {
+      final api = _RecordingApi();
+
+      await ShareService.withApi(api)
+          .create(['r1'], [], ShareOptions(allowListening: false));
+
+      expect(api.data['allowListening'], isFalse);
+    });
+
+    test('lets the server decide without options', () async {
+      final api = _RecordingApi();
+
+      await ShareService.withApi(api).create(['r1'], [], null);
+
+      expect(api.data.containsKey('singleUse'), isFalse);
+      expect(api.data.containsKey('allowListening'), isFalse);
+    });
   });
 
   test('remembering links keeps the known rights', () async {
