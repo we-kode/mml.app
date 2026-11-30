@@ -439,7 +439,7 @@ class DBService {
       final settings = RecordViewSettings();
       await db.insert(
         _tRecordViewSettings,
-        settings.toJson(),
+        settings.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       return settings;
@@ -460,7 +460,7 @@ class DBService {
     final db = await _database;
     await db.update(
       _tRecordViewSettings,
-      settings.toJson(),
+      settings.toMap(),
       where: '"id" = ?',
       whereArgs: [1],
       conflictAlgorithm: ConflictAlgorithm.rollback,
