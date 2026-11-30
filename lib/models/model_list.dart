@@ -27,6 +27,14 @@ class ModelList extends ListBase<ModelBase?> {
     _l.replaceRange(offset, min(_l.length, offset + data.length), data);
   }
 
+  /// Takes over the loaded models of [other] at the positions, that are not
+  /// loaded yet, and keeps all models already loaded.
+  void merge(ModelList other) {
+    for (var i = 0; i < min(length, other.length); i++) {
+      _l[i] ??= other[i];
+    }
+  }
+
   @override
   set length(int newLength) {
     throw UnimplementedError();
