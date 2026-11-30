@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/share_check.dart';
 import 'package:mml_app/models/share_link.dart';
+import 'package:mml_app/models/share_link_info.dart';
 
 void main() {
   group('ShareLink', () {
@@ -152,6 +153,29 @@ void main() {
 
       expect(check.shareable, 1);
       expect(check.total, 4);
+    });
+  });
+
+  group('ShareLinkInfo', () {
+    final json = {
+      'id': 'l1',
+      'createdAt': '2026-01-01T00:00:00Z',
+      'expiresAt': '2026-01-02T00:00:00Z',
+      'singleUse': true,
+      'recordCount': 3,
+    };
+
+    test('parses whether listening is allowed', () {
+      final link = ShareLinkInfo.fromJson({...json, 'allowListening': true});
+
+      expect(link.id, 'l1');
+      expect(link.singleUse, isTrue);
+      expect(link.recordCount, 3);
+      expect(link.allowListening, isTrue);
+    });
+
+    test('does not allow listening for links of older servers', () {
+      expect(ShareLinkInfo.fromJson(json).allowListening, isFalse);
     });
   });
 }

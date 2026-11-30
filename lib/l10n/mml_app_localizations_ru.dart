@@ -451,6 +451,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ссылку можно открыть для скачивания только один раз.';
 
   @override
+  String get shareAllowListening => 'Разрешить прослушивание в браузере';
+
+  @override
+  String get shareAllowListeningHint =>
+      'Записи можно прослушать на странице ссылки в браузере.';
+
+  @override
+  String get shareListening => 'Прослушивание';
+
+  @override
   String get shareUseAsDefault =>
       'Использовать по умолчанию и больше не спрашивать';
 

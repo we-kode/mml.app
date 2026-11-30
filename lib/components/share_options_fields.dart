@@ -55,6 +55,14 @@ class _ShareOptionsFieldsState extends State<ShareOptionsFields> {
           onChanged: (singleUse) =>
               setState(() => widget.options.singleUse = singleUse),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(locales.shareAllowListening),
+          subtitle: Text(locales.shareAllowListeningHint),
+          value: widget.options.allowListening,
+          onChanged: (allowListening) =>
+              setState(() => widget.options.allowListening = allowListening),
+        ),
       ],
     );
   }

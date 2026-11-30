@@ -13,6 +13,9 @@ class ShareLinkInfo {
   /// Whether the link can be used only once.
   final bool singleUse;
 
+  /// Whether the recipients can listen to the records in the browser.
+  final bool allowListening;
+
   /// Number of the records of the link.
   final int recordCount;
 
@@ -22,6 +25,7 @@ class ShareLinkInfo {
     required this.createdAt,
     required this.expiresAt,
     required this.singleUse,
+    this.allowListening = false,
     required this.recordCount,
   });
 
@@ -31,6 +35,7 @@ class ShareLinkInfo {
     createdAt: DateTime.parse(json['createdAt'] as String),
     expiresAt: DateTime.parse(json['expiresAt'] as String),
     singleUse: json['singleUse'] as bool,
+    allowListening: json['allowListening'] as bool? ?? false,
     recordCount: json['recordCount'] as int,
   );
 }

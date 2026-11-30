@@ -78,7 +78,8 @@ class _ShareLinksDialogState extends State<ShareLinksDialog> {
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       '${locales.shareLinkRecords(link.recordCount)}'
-                      '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}',
+                      '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}'
+                      '${link.allowListening ? ' · ${locales.shareListening}' : ''}',
                     ),
                     subtitle: Text(
                       '${locales.shareLinkCreatedAt(format.format(link.createdAt.toLocal()))}\n'
