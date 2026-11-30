@@ -16,7 +16,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
-            handler = MMLAudioHandler(context);
+            handler = MMLAudioHandler();
             return const SizedBox();
           },
         ),

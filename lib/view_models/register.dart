@@ -3,25 +3,22 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/client_registration.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/util/rsa.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// View model for the register screen.
-class RegisterViewModel extends ChangeNotifier {
+class RegisterViewModel extends ChangeNotifier with InitOnce {
   /// Route of the register screen.
   static const String route = '/register';
 
   /// [RegistrationState] of the current process.
   late RegistrationState _state;
-
-  /// Info message that should be shown to the user.
-  late String infoMessage;
 
   /// [SecureStorageService] used to load data from the secure storage.
   final SecureStorageService _storage = SecureStorageService.getInstance();
@@ -31,9 +28,6 @@ class RegisterViewModel extends ChangeNotifier {
 
   /// Key of the user register form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  /// Locales of the application.
-  late AppLocalizations locales;
 
   /// Users first name who wants to register a device.
   String? firstName;
@@ -45,10 +39,12 @@ class RegisterViewModel extends ChangeNotifier {
   late String deviceIdentifier;
 
   /// Initializes the registration screen and generates a new RSA-Key if
-  /// a new registration should be executed.
-  Future<bool> init(BuildContext context) async {
-    locales = AppLocalizations.of(context)!;
+  /// a new registration should be executed. Repeated calls return the first
+  /// result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
 
+  Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
       if (await _storage.has(SecureStorageService.accessTokenStorageKey)) {
         try {
@@ -132,29 +128,18 @@ class RegisterViewModel extends ChangeNotifier {
   /// Sets the registration state of the process to the passed [state].
   set state(RegistrationState state) {
     _state = state;
-    switch (_state) {
-      case RegistrationState.rsa:
-        infoMessage = locales.registrationRSA;
-        break;
-      case RegistrationState.init:
-        infoMessage = locales.registrationEnterName;
-        break;
-      case RegistrationState.scan:
-        infoMessage = locales.registrationScan;
-        break;
-      case RegistrationState.register:
-        infoMessage = locales.registrationProgress;
-        break;
-      case RegistrationState.error:
-        infoMessage = locales.registrationError;
-        break;
-      case RegistrationState.success:
-        infoMessage = locales.registrationSuccess;
-        break;
-    }
-
     notifyListeners();
   }
+
+  /// Returns the info message of the current [state] in the current locale.
+  String get infoMessage => switch (_state) {
+    RegistrationState.rsa => locales.registrationRSA,
+    RegistrationState.init => locales.registrationEnterName,
+    RegistrationState.scan => locales.registrationScan,
+    RegistrationState.register => locales.registrationProgress,
+    RegistrationState.error => locales.registrationError,
+    RegistrationState.success => locales.registrationSuccess,
+  };
 
   /// Returns the current [state] of the registration process.
   RegistrationState get state {

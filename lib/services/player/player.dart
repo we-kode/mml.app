@@ -12,6 +12,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
+import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/services/router.dart';
@@ -36,7 +37,8 @@ class PlayerService with WidgetsBindingObserver {
   PlayerState? playerState;
 
   /// Event stream, when actual playing record changes.
-  StreamController<Record?> onRecordChanged = StreamController.broadcast();
+  final StreamController<Record?> onRecordChanged =
+      StreamController.broadcast();
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -57,6 +59,12 @@ class PlayerService with WidgetsBindingObserver {
   /// Sets the [handler] without initializing the audio service.
   @visibleForTesting
   set audioHandler(MMLAudioHandler handler) => _audioHandler = handler;
+
+  /// Starts the audio service with the [config] and returns its handler.
+  @visibleForTesting
+  Future<MMLAudioHandler> Function(AudioServiceConfig config)
+  startAudioService = (config) =>
+      AudioService.init(builder: MMLAudioHandler.new, config: config);
 
   /// Sets the repeat mode to the given [value].
   set repeat(PlayerRepeatMode value) {
@@ -105,6 +113,18 @@ class PlayerService with WidgetsBindingObserver {
     var context = RouterService.getInstance().getCurrentContext();
 
     if (context == null || !context.mounted) {
+      return;
+    }
+
+    try {
+      await initializeAudioHandler(context);
+    } catch (e) {
+      final messenger = MessengerService.getInstance();
+      messenger.showMessage(messenger.unexpectedError(e.toString()));
+      return;
+    }
+
+    if (!context.mounted) {
       return;
     }
 
@@ -264,33 +284,44 @@ class PlayerService with WidgetsBindingObserver {
     _isSeeking = true;
   }
 
-  /// Resets the Stream controller for actual playing records.
-  Future resetOnRecordChange() async {
-    await onRecordChanged.close();
-    onRecordChanged = StreamController.broadcast();
+  Future<void>? _audioHandlerInit;
+
+  /// Initializes the audio background service with the theme and locales of
+  /// the [context]. A running or successful initialization is reused, a
+  /// failed one is started again on the next call.
+  Future<void> initializeAudioHandler(BuildContext context) {
+    return _audioHandlerInit ??= _initializeAudioHandler(
+      Theme.of(context).colorScheme.inverseSurface,
+      AppLocalizations.of(context)!,
+    );
   }
 
-  Future initializeAudioHandler(BuildContext context) async {
-    var notificationColor = Theme.of(context).colorScheme.inverseSurface;
-
-    _audioHandler = await AudioService.init(
-      builder: () => MMLAudioHandler(context),
-      config: AudioServiceConfig(
-        androidNotificationChannelId: "de.wekode.mml.audio",
-        androidNotificationChannelName: AppLocalizations.of(context)!.appTitle,
-        androidNotificationOngoing: false,
-        androidStopForegroundOnPause: true,
-        androidResumeOnClick: false,
-        androidBrowsableRootExtras: {
-          MMLMediaConstants.mediaBrowseSupported: true,
-          MMLMediaConstants.mediaPlayableContentKey:
-              MMLMediaConstants.mediaPlayableContentGridItemValue,
-        },
-        notificationColor: notificationColor,
-        androidNotificationIcon: 'mipmap/ic_notification',
-        fastForwardInterval: const Duration(seconds: 10),
-        rewindInterval: const Duration(seconds: 10),
-      ),
-    );
+  Future<void> _initializeAudioHandler(
+    Color notificationColor,
+    AppLocalizations locales,
+  ) async {
+    try {
+      _audioHandler = await startAudioService(
+        AudioServiceConfig(
+          androidNotificationChannelId: "de.wekode.mml.audio",
+          androidNotificationChannelName: locales.appTitle,
+          androidNotificationOngoing: false,
+          androidStopForegroundOnPause: true,
+          androidResumeOnClick: false,
+          androidBrowsableRootExtras: {
+            MMLMediaConstants.mediaBrowseSupported: true,
+            MMLMediaConstants.mediaPlayableContentKey:
+                MMLMediaConstants.mediaPlayableContentGridItemValue,
+          },
+          notificationColor: notificationColor,
+          androidNotificationIcon: 'mipmap/ic_notification',
+          fastForwardInterval: const Duration(seconds: 10),
+          rewindInterval: const Duration(seconds: 10),
+        ),
+      );
+    } catch (_) {
+      _audioHandlerInit = null;
+      rethrow;
+    }
   }
 }

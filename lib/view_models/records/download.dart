@@ -1,15 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/db.dart';
 import 'package:mml_app/services/file.dart';
 
 /// ViewModel of the uplaod dialog for records.
-class RecordsDownloadDialogViewModel extends ChangeNotifier {
-  /// Locales of the application.
-  late AppLocalizations locales;
-
+class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
   /// The [BuildContext] of this view model.
   late BuildContext _context;
 
@@ -21,14 +18,20 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier {
 
   /// Initializes the ViewModel and starts the downloading process.
   ///
-  /// [records] will be downloaded and added to [playlists].
+  /// [records] will be downloaded and added to [playlists]. Repeated calls
+  /// return the first result and do not start another download.
   Future<bool> init(
+    BuildContext context,
+    List<ModelBase?> records,
+    List<dynamic> playlists,
+  ) => initOnce(context, () => _initialize(context, records, playlists));
+
+  Future<bool> _initialize(
     BuildContext context,
     List<ModelBase?> records,
     List<dynamic> playlists,
   ) async {
     _context = context;
-    locales = AppLocalizations.of(context)!;
     return Future<bool>.microtask(() {
       _download(records, playlists);
       return true;

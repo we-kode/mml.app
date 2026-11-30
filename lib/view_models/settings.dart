@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
 import 'package:mml_app/components/announcements_dialog.dart';
 import 'package:mml_app/components/share_links_dialog.dart';
@@ -22,12 +22,9 @@ import 'package:mml_app/components/delete_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// View model of the settings screen.
-class SettingsViewModel extends ChangeNotifier {
+class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Route of the settings screen.
   static String route = '/settings';
-
-  /// App locales.
-  late AppLocalizations locales;
 
   /// Build context.
   late BuildContext _context;
@@ -78,14 +75,16 @@ class SettingsViewModel extends ChangeNotifier {
   /// Whether the user may share records and so manages download links.
   late bool shareLinksAvailable;
 
-  /// Initializes the view model.
-  Future<bool> init(BuildContext context) {
+  /// Initializes the view model. Repeated calls return the first result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
+
+  Future<bool> _initialize(BuildContext context) {
     return Future.microtask(() async {
       if (!context.mounted) {
         return false;
       }
       _context = context;
-      locales = AppLocalizations.of(_context)!;
       var pkgInfo = await PackageInfo.fromPlatform();
       version = "${pkgInfo.version}.${pkgInfo.buildNumber}";
       recordViewSettings = await _dbService.loadRecordViewSettings();

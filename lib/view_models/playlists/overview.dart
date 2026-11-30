@@ -1,9 +1,11 @@
 import 'dart:convert';
+
+import 'package:mml_app/view_models/init_once.dart';
+
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/arguments/playlists.dart';
@@ -27,14 +29,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// View model of the playlist view.
-class PlaylistViewModel extends ChangeNotifier {
+class PlaylistViewModel extends ChangeNotifier with InitOnce {
   /// Route of the play list screen.
   static String route = '/playlist';
 
   late BuildContext _context;
-
-  /// App locales.
-  late AppLocalizations locales;
 
   /// Actual selected playlist.
   late int? playlist;
@@ -45,15 +44,17 @@ class PlaylistViewModel extends ChangeNotifier {
   /// settings for the records view.
   late RecordViewSettings recordViewSettings;
 
-  /// Initializes the view model.
-  Future<bool> init(BuildContext context, int? playlistId) {
+  /// Initializes the view model. Repeated calls return the first result.
+  Future<bool> init(BuildContext context, int? playlistId) =>
+      initOnce(context, () => _initialize(context, playlistId));
+
+  Future<bool> _initialize(BuildContext context, int? playlistId) {
     return Future.microtask(() async {
       if (!context.mounted) {
         return false;
       }
 
       _context = context;
-      locales = AppLocalizations.of(_context)!;
       playlist = playlistId;
       recordViewSettings = await _dbService.loadRecordViewSettings();
       return true;

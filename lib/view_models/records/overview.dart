@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/model_list.dart';
@@ -19,12 +19,9 @@ import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/view_models/records/share_selection.dart';
 
 /// View model of the records screen.
-class RecordsViewModel extends ChangeNotifier {
+class RecordsViewModel extends ChangeNotifier with InitOnce {
   /// Route of the records screen.
   static String route = '/records';
-
-  /// App locales.
-  late AppLocalizations locales;
 
   /// [RecordService] used to load data for the records upload dialog.
   final RecordService _service = RecordService.getInstance();
@@ -47,8 +44,12 @@ class RecordsViewModel extends ChangeNotifier {
   final RecordShareSelection _shareSelection = RecordShareSelection();
 
   /// Initializes the view model. A search link the app was opened with is
-  /// applied to the [textFilter] and the tag filter.
-  Future<bool> init(BuildContext context, {Filter? textFilter}) {
+  /// applied to the [textFilter] and the tag filter. Repeated calls return the
+  /// first result.
+  Future<bool> init(BuildContext context, {Filter? textFilter}) =>
+      initOnce(context, () => _initialize(context, textFilter));
+
+  Future<bool> _initialize(BuildContext context, Filter? textFilter) {
     return Future.microtask(() async {
       if (!context.mounted) {
         return false;
@@ -57,7 +58,6 @@ class RecordsViewModel extends ChangeNotifier {
       ShareService.getInstance().supported.addListener(_updateSearchShareable);
       ShareLinkService.getInstance().currentSearch = () =>
           ShareLink(filter: _textFilter?.textFilter, tagFilter: tagFilter);
-      locales = AppLocalizations.of(context)!;
       isFolderView =
           (await SecureStorageService.getInstance().get(
             SecureStorageService.folderViewStorageKey,

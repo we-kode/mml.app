@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:intl/intl_standalone.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:mml_app/components/intro_playlist_animation.dart';
@@ -12,24 +12,22 @@ import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/view_models/register.dart';
 
 /// View model for the intro screen.
-class IntroViewModel extends ChangeNotifier {
+class IntroViewModel extends ChangeNotifier with InitOnce {
   /// Route for the intro screen.
   static const String route = '/intro';
-
-  /// Locales of the application.
-  late AppLocalizations locales;
 
   /// [SecureStorageService] used to load data from secure store.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
-  /// Initialize the view model.
-  Future<bool> init(BuildContext context) async {
+  /// Initialize the view model. Repeated calls return the first result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
+
+  Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
       if (!context.mounted) {
         return false;
       }
-
-      locales = AppLocalizations.of(context)!;
 
       _initApp(context);
 
@@ -98,13 +96,15 @@ class IntroViewModel extends ChangeNotifier {
 
   /// Inits the app. All initializing processes run here.
   Future _initApp(BuildContext context) async {
+    final audioHandler = PlayerService.getInstance().initializeAudioHandler(
+      context,
+    );
     await findSystemLocale();
     await FileService.getInstance().createFolder();
-
-    if (!context.mounted) {
-      return;
+    try {
+      await audioHandler;
+    } catch (_) {
+      // The initialization is started again on the next playback.
     }
-
-    await PlayerService.getInstance().initializeAudioHandler(context);
   }
 }
