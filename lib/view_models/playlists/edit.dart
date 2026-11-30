@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/components/progress_indicator.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/services/db.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// ViewModel of the create/edit dialog for playlists.
-class PlaylistEditDialogViewModel extends ChangeNotifier {
+class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
   /// [DBService] that handles the requests to the database.
   final DBService _service = DBService.getInstance();
 
@@ -25,9 +25,6 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
   /// Playlist model for creation or modification.
   late Playlist playlist;
 
-  /// Locales of the application.
-  late AppLocalizations locales;
-
   /// Flag that indicates whether the playlist is successful loaded.
   bool playlistLoadedSuccessfully = false;
 
@@ -35,9 +32,12 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
   Map<String, List<String>> errors = {};
 
   /// Initializes the ViewModel and loads the user with the given [playlistId] or
-  /// creates an new playlist model if the id is not passed.
-  Future<bool> init(BuildContext context, int? playlistId) async {
-    locales = AppLocalizations.of(context)!;
+  /// creates an new playlist model if the id is not passed. Repeated calls
+  /// return the first result.
+  Future<bool> init(BuildContext context, int? playlistId) =>
+      initOnce(context, () => _initialize(context, playlistId));
+
+  Future<bool> _initialize(BuildContext context, int? playlistId) async {
     _context = context;
 
     if (playlistId == null) {

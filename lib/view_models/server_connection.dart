@@ -1,21 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/connection_settings.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// View model of the server connection update screen.
-class ServerConnectionViewModel extends ChangeNotifier {
+class ServerConnectionViewModel extends ChangeNotifier with InitOnce {
   /// Route of the server connection screen.
   static String route = '/server_connection';
 
   /// [UpdateState] of the current process.
   late UpdateState _state;
-
-  /// Info message that should be shown to the user.
-  late String infoMessage;
 
   /// [SecureStorageService] used to load data from the secure storage.
   final SecureStorageService _storage = SecureStorageService.getInstance();
@@ -24,13 +21,12 @@ class ServerConnectionViewModel extends ChangeNotifier {
   /// client.
   final ClientService _clientService = ClientService.getInstance();
 
-  /// Locales of the application.
-  late AppLocalizations locales;
+  /// Initializes the update connection settings screen. Repeated calls return
+  /// the first result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
 
-  /// Initializes the update connection settings screen.
-  Future<bool> init(BuildContext context) async {
-    locales = AppLocalizations.of(context)!;
-
+  Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
       state = UpdateState.scan;
 
@@ -46,24 +42,16 @@ class ServerConnectionViewModel extends ChangeNotifier {
   /// Sets the update state of the process to the passed [state].
   set state(UpdateState state) {
     _state = state;
-
-    switch (_state) {
-      case UpdateState.scan:
-        infoMessage = locales.updateConnectionSettingsScan;
-        break;
-      case UpdateState.update:
-        infoMessage = locales.updateConnectionSettingsProgress;
-        break;
-      case UpdateState.error:
-        infoMessage = locales.updateConnectionSettingsError;
-        break;
-      case UpdateState.success:
-        infoMessage = locales.updateConnectionSettingsSuccess;
-        break;
-    }
-
     notifyListeners();
   }
+
+  /// Returns the info message of the current [state] in the current locale.
+  String get infoMessage => switch (_state) {
+    UpdateState.scan => locales.updateConnectionSettingsScan,
+    UpdateState.update => locales.updateConnectionSettingsProgress,
+    UpdateState.error => locales.updateConnectionSettingsError,
+    UpdateState.success => locales.updateConnectionSettingsSuccess,
+  };
 
   /// Returns the current [state] of the update connection settings process.
   UpdateState get state {

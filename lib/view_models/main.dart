@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/announcements_dialog.dart';
 import 'package:mml_app/components/filter_app_bar.dart';
@@ -15,7 +15,7 @@ import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/view_models/settings.dart';
 
 /// View model for the main screen.
-class MainViewModel extends ChangeNotifier {
+class MainViewModel extends ChangeNotifier with InitOnce {
   /// Route of the main screen.
   static const String route = '/main';
 
@@ -25,34 +25,34 @@ class MainViewModel extends ChangeNotifier {
   /// Current build context.
   late BuildContext _context;
 
-  /// Locales of the app.
-  late AppLocalizations locales;
-
   /// Index of the currently selected route.
   int _selectedIndex = 0;
 
   /// Router service used for navigation in the app.
   final RouterService _routerService = RouterService.getInstance();
 
-  /// Items of the navigation bar.
-  late final List<BottomNavigationBarItem> navItems = [
-    BottomNavigationBarItem(
-      icon: const Icon(Symbols.music_note),
-      label: locales.records,
-    ),
-    BottomNavigationBarItem(
-      icon: const Icon(Symbols.playlist_play),
-      label: locales.playlist,
-    ),
-    BottomNavigationBarItem(
-      icon: const Icon(Symbols.sensors),
-      label: locales.livestreams,
-    ),
-    BottomNavigationBarItem(
-      icon: const Icon(Symbols.settings),
-      label: locales.settings,
-    ),
-  ];
+  /// Items of the navigation bar in the current locale.
+  List<BottomNavigationBarItem> get navItems {
+    final items = {
+      RecordsViewModel.route: BottomNavigationBarItem(
+        icon: const Icon(Symbols.music_note),
+        label: locales.records,
+      ),
+      PlaylistViewModel.route: BottomNavigationBarItem(
+        icon: const Icon(Symbols.playlist_play),
+        label: locales.playlist,
+      ),
+      LivestreamsViewModel.route: BottomNavigationBarItem(
+        icon: const Icon(Symbols.sensors),
+        label: locales.livestreams,
+      ),
+      SettingsViewModel.route: BottomNavigationBarItem(
+        icon: const Icon(Symbols.settings),
+        label: locales.settings,
+      ),
+    };
+    return [for (final route in _routes) items[route]!];
+  }
 
   /// Root routes.
   final _routes = [
@@ -62,10 +62,12 @@ class MainViewModel extends ChangeNotifier {
     SettingsViewModel.route,
   ];
 
-  /// Initializes the view model.
-  Future<bool> init(BuildContext context) async {
+  /// Initializes the view model. Repeated calls return the first result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
+
+  Future<bool> _initialize(BuildContext context) async {
     _context = context;
-    locales = AppLocalizations.of(_context)!;
     final showLivestreams = (await LivestreamService.getInstance().get(
       null,
       null,
@@ -74,7 +76,6 @@ class MainViewModel extends ChangeNotifier {
     if (!showLivestreams) {
       _routerService.initRootRoutes(showLivestreams);
       _routes.removeWhere((element) => element == LivestreamsViewModel.route);
-      navItems.removeWhere((element) => element.label == locales.livestreams);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _showAnnouncements());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkOrResume());

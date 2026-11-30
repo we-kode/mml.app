@@ -1,30 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/livestream.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/services/livestreams.dart';
 import 'package:mml_app/services/player/player.dart';
 
-class LivestreamsViewModel extends ChangeNotifier {
+class LivestreamsViewModel extends ChangeNotifier with InitOnce {
   /// Route of the play list screen.
   static String route = '/livestreams';
-
-  /// App locales.
-  late AppLocalizations locales;
 
   /// [LivestreamService] used to load data for the livestream overview.
   final LivestreamService _service = LivestreamService.getInstance();
 
-  /// Initializes the view model.
-  Future<bool> init(BuildContext context) {
+  /// Initializes the view model. Repeated calls return the first result.
+  Future<bool> init(BuildContext context) =>
+      initOnce(context, () => _initialize(context));
+
+  Future<bool> _initialize(BuildContext context) {
     return Future.microtask(() async {
       if (!context.mounted) {
         return false;
       }
 
-      locales = AppLocalizations.of(context)!;
       return true;
     });
   }

@@ -5,9 +5,10 @@ import 'package:audio_service/audio_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, basicLocaleListResolution;
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/extensions/duration_double.dart';
@@ -72,8 +73,14 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Repeat mode that is currently set.
   PlayerRepeatMode _repeat = PlayerRepeatMode.none;
 
-  /// App localizations.
-  AppLocalizations? locales;
+  /// App localizations of the current system locales, resolved like the app
+  /// resolves them.
+  AppLocalizations get locales => lookupAppLocalizations(
+    basicLocaleListResolution(
+      WidgetsBinding.instance.platformDispatcher.locales,
+      AppLocalizations.supportedLocales,
+    ),
+  );
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -81,8 +88,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Creates an instance of the [MMLAudioHandler] and initializes the
   /// listeners.
-  MMLAudioHandler(BuildContext context) {
-    locales = AppLocalizations.of(context);
+  MMLAudioHandler() {
     if (Platform.isAndroid) {
       DeviceInfoPlugin().androidInfo.then(
         (info) => _hasMediaControlsWithoutStop = info.version.sdkInt >= 33,
@@ -239,9 +245,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     Map<String, dynamic>? options,
   ]) {
     return _loadMediaItems(
-      () => MMLMediaItemService.getInstance(
-        locales!,
-      ).getChildren(parentMediaId, options),
+      () =>
+          MMLMediaItemService.getInstance(locales)
+              .getChildren(parentMediaId, options),
     );
   }
 
@@ -253,7 +259,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     if (mediaId == MMLMediaConstants.offlineId) {
       throw PlatformException(
         code: MMLMediaConstants.errorCodeUnknownError,
-        message: locales!.offlineErrorTitle(locales!.appTitle),
+        message: locales.offlineErrorTitle(locales.appTitle),
       );
     }
 
@@ -326,9 +332,8 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     String query, [
     Map<String, dynamic>? extras,
   ]) async {
-    var searchResult = await MMLMediaItemService.getInstance(
-      locales!,
-    ).searchRecords(query, extras);
+    var searchResult = await MMLMediaItemService.getInstance(locales)
+        .searchRecords(query, extras);
 
     var tagFilter = searchResult.$2;
     var filter = searchResult.$3;
@@ -344,7 +349,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   Future<List<MediaItem>> search(String query, [Map<String, dynamic>? extras]) {
     return _loadMediaItems(
       () async => (await MMLMediaItemService.getInstance(
-        locales!,
+        locales,
       ).search(query, extras)).$1,
     );
   }
@@ -363,7 +368,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     } catch (_) {
       _setBrowseError(
         int.parse(MMLMediaConstants.errorCodeUnknownError),
-        locales!.unknownError,
+        locales.unknownError,
       );
     }
     return [];
@@ -477,12 +482,12 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
             : repeat == PlayerRepeatMode.one
             ? 'drawable/repeat_one_on'
             : 'drawable/repeat',
-        label: locales!.repeat,
+        label: locales.repeat,
         name: MMLMediaConstants.customActionRepeat,
       ),
       MediaControl.custom(
         androidIcon: !_shuffle ? 'drawable/shuffle' : 'drawable/shuffle_on',
-        label: locales!.shuffle,
+        label: locales.shuffle,
         name: MMLMediaConstants.customActionShuffle,
       ),
     ];
@@ -515,7 +520,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         closeControlIndex,
         MediaControl.custom(
           androidIcon: 'drawable/close',
-          label: locales!.stop,
+          label: locales.stop,
           name: MMLMediaConstants.customActionStop,
         ),
       );
@@ -590,7 +595,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       MediaItem(
         id: currentRecord!.recordId!,
         album: currentRecord?.album,
-        title: currentRecord?.title ?? locales!.unknown,
+        title: currentRecord?.title ?? locales.unknown,
         artist: currentRecord?.artist,
         genre: currentRecord?.genre,
         artUri: bgImageUri,
