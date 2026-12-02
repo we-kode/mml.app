@@ -9,7 +9,8 @@ Flutter client for Android and iOS. It authenticates a registered client, stream
 - `lib/main.dart` initializes HTTP overrides, cache management, and `MMLApp`.
 - `lib/views`, `lib/components`, and `lib/view_models` implement the UI and presentation state.
 - `lib/services` owns backend, authentication, playback, and platform integrations.
-- `lib/models` contains API/domain models; `lib/migrations` and `sqflite` support local offline data.
+- `lib/models` contains API/domain models.
+- `lib/services/db` owns the local `sqflite` database: `DBService` opens and migrates it (`migrations/`), `PlaylistDBService`, `RecordViewSettingsDBService` and `FavoriteDBService` store offline playlists, view settings and the favorites sync.
 - `lib/manager`, `lib/util`, `lib/extensions`, `lib/l10n`, and `lib/gen` provide shared infrastructure, localization, and generated code.
 
 ## Local commands

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/components/progress_indicator.dart';
 import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
@@ -10,8 +10,8 @@ import 'package:sqflite/sqflite.dart';
 
 /// ViewModel of the create/edit dialog for playlists.
 class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
-  /// [DBService] that handles the requests to the database.
-  final DBService _service = DBService.getInstance();
+  /// [PlaylistDBService] that handles the requests to the database.
+  final PlaylistDBService _service = PlaylistDBService.getInstance();
 
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();

@@ -275,6 +275,7 @@ class FilterAppBarState extends State<FilterAppBar> {
                   widget.exportAction!.actionPerformed = true;
                 }),
                 icon: widget.exportAction!.icon,
+                tooltip: AppLocalizations.of(context)!.share,
               ),
             if (widget.listAction != null && widget.listAction!.enabled)
               IconButton(

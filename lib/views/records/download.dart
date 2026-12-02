@@ -50,7 +50,7 @@ class RecordDownloadDialog extends StatelessWidget {
                   : Container();
             },
           ),
-          actions: _createActions(context),
+          actions: _createActions(context, vm),
         );
       },
     );
@@ -88,12 +88,18 @@ class RecordDownloadDialog extends StatelessWidget {
   }
 
   /// Creates a list of action widgets that should be shown at the bottom of the dialog.
-  List<Widget> _createActions(BuildContext context) {
+  List<Widget> _createActions(
+    BuildContext context,
+    RecordsDownloadDialogViewModel vm,
+  ) {
     var locales = AppLocalizations.of(context)!;
 
     return [
       TextButton(
-        onPressed: () => Navigator.pop(context, false),
+        onPressed: () {
+          vm.cancel();
+          Navigator.pop(context);
+        },
         child: Text(locales.cancel),
       ),
     ];

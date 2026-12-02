@@ -40,6 +40,18 @@ class FAQScreen extends StatelessWidget {
               ],
             ),
             ExpansionTile(
+              title: Text(locales.faqShareFavorites),
+              children: [
+                ListTile(title: Text(locales.faqShareFavoritesDescription)),
+              ],
+            ),
+            ExpansionTile(
+              title: Text(locales.faqFavoriteBackup),
+              children: [
+                ListTile(title: Text(locales.faqFavoriteBackupDescription)),
+              ],
+            ),
+            ExpansionTile(
               title: Text(locales.faqResumePlayback),
               children: [
                 ListTile(title: Text(locales.faqResumePlaybackDescription)),

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/livestream.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/record.dart';
@@ -200,7 +200,9 @@ class PlaybackResumeService {
   }
 
   Future<Record?> _localRecord(String id, int playlistId) async {
-    final records = await DBService.getInstance().getRecords(playlistId);
+    final records = await PlaylistDBService.getInstance().getRecords(
+      playlistId,
+    );
     final record = records.where((r) => r.recordId == id).firstOrNull;
     if (record == null || !await FileService.getInstance().exists(record)) {
       await clear();

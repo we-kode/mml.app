@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_app/models/share_action.dart';
 
 /// Action which is when in the app bar when items are selected in a selection list.
 class ExportAction extends ChangeNotifier {
@@ -9,8 +9,8 @@ class ExportAction extends ChangeNotifier {
   /// True, if action was called.
   bool _actionPerformed = false;
 
-  /// Icon of the action, shown in the action bar.
-  final Icon icon = const Icon(Symbols.download);
+  /// Icon of the action, shown in the action bar. It is the share icon of the platform.
+  final Icon icon = Icon(ShareAction.iconData);
 
   /// Creates instants of the action.
   ExportAction();

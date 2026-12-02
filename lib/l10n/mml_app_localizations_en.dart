@@ -545,4 +545,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'A link can contain $limit records at most. Select fewer records or a smaller folder and create several links if needed.';
   }
+
+  @override
+  String get favoriteBackup => 'Back up favorites on server';
+
+  @override
+  String get transferredFavorites => 'Transferred favorites';
+
+  @override
+  String downloadTransferredFavorites(int count) {
+    return 'Download $count records of transferred favorites?';
+  }
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get favoritesDownloadFailed =>
+      'The download could not be completed. It will be tried again at the next start.';
+
+  @override
+  String get shareFavoritesText =>
+      'Open with My Media Lib to import the favorites.';
+
+  @override
+  String get faqShareFavorites => 'How do I share favorites?';
+
+  @override
+  String get faqShareFavoritesDescription =>
+      'In “Saved tracks” long press a folder or a record and select more. Then tap the share icon at the top right. This creates an .mml file, which you send e.g. by messenger or email. Whoever opens the file with My Media Lib imports the favorites and downloads the records they are allowed to access.';
+
+  @override
+  String get faqFavoriteBackup => 'How do my favorites get to a new device?';
+
+  @override
+  String get faqFavoriteBackupDescription =>
+      'If “Back up favorites on server” is turned on in the settings, your favorites are stored on the server. Changes made without connection are sent as soon as the server can be reached again. When a new device is registered, the administrator can transfer the favorites of the old device. The new device then asks whether the records shall be downloaded now or later. Turning it off removes the favorites from the server, they stay on the device.';
+
+  @override
+  String downloadPartlyFailed(int failed, int total) {
+    return '$failed of $total records could not be downloaded.';
+  }
 }

@@ -550,4 +550,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'Ссылка может содержать не более $limit записей. Выберите меньше записей или меньшую папку и при необходимости создайте несколько ссылок.';
   }
+
+  @override
+  String get favoriteBackup => 'Сохранять избранное на сервере';
+
+  @override
+  String get transferredFavorites => 'Перенесённое избранное';
+
+  @override
+  String downloadTransferredFavorites(int count) {
+    return 'Загрузить $count записей из перенесённого избранного?';
+  }
+
+  @override
+  String get now => 'Сейчас';
+
+  @override
+  String get later => 'Позже';
+
+  @override
+  String get favoritesDownloadFailed =>
+      'Не удалось завершить загрузку. Она будет повторена при следующем запуске.';
+
+  @override
+  String get shareFavoritesText =>
+      'Откройте в My Media Lib, чтобы импортировать избранное.';
+
+  @override
+  String get faqShareFavorites => 'Как поделиться избранным?';
+
+  @override
+  String get faqShareFavoritesDescription =>
+      'В разделе «Сохранённые треки» нажмите и удерживайте папку или запись и выберите остальные. Затем нажмите значок «Поделиться» в правом верхнем углу. Будет создан файл .mml, который можно отправить, например, через мессенджер или по электронной почте. Тот, кто откроет файл в My Media Lib, импортирует избранное и загрузит записи, к которым у него есть доступ.';
+
+  @override
+  String get faqFavoriteBackup =>
+      'Как перенести избранное на новое устройство?';
+
+  @override
+  String get faqFavoriteBackupDescription =>
+      'Если в настройках включена «Сохранять избранное на сервере», избранное сохраняется на сервере. Изменения, сделанные без соединения, отправляются, как только сервер снова доступен. При регистрации нового устройства администратор может перенести избранное старого устройства. Затем новое устройство спросит, загрузить записи сейчас или позже. При отключении избранное удаляется с сервера, но остаётся на устройстве.';
+
+  @override
+  String downloadPartlyFailed(int failed, int total) {
+    return 'Не удалось загрузить $failed из $total записей.';
+  }
 }

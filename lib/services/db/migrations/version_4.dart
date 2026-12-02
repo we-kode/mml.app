@@ -1,5 +1,5 @@
-import 'package:mml_app/migrations/migration.dart';
-import 'package:mml_app/migrations/v3.dart';
+import 'package:mml_app/services/db/migrations/migration.dart';
+import 'package:mml_app/services/db/migrations/v3.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Version 4 of the databse.

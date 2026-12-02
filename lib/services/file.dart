@@ -58,11 +58,12 @@ class FileService {
 
   /// Downloads the [record] from server if not already available on disk.
   ///
-  /// [onProgress] shows the progress of downloading.
+  /// [onProgress] shows the progress of downloading. If [silent] is true, errors are not shown to the user.
   Future<void> download(
     Record record, {
     ProgressCallback? onProgress,
     VoidCallback? onError,
+    bool silent = false,
   }) async {
     var savePath = '${await _folder}/${record.checksum}';
     final cryptFile = File(savePath);
@@ -81,6 +82,7 @@ class FileService {
           options: Options(
             responseType: ResponseType.stream,
             receiveTimeout: Duration.zero,
+            extra: {ApiService.silentErrorsKey: silent},
           ),
         );
 
@@ -108,7 +110,9 @@ class FileService {
           .listen((event) {})
           .asFuture();
     } catch (e) {
-      _messengerService.showMessage(_messengerService.downloadError);
+      if (!silent) {
+        _messengerService.showMessage(_messengerService.downloadError);
+      }
       cryptFile.delete();
       onError?.call();
     }

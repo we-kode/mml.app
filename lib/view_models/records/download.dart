@@ -1,8 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/download_result.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
 
 /// ViewModel of the uplaod dialog for records.
@@ -10,11 +12,24 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
   /// The [BuildContext] of this view model.
   late BuildContext _context;
 
+  /// Service to download the files of the records.
+  final FileService _files;
+
+  /// Service to save the records in the playlists.
+  final PlaylistDBService _db;
+
+  bool _cancelled = false;
+
   /// The progress of downloading the current record.
   int downloadProgress = 0;
 
   /// Name of the record which is current downloading.
   String downloadFileName = '';
+
+  /// Creates the view model, which uses the services [files] and [db] or the default services.
+  RecordsDownloadDialogViewModel({FileService? files, PlaylistDBService? db})
+    : _files = files ?? FileService.getInstance(),
+      _db = db ?? PlaylistDBService.getInstance();
 
   /// Initializes the ViewModel and starts the downloading process.
   ///
@@ -38,25 +53,77 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
     });
   }
 
-  /// Downloads and adds the selected [records] into the selected [playlists].
+  /// Stops the download after the current record. The dialog is closed by the caller.
+  void cancel() {
+    _cancelled = true;
+  }
+
+  /// Downloads the [records] and adds them to the [playlists] and closes the dialog with the [DownloadResult].
   Future _download(List<ModelBase?> records, List<dynamic> playlists) async {
     final nav = Navigator.of(_context);
-    for (var record in records) {
-      var r = record as Record;
-      downloadFileName = record.title ?? locales.unknown;
-      await FileService.getInstance().download(
-        r,
-        onProgress: (count, total) async {
-          downloadProgress = ((count / total) * 100).toInt();
-          if (downloadProgress == 100) {
-            await DBService.getInstance().addRecord(r, playlists);
-          }
-          notifyListeners();
-        },
-        onError: () => nav.pop(false),
-      );
+    final result = await download(records, playlists, locales.unknown);
+    if (!_cancelled) {
+      nav.pop(result);
     }
-    nav.pop(true);
-    return true;
+  }
+
+  /// Downloads the [records] one after another and adds each downloaded record to the [playlists]. Records already on the device are
+  /// added without download.
+  ///
+  /// A record, which the server refuses, is skipped and the download continues. If the server can not be reached anymore or the
+  /// download was cancelled, the download stops and the remaining records are failed. [unknown] is shown as name of records without
+  /// title.
+  @visibleForTesting
+  Future<DownloadResult> download(
+    List<ModelBase?> records,
+    List<dynamic> playlists,
+    String unknown,
+  ) async {
+    final failed = <Record>[];
+    final all = records.cast<Record>();
+    for (var i = 0; i < all.length; i++) {
+      if (_cancelled) {
+        return DownloadResult(failed: [...failed, ...all.skip(i)]);
+      }
+
+      final record = all[i];
+      downloadFileName = record.title ?? unknown;
+      downloadProgress = 0;
+      notifyListeners();
+      var interrupted = false;
+      var refused = false;
+      try {
+        await _files.download(
+          record,
+          silent: true,
+          onProgress: (count, total) {
+            downloadProgress = total > 0 ? ((count / total) * 100).toInt() : 0;
+            notifyListeners();
+          },
+          onError: () => interrupted = true,
+        );
+      } on DioException catch (e) {
+        interrupted = e.response == null;
+        refused = !interrupted;
+      } catch (_) {
+        refused = true;
+      }
+
+      if (interrupted) {
+        return DownloadResult(
+          failed: [...failed, ...all.skip(i)],
+          interrupted: true,
+        );
+      }
+
+      if (refused) {
+        failed.add(record);
+        continue;
+      }
+
+      await _db.addRecord(record, playlists);
+    }
+
+    return DownloadResult(failed: failed);
   }
 }

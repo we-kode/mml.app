@@ -1,122 +1,32 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
-import 'package:mml_app/extensions/bool.dart';
-import 'package:mml_app/migrations/version_4.dart';
-import 'package:mml_app/migrations/v3.dart';
-import 'package:mml_app/migrations/migration.dart';
-import 'package:mml_app/migrations/v1.dart';
-import 'package:mml_app/migrations/v2.dart';
-import 'package:mml_app/migrations/v5.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
+import 'package:mml_app/models/favorite_change.dart';
+import 'package:mml_app/models/favorite_change_type.dart';
 import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
+import 'package:mml_app/services/db/db.dart';
+import 'package:mml_app/services/db/favorite_db.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
 
-/// Service that handles the database of the client.
-class DBService {
+/// Service that stores the playlists and their downloaded records in the database.
+class PlaylistDBService {
   /// Instance of the service.
-  static final DBService _instance = DBService._();
+  static final PlaylistDBService _instance = PlaylistDBService._();
 
-  /// the database name on device.
-  final String _dbName = 'wekode_mml.db';
+  final FavoriteDBService _favorites = FavoriteDBService.getInstance();
 
-  /// Table name of the playlist table.
-  final String _tPlaylists = 'playlists';
+  /// Private constructor of the service.
+  PlaylistDBService._();
 
-  /// Table name of the records table.
-  final String _tRecords = 'records';
-
-  /// Table name of the records playlist many-to-many table.
-  final String _tRecordsPlaylists = 'records_playlists';
-
-  /// Table name of the records view settings.
-  final String _tRecordViewSettings = 'recordViewSettings';
-
-  /// Table name of the id3 tag filters.
-  final String _tid3Filters = 'iD3Filters';
-
-  /// The database instance.
-  Database? _db;
-
-  /// Returns the singleton instance of the [DBService].
-  static DBService getInstance() {
+  /// Returns the singleton instance of the [PlaylistDBService].
+  static PlaylistDBService getInstance() {
     return _instance;
   }
 
-  /// Holds all information for the migrations of the versions of the database.
-  final Map<int, DBMigration Function()> _migrations = {
-    1: () => V1Migration(),
-    2: () => V2Migration(),
-    3: () => V3Migration(),
-    4: () => V4Migration(),
-    5: () => V5Migration(),
-  };
-
-  /// Private constructor of the service.
-  DBService._();
-
-  /// Returns the database.
-  ///
-  /// If the database is not initialized and opened it will be done before returning the instance of the database.
-  Future<Database> get _database async {
-    if (_db != null) return _db!;
-
-    _db = await _initDB();
-    return _db!;
-  }
-
-  /// Configures the database.
-  Future _onConfigure(Database db) async {
-    await db.execute('PRAGMA foreign_keys = ON');
-  }
-
-  /// Is called on creation of database.
-  Future _onCreate(Database db, int version) async {
-    if (!_migrations.containsKey(version)) {
-      return;
-    }
-    var batch = db.batch();
-    _migrations[version]!().onCreate(batch);
-    await batch.commit();
-  }
-
-  /// Is called on upgrading the database.
-  Future _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    var batch = db.batch();
-    for (
-      var actualVersion = oldVersion + 1;
-      actualVersion <= newVersion;
-      actualVersion++
-    ) {
-      _migrations[actualVersion]!().onUpdate(batch);
-    }
-    await batch.commit();
-  }
-
-  /// Inits the database and opens the database.
-  Future<Database> _initDB() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _dbName);
-
-    try {
-      await Directory(dbPath).create(recursive: true);
-    } catch (_) {}
-
-    return await openDatabase(
-      path,
-      version: 5,
-      onCreate: _onCreate,
-      onUpgrade: _onUpgrade,
-      onConfigure: _onConfigure,
-      onDowngrade: onDatabaseDowngradeDelete,
-    );
-  }
+  Future<Database> get _database => DBService.getInstance().database;
 
   /// Loads the saved records and returns a list of [OfflineRecords].
   Future<ModelList> load(
@@ -130,9 +40,9 @@ class DBService {
 
     final List<Map<String, dynamic>> maps = await db.rawQuery(
       '''
-        SELECT p.id as playlistId, p.name as playlistName, r.*, rp.id FROM $_tRecords r
-        INNER JOIN $_tRecordsPlaylists rp ON rp.recordId = r.recordId
-        INNER JOIN $_tPlaylists p ON rp.playlistId = p.id
+        SELECT p.id as playlistId, p.name as playlistName, r.*, rp.id FROM ${DBService.tRecords} r
+        INNER JOIN ${DBService.tRecordsPlaylists} rp ON rp.recordId = r.recordId
+        INNER JOIN ${DBService.tPlaylists} p ON rp.playlistId = p.id
         WHERE p.id = ?
         ORDER BY p.name, r.tracknumber, r.title
         LIMIT ? OFFSET ?
@@ -169,30 +79,39 @@ class DBService {
   /// Updates existing playlist.
   Future updatePlaylist(Playlist playlist) async {
     final db = await _database;
-    await db.update(
-      _tPlaylists,
-      playlist.toMap(),
-      where: '"id" = ?',
-      whereArgs: [playlist.id],
-      conflictAlgorithm: ConflictAlgorithm.rollback,
-    );
+    await db.transaction((txn) async {
+      await txn.update(
+        DBService.tPlaylists,
+        playlist.toMap(),
+        where: '"id" = ?',
+        whereArgs: [playlist.id],
+        conflictAlgorithm: ConflictAlgorithm.rollback,
+      );
+      final uuid = await _playlistUuid(txn, playlist.id!);
+      if (uuid != null) {
+        await _favorites.enqueue(
+          txn,
+          FavoriteChange(
+            type: FavoriteChangeType.upsertList,
+            listId: uuid,
+            name: playlist.name,
+          ),
+        );
+      }
+    });
   }
 
   /// creates a new playlist entry.
   Future createPlaylist(Playlist playlist) async {
     final db = await _database;
-    await db.insert(
-      _tPlaylists,
-      playlist.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.rollback,
-    );
+    await db.transaction((txn) => _insertPlaylist(txn, playlist.name!));
   }
 
   /// Loads one playlist.
   Future<Playlist> getPlaylist(int playlistId) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tPlaylists,
+      DBService.tPlaylists,
       where: '"id" = ?',
       whereArgs: [playlistId],
       limit: 1,
@@ -210,7 +129,7 @@ class DBService {
   Future<ModelList> getPlaylists(String? filter, int? offset, int? take) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tPlaylists,
+      DBService.tPlaylists,
       where: '? = 1 OR "name" LIKE ?',
       whereArgs: [(filter ?? '').isEmpty ? 1 : 0, "%${filter ?? ''}%"],
       orderBy: 'name',
@@ -231,8 +150,16 @@ class DBService {
   /// Adds [record] to [playlists] with given [fileName] of downloaded file.
   Future addRecord(Record record, List<dynamic> playlists) async {
     final db = await _database;
+    await db.transaction((txn) => _addRecord(txn, record, playlists));
+  }
+
+  Future _addRecord(
+    Transaction db,
+    Record record,
+    List<dynamic> playlists,
+  ) async {
     await db.insert(
-      _tRecords,
+      DBService.tRecords,
       Map.of({
         'recordId': record.recordId,
         'album': record.album,
@@ -249,17 +176,30 @@ class DBService {
     );
     for (var playlist in playlists) {
       final List<Map<String, dynamic>> maps = await db.query(
-        _tRecordsPlaylists,
+        DBService.tRecordsPlaylists,
         where: 'recordId = ? AND playlistId = ?',
         whereArgs: [record.recordId, playlist],
       );
 
       if (maps.isEmpty) {
         await db.insert(
-          _tRecordsPlaylists,
+          DBService.tRecordsPlaylists,
           Map.of({'recordId': record.recordId, 'playlistId': playlist}),
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
+        final uuid = await _playlistUuid(db, playlist);
+        if (uuid != null) {
+          await _favorites.enqueue(
+            db,
+            FavoriteChange(
+              type: FavoriteChangeType.addEntry,
+              listId: uuid,
+              recordId: record.recordId,
+              checksum: record.checksum,
+              title: record.title,
+            ),
+          );
+        }
       }
     }
   }
@@ -267,18 +207,31 @@ class DBService {
   /// Removes one playlist from playlist.
   Future removeFromPlaylist(String recordId, int playlistId) async {
     final db = await _database;
-    await db.delete(
-      _tRecordsPlaylists,
-      where: 'recordId = ? AND playlistId = ?',
-      whereArgs: [recordId, playlistId],
-    );
+    await db.transaction((txn) async {
+      final removed = await txn.delete(
+        DBService.tRecordsPlaylists,
+        where: 'recordId = ? AND playlistId = ?',
+        whereArgs: [recordId, playlistId],
+      );
+      final uuid = await _playlistUuid(txn, playlistId);
+      if (removed > 0 && uuid != null) {
+        await _favorites.enqueue(
+          txn,
+          FavoriteChange(
+            type: FavoriteChangeType.removeEntry,
+            listId: uuid,
+            recordId: recordId,
+          ),
+        );
+      }
+    });
   }
 
   /// Checks if one record is in any playlist.
   Future<bool> isInPlaylist(String recordId) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tRecordsPlaylists,
+      DBService.tRecordsPlaylists,
       where: 'recordId = ?',
       whereArgs: [recordId],
     );
@@ -289,14 +242,18 @@ class DBService {
   /// Removes record.
   Future removeRecord(String recordId) async {
     final db = await _database;
-    await db.delete(_tRecords, where: 'recordId = ?', whereArgs: [recordId]);
+    await db.delete(
+      DBService.tRecords,
+      where: 'recordId = ?',
+      whereArgs: [recordId],
+    );
   }
 
   /// Returns the file name which belongs to the [recordId].
   Future<String?> file(String recordId) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tRecords,
+      DBService.tRecords,
       where: 'recordId = ?',
       whereArgs: [recordId],
     );
@@ -308,7 +265,7 @@ class DBService {
   Future<Record?> getRecord(String recordId) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tRecords,
+      DBService.tRecords,
       where: 'recordId = ?',
       whereArgs: [recordId],
     );
@@ -336,9 +293,9 @@ class DBService {
     final List<Map<String, dynamic>> maps = await db.rawQuery(
       '''
         SELECT r.*, p.id as playlistId, p.name as playlistName
-        FROM $_tPlaylists p
-        INNER JOIN $_tRecordsPlaylists rp ON rp.playlistId = p.id
-        INNER JOIN $_tRecords r ON rp.recordId = r.recordId
+        FROM ${DBService.tPlaylists} p
+        INNER JOIN ${DBService.tRecordsPlaylists} rp ON rp.playlistId = p.id
+        INNER JOIN ${DBService.tRecords} r ON rp.recordId = r.recordId
         WHERE p.id = ?
         ORDER BY r.tracknumber, r.title
     ''',
@@ -397,22 +354,14 @@ class DBService {
     );
   }
 
-  /// Removes all database entries.
-  Future clean() async {
-    final db = await _database;
-    db.delete(_tRecordsPlaylists);
-    db.delete(_tPlaylists);
-    db.delete(_tRecords);
-  }
-
   /// Get all records by a [playlistId].
   Future<List<LocalRecord>> getRecords(int playlistId) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.rawQuery(
       '''
-        SELECT r.*, p.id as playlistId, p.name as playlistName from $_tRecords r
-        INNER JOIN $_tRecordsPlaylists rp ON rp.recordId = r.recordId
-        INNER JOIN $_tPlaylists p ON rp.playlistId = p.id
+        SELECT r.*, p.id as playlistId, p.name as playlistName from ${DBService.tRecords} r
+        INNER JOIN ${DBService.tRecordsPlaylists} rp ON rp.recordId = r.recordId
+        INNER JOIN ${DBService.tPlaylists} p ON rp.playlistId = p.id
         WHERE p.id = ?
         ORDER BY r.tracknumber, r.title
     ''',
@@ -425,116 +374,80 @@ class DBService {
   /// Deletes one playlist by [playlistId].
   Future removePlaylist(int playlistId) async {
     final db = await _database;
-    await db.delete(_tPlaylists, where: 'id = ?', whereArgs: [playlistId]);
-  }
-
-  /// loads the saved record view settings.
-  Future<RecordViewSettings> loadRecordViewSettings() async {
-    final db = await _database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      _tRecordViewSettings,
-    );
-
-    if (maps.isEmpty) {
-      final settings = RecordViewSettings();
-      await db.insert(
-        _tRecordViewSettings,
-        settings.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
+    await db.transaction((txn) async {
+      final uuid = await _playlistUuid(txn, playlistId);
+      await txn.delete(
+        DBService.tPlaylists,
+        where: 'id = ?',
+        whereArgs: [playlistId],
       );
-      return settings;
-    }
-
-    final settings = maps.first;
-    return RecordViewSettings(
-      genre: (settings['genre'] as int).toBool(),
-      album: (settings['album'] as int).toBool(),
-      language: (settings['language'] as int).toBool(),
-      tracknumber: (settings['tracknumber'] as int).toBool(),
-      cover: (settings['cover'] as int).toBool(),
-    );
-  }
-
-  /// Saves the record view settings.
-  Future saveRecordViewSettings(RecordViewSettings settings) async {
-    final db = await _database;
-    await db.update(
-      _tRecordViewSettings,
-      settings.toMap(),
-      where: '"id" = ?',
-      whereArgs: [1],
-      conflictAlgorithm: ConflictAlgorithm.rollback,
-    );
-  }
-
-  /// Saves the ID3 tag [filter] of the [key].
-  Future saveID3Filter(String key, String filter) async {
-    final db = await _database;
-    db.insert(_tid3Filters, {
-      'key': key,
-      'filter': filter,
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-  }
-
-  /// Removes the id3 tag filter. If [key] is provided only the filter of the [key] will be deleted.
-  Future clearID3Filter([String key = '']) async {
-    final db = await _database;
-    if (key.isEmpty) {
-      await db.delete(_tid3Filters);
-      return;
-    }
-    await db.delete(_tid3Filters, where: 'key = ?', whereArgs: [key]);
-  }
-
-  /// Loads [ID3TagFilter] with saved filters.
-  Future<ID3TagFilter> loadID3Filter() async {
-    final db = await _database;
-    var filters = await db.query(_tid3Filters);
-    var date = _getSavedFilter(filters, ID3TagFilters.date);
-    return ID3TagFilter(
-      albums: _getSavedFilter(filters, ID3TagFilters.albums),
-      artists: _getSavedFilter(filters, ID3TagFilters.artists),
-      genres: _getSavedFilter(filters, ID3TagFilters.genres),
-      languages: _getSavedFilter(filters, ID3TagFilters.languages),
-      startDate: date.isEmpty ? null : DateTime.parse(date.first),
-      endDate: date.isEmpty ? null : DateTime.parse(date.last),
-    );
-  }
-
-  List<String> _getSavedFilter(List<Map<String, Object?>> filters, String key) {
-    return List<String>.from(
-      jsonDecode(
-        (filters.firstWhere(
-                  (element) => element['key'] == key,
-                  orElse: () => {'key': key, 'filter': '[]'},
-                )['filter'] ??
-                '[]')
-            as String,
-      ),
-    );
+      if (uuid != null) {
+        await txn.delete(
+          DBService.tFavoritePending,
+          where: 'listId = ?',
+          whereArgs: [uuid],
+        );
+        await _favorites.enqueue(
+          txn,
+          FavoriteChange(type: FavoriteChangeType.deleteList, listId: uuid),
+        );
+      }
+    });
   }
 
   /// Creates a new playlist or return one if exists already.
   Future<Playlist> createOrUpdatePlaylist(String entryKey) async {
     final db = await _database;
     final List<Map<String, dynamic>> maps = await db.query(
-      _tPlaylists,
+      DBService.tPlaylists,
       where: '"name" = ?',
       whereArgs: [entryKey],
       limit: 1,
     );
 
     if (maps.isEmpty) {
-      var playlist = Playlist(name: entryKey);
-      var id = await db.insert(
-        _tPlaylists,
-        playlist.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.rollback,
-      );
+      var id = await db.transaction((txn) => _insertPlaylist(txn, entryKey));
       return Playlist(name: entryKey, id: id);
     }
 
     var result = maps.first;
     return Playlist(id: result['id'], name: result['name']);
+  }
+
+  String _newUuid() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
+  Future<int> _insertPlaylist(Transaction txn, String name) async {
+    final uuid = _newUuid();
+    final id = await txn.insert(DBService.tPlaylists, {
+      'name': name,
+      'uuid': uuid,
+    }, conflictAlgorithm: ConflictAlgorithm.rollback);
+    await _favorites.enqueue(
+      txn,
+      FavoriteChange(
+        type: FavoriteChangeType.upsertList,
+        listId: uuid,
+        name: name,
+      ),
+    );
+    return id;
+  }
+
+  Future<String?> _playlistUuid(DatabaseExecutor db, Object playlistId) async {
+    final maps = await db.query(
+      DBService.tPlaylists,
+      columns: ['uuid'],
+      where: 'id = ?',
+      whereArgs: [playlistId],
+    );
+    return maps.isEmpty ? null : maps.first['uuid'] as String?;
   }
 }

@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/client_registration.dart';
 import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/db.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';

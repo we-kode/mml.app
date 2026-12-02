@@ -12,7 +12,7 @@ import 'package:mml_app/models/share_link.dart';
 import 'package:mml_app/models/filter.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/share_link.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/record.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -27,7 +27,8 @@ class RecordsViewModel extends ChangeNotifier with InitOnce {
   final RecordService _service = RecordService.getInstance();
 
   /// DB service to update settings in db.
-  final DBService _dbService = DBService.getInstance();
+  final RecordViewSettingsDBService _dbService =
+      RecordViewSettingsDBService.getInstance();
 
   /// Indicates if the folder view is active or not.
   bool isFolderView = false;

@@ -11,7 +11,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/services/album.dart';
 import 'package:mml_app/services/artist.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/genre.dart';
 import 'package:mml_app/services/language.dart';
 import 'package:mml_app/services/livestreams.dart';
@@ -357,7 +357,7 @@ class MMLMediaItemService {
     Map<String, dynamic>? options,
   ) async {
     return _getMediaItems(
-      await DBService.getInstance().getPlaylists(
+      await PlaylistDBService.getInstance().getPlaylists(
         null,
         options != null && options.containsKey(MMLMediaConstants.extraPage)
             ? options[MMLMediaConstants.extraPage]

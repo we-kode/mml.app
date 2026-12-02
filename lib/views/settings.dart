@@ -133,6 +133,18 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ),
+                ListTile(
+                  leading: const Icon(Symbols.bookmark_star),
+                  title: Text(vm.locales.favoriteBackup),
+                  trailing: Consumer<SettingsViewModel>(
+                    builder: (context, vm, _) {
+                      return Switch(
+                        onChanged: vm.updateFavoriteBackup,
+                        value: vm.favoriteBackup,
+                      );
+                    },
+                  ),
+                ),
                 if (vm.shareLinksAvailable)
                   ListTile(
                     leading: Icon(ShareAction.iconData),

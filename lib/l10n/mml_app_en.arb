@@ -159,5 +159,17 @@
   "faqShareDownloadDescription": "In the list of records long press a record or a folder and select more. Then tap the icon to share a download link at the top right. Whoever opens the link downloads the records in the browser, even without the app: one record as audio file, several as ZIP archive, each named by its title. A link can contain 100 records at most. The icon only appears if you may share the selected records. If you may share only a part, you are notified and only that part is shared. Whether validity and single-use link can be chosen in the settings under “Download links” is decided by the administrator. You see and delete your active download links in the settings under “My active links”. A deleted link stops working immediately.",
   "faqResumePlayback": "How do I continue the playback after opening the app?",
   "faqResumePlaybackDescription": "Enable “Continue playback” in the settings. The next time you open the app the record you listened to last is prepared at the position where you stopped. Start it with the play button. The function is off by default.",
-  "shareTooMany": "A link can contain {limit} records at most. Select fewer records or a smaller folder and create several links if needed."
+  "shareTooMany": "A link can contain {limit} records at most. Select fewer records or a smaller folder and create several links if needed.",
+  "favoriteBackup": "Back up favorites on server",
+  "transferredFavorites": "Transferred favorites",
+  "downloadTransferredFavorites": "Download {count} records of transferred favorites?",
+  "now": "Now",
+  "later": "Later",
+  "favoritesDownloadFailed": "The download could not be completed. It will be tried again at the next start.",
+  "shareFavoritesText": "Open with My Media Lib to import the favorites.",
+  "faqShareFavorites": "How do I share favorites?",
+  "faqShareFavoritesDescription": "In “Saved tracks” long press a folder or a record and select more. Then tap the share icon at the top right. This creates an .mml file, which you send e.g. by messenger or email. Whoever opens the file with My Media Lib imports the favorites and downloads the records they are allowed to access.",
+  "faqFavoriteBackup": "How do my favorites get to a new device?",
+  "faqFavoriteBackupDescription": "If “Back up favorites on server” is turned on in the settings, your favorites are stored on the server. Changes made without connection are sent as soon as the server can be reached again. When a new device is registered, the administrator can transfer the favorites of the old device. The new device then asks whether the records shall be downloaded now or later. Turning it off removes the favorites from the server, they stay on the device.",
+  "downloadPartlyFailed": "{failed} of {total} records could not be downloaded."
 }

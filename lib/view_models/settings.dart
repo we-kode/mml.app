@@ -4,13 +4,14 @@ import 'package:mml_app/arguments/subroute_arguments.dart';
 import 'package:mml_app/components/announcements_dialog.dart';
 import 'package:mml_app/components/share_links_dialog.dart';
 import 'package:mml_app/components/share_settings_dialog.dart';
+import 'package:mml_app/services/favorite_sync.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/manager/image_cache_manager.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/services/announcements.dart';
 import 'package:mml_app/services/client.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -33,7 +34,8 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   final RouterService _routerService = RouterService.getInstance();
 
   /// DB service to update settings in db.
-  final DBService _dbService = DBService.getInstance();
+  final RecordViewSettingsDBService _dbService =
+      RecordViewSettingsDBService.getInstance();
 
   /// Secure storage service.
   final SecureStorageService _secureStoreService =
@@ -69,6 +71,9 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Whether the playback is continued after the app was restarted.
   late bool resumePlayback;
 
+  /// Whether the favorites are stored on the server.
+  late bool favoriteBackup;
+
   /// Whether the user chooses the options of share links.
   late bool shareOptionsAvailable;
 
@@ -97,6 +102,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       showAnnouncementsOnStart = await AnnouncementService.getInstance()
           .showOnStart();
       resumePlayback = await PlaybackResumeService.getInstance().isEnabled();
+      favoriteBackup = await FavoriteSyncService.getInstance().isEnabled();
       final shareService = ShareService.getInstance();
       try {
         await shareService.refresh().timeout(const Duration(seconds: 3));
@@ -192,6 +198,13 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   Future updateRecordViewSettings() async {
     await _dbService.saveRecordViewSettings(recordViewSettings);
+    notifyListeners();
+  }
+
+  /// Sets whether the favorites are stored on the server.
+  Future<void> updateFavoriteBackup(bool value) async {
+    favoriteBackup = value;
+    await FavoriteSyncService.getInstance().setEnabled(value);
     notifyListeners();
   }
 
