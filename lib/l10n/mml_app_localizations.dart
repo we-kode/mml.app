@@ -1059,6 +1059,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ein Link kann höchstens {limit} Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.'**
   String shareTooMany(int limit);
+
+  /// No description provided for @favoriteBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Favoriten auf Server sichern'**
+  String get favoriteBackup;
+
+  /// No description provided for @transferredFavorites.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernommene Favoriten'**
+  String get transferredFavorites;
+
+  /// No description provided for @downloadTransferredFavorites.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Aufnahmen aus übernommenen Favoriten herunterladen?'**
+  String downloadTransferredFavorites(int count);
+
+  /// No description provided for @now.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt'**
+  String get now;
+
+  /// No description provided for @later.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get later;
+
+  /// No description provided for @favoritesDownloadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Download konnte nicht abgeschlossen werden. Er wird beim nächsten Start erneut versucht.'**
+  String get favoritesDownloadFailed;
+
+  /// No description provided for @shareFavoritesText.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit My Media Lib öffnen, um die Favoriten zu importieren.'**
+  String get shareFavoritesText;
+
+  /// No description provided for @faqShareFavorites.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie teile ich Favoriten?'**
+  String get faqShareFavorites;
+
+  /// No description provided for @faqShareFavoritesDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Halten Sie in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die Sie z. B. per Messenger oder E-Mail versenden. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.'**
+  String get faqShareFavoritesDescription;
+
+  /// No description provided for @faqFavoriteBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie kommen meine Favoriten auf ein neues Gerät?'**
+  String get faqFavoriteBackup;
+
+  /// No description provided for @faqFavoriteBackupDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden Ihre Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.'**
+  String get faqFavoriteBackupDescription;
+
+  /// No description provided for @downloadPartlyFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'{failed} von {total} Aufnahmen konnten nicht heruntergeladen werden.'**
+  String downloadPartlyFailed(int failed, int total);
 }
 
 class _AppLocalizationsDelegate

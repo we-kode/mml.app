@@ -98,6 +98,13 @@ class MessengerService {
     return AppLocalizations.of(snackbarKey.currentContext!)!.downloadError;
   }
 
+  /// Returns the translated string for [failed] of [total] records, which could not be downloaded.
+  String downloadPartlyFailed(int failed, int total) {
+    return AppLocalizations.of(
+      snackbarKey.currentContext!,
+    )!.downloadPartlyFailed(failed, total);
+  }
+
   /// Translated string for error on downloading.
   String get notCompatibleFile {
     return AppLocalizations.of(snackbarKey.currentContext!)!.notCompatibleFile;

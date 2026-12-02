@@ -5,7 +5,7 @@ import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/album.dart';
 import 'package:mml_app/services/artist.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/genre.dart';
 import 'package:mml_app/services/language.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -18,8 +18,9 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   /// [SecureStorageService] used to load and save data to secure store.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
-  /// [DBService] used to persist data.
-  final DBService _dbService = DBService.getInstance();
+  /// [RecordViewSettingsDBService] used to persist data.
+  final RecordViewSettingsDBService _dbService =
+      RecordViewSettingsDBService.getInstance();
 
   /// Initializes the view model.
   RecordTagFilterViewModel(this.tagFilter) {

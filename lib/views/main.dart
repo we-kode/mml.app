@@ -5,6 +5,7 @@ import 'package:mml_app/components/filter_app_bar.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mml_app/view_models/records/overview.dart';
+import 'package:mml_app/views/playlists/favorite_sync_observer.dart';
 import 'package:mml_app/views/playlists/import_observer.dart';
 import 'package:provider/provider.dart';
 
@@ -45,6 +46,7 @@ class MainScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const ImportObserver(),
+                      const FavoriteSyncObserver(),
                       Expanded(
                         child: Navigator(
                           initialRoute: RecordsViewModel.route,

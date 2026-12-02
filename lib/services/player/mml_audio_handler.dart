@@ -21,7 +21,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/client.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/livestreams.dart';
 import 'package:mml_app/services/messenger.dart';
@@ -268,7 +268,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     var filter = "";
 
     if (mediaId.startsWith(MMLMediaConstants.localRecordId)) {
-      record = (await DBService.getInstance().getRecords(
+      record = (await PlaylistDBService.getInstance().getRecords(
         int.tryParse(
               mediaId.replaceAll('${MMLMediaConstants.localRecordId}:', ''),
             ) ??
@@ -636,7 +636,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Returns next or previous record in range depending on [direction] to be played.
   Future<Record?> getRecord(String direction) async {
     if (currentRecord is LocalRecord) {
-      var record = await DBService.getInstance().next(
+      var record = await PlaylistDBService.getInstance().next(
         currentRecord!.recordId!,
         (currentRecord! as LocalRecord).playlist.id!,
         repeat: repeat == PlayerRepeatMode.all,

@@ -551,4 +551,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'Ein Link kann höchstens $limit Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.';
   }
+
+  @override
+  String get favoriteBackup => 'Favoriten auf Server sichern';
+
+  @override
+  String get transferredFavorites => 'Übernommene Favoriten';
+
+  @override
+  String downloadTransferredFavorites(int count) {
+    return '$count Aufnahmen aus übernommenen Favoriten herunterladen?';
+  }
+
+  @override
+  String get now => 'Jetzt';
+
+  @override
+  String get later => 'Später';
+
+  @override
+  String get favoritesDownloadFailed =>
+      'Download konnte nicht abgeschlossen werden. Er wird beim nächsten Start erneut versucht.';
+
+  @override
+  String get shareFavoritesText =>
+      'Mit My Media Lib öffnen, um die Favoriten zu importieren.';
+
+  @override
+  String get faqShareFavorites => 'Wie teile ich Favoriten?';
+
+  @override
+  String get faqShareFavoritesDescription =>
+      'Halten Sie in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die Sie z. B. per Messenger oder E-Mail versenden. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.';
+
+  @override
+  String get faqFavoriteBackup =>
+      'Wie kommen meine Favoriten auf ein neues Gerät?';
+
+  @override
+  String get faqFavoriteBackupDescription =>
+      'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden Ihre Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.';
+
+  @override
+  String downloadPartlyFailed(int failed, int total) {
+    return '$failed von $total Aufnahmen konnten nicht heruntergeladen werden.';
+  }
 }

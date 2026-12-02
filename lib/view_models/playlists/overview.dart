@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:mml_app/view_models/init_once.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/arguments/playlists.dart';
+import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/components/filter_app_bar.dart';
 import 'package:mml_app/components/progress_indicator.dart';
 import 'package:mml_app/models/action_export.dart';
@@ -20,7 +22,9 @@ import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/record_export.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
+import 'package:mml_app/services/favorite_sync.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/import.dart';
 import 'package:mml_app/services/player/player.dart';
@@ -39,7 +43,11 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
   late int? playlist;
 
   /// DB service to update settings in db.
-  final DBService _dbService = DBService.getInstance();
+  final PlaylistDBService _dbService = PlaylistDBService.getInstance();
+
+  /// Service that loads the view settings of the records.
+  final RecordViewSettingsDBService _settingsDBService =
+      RecordViewSettingsDBService.getInstance();
 
   /// settings for the records view.
   late RecordViewSettings recordViewSettings;
@@ -56,7 +64,9 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
 
       _context = context;
       playlist = playlistId;
-      recordViewSettings = await _dbService.loadRecordViewSettings();
+      recordViewSettings = await _settingsDBService.loadRecordViewSettings();
+      // receives favorites transferred to this client meanwhile.
+      unawaited(FavoriteSyncService.getInstance().sync());
       return true;
     });
   }
@@ -112,9 +122,6 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
   Future exportRecords(List<ModelBase?> offlineRecords) async {
     final box = _context.findRenderObject() as RenderBox?;
     var tempDir = await getTemporaryDirectory();
-    String fileName =
-        "${DateFormat('yyyy-MM-dd_HHmmss').format(DateTime.now())}.mml";
-    String fullPath = "${tempDir.path}/$fileName";
     Map<String, List<RecordExport>> itemsMap = {};
     for (var item in offlineRecords) {
       if (item is Playlist) {
@@ -127,6 +134,8 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
       }
     }
 
+    String fileName = exportFileName(itemsMap.keys, DateTime.now());
+    String fullPath = "${tempDir.path}/$fileName";
     var file = File(fullPath);
     file = await file.writeAsString(json.encode(itemsMap));
     var xFile = XFile.fromData(
@@ -136,12 +145,27 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
       path: fullPath,
     );
 
+    if (!_context.mounted) {
+      return;
+    }
+
     final params = ShareParams(
       files: [xFile],
+      text: AppLocalizations.of(_context)!.shareFavoritesText,
       sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
     );
 
     await SharePlus.instance.share(params);
+  }
+
+  /// Returns the name of the export file: the name of the list, if exactly one list is exported, otherwise the time [now].
+  static String exportFileName(Iterable<String> lists, DateTime now) {
+    final name = lists.length == 1
+        ? lists.single.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_').trim()
+        : '';
+    return name.isEmpty || name.startsWith('.')
+        ? "${DateFormat('yyyy-MM-dd_HHmmss').format(now)}.mml"
+        : '$name.mml';
   }
 
   void _writeToMap(

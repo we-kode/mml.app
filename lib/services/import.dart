@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_export.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/playlist.dart';
 import 'package:mml_app/services/record.dart';
@@ -26,7 +26,7 @@ class ImportService {
   final RecordService _recordService = RecordService.getInstance();
 
   /// DB service to update settings in db.
-  final DBService _dbService = DBService.getInstance();
+  final PlaylistDBService _dbService = PlaylistDBService.getInstance();
 
   /// Private constructor of the service.
   ImportService._();
@@ -73,11 +73,19 @@ class ImportService {
           return List.empty();
         }
 
-        await PlaylistService.getInstance().downloadRecords(
+        final result = await PlaylistService.getInstance().download(
           records,
           context,
           playlist: playlist,
         );
+        notAvailable.addAll(
+          (result?.failed ?? []).map(
+            (r) => RecordExport(checksum: r.checksum, title: r.title),
+          ),
+        );
+        if (result?.interrupted ?? false) {
+          break;
+        }
       }
       if (file != null) {
         await file.delete();
