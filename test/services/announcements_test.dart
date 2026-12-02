@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/announcement.dart';
 import 'package:mml_app/services/announcements.dart';
+import 'package:mml_app/services/api.dart';
 
 Announcement announcement(String id, DateTime updatedAt) => Announcement(
   notificationId: id,
@@ -10,6 +12,38 @@ Announcement announcement(String id, DateTime updatedAt) => Announcement(
   severity: 1,
   updatedAt: updatedAt,
 );
+
+Map<String, dynamic> json(String id, DateTime updatedAt) => {
+  'notificationId': id,
+  'title': 'Title $id',
+  'message': 'Message',
+  'severity': 1,
+  'updatedAt': updatedAt.toIso8601String(),
+};
+
+class _Server extends Fake implements ApiService {
+  /// Announcements answered by the server or null, if it is not reachable.
+  List<Map<String, dynamic>>? active = [];
+
+  @override
+  Future<Response<T>> request<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    String apiVersion = '2.0',
+  }) async {
+    final requestOptions = RequestOptions(path: path);
+    if (active == null) {
+      throw DioException(requestOptions: requestOptions);
+    }
+
+    return Response<T>(requestOptions: requestOptions, data: active as T);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,10 +73,10 @@ void main() {
     expect(parsed.validTo, DateTime.utc(2026, 11, 3, 20));
   });
 
-  test('shows announcements on start by default', () async {
-    expect(await service.showOnStart(), isTrue);
-    await service.setShowOnStart(false);
-    expect(await service.showOnStart(), isFalse);
+  test('shows the banner by default', () async {
+    expect(await service.showBanner(), isTrue);
+    await service.setShowBanner(false);
+    expect(await service.showBanner(), isFalse);
   });
 
   test('hides dismissed announcements until they are changed', () async {
@@ -62,5 +96,65 @@ void main() {
     await service.notDismissed([]);
 
     expect(await service.notDismissed([a]), [a]);
+  });
+
+  group('banner', () {
+    late _Server server;
+    late AnnouncementService banner;
+
+    List<String> visibleIds() =>
+        banner.visible.value.map((a) => a.notificationId).toList();
+
+    setUp(() {
+      server = _Server()..active = [json('a', changed), json('b', changed)];
+      banner = AnnouncementService.withApi(server);
+    });
+
+    test('shows the active announcements after a refresh', () async {
+      await banner.refresh();
+
+      expect(visibleIds(), ['a', 'b']);
+    });
+
+    test('removes dismissed announcements and restores them', () async {
+      await banner.refresh();
+      final a = banner.visible.value.first;
+
+      await banner.dismiss(a);
+      expect(visibleIds(), ['b']);
+
+      await banner.restore(a);
+      expect(visibleIds(), ['a', 'b']);
+    });
+
+    test('shows nothing while the banner is disabled', () async {
+      await banner.setShowBanner(false);
+      await banner.refresh();
+      expect(visibleIds(), isEmpty);
+
+      await banner.setShowBanner(true);
+      expect(visibleIds(), ['a', 'b']);
+    });
+
+    test('keeps announcements and dismissals without a server', () async {
+      await banner.refresh();
+      await banner.dismiss(banner.visible.value.first);
+
+      server.active = null;
+      await banner.refresh();
+      expect(visibleIds(), ['b']);
+
+      server.active = [json('a', changed), json('b', changed)];
+      await banner.refresh();
+      expect(visibleIds(), ['b']);
+    });
+
+    test('shows new announcements on the next refresh', () async {
+      await banner.refresh();
+      server.active = [json('c', changed)];
+
+      await banner.refresh();
+      expect(visibleIds(), ['c']);
+    });
   });
 }

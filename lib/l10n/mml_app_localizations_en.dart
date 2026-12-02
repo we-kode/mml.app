@@ -389,13 +389,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcements => 'Announcements';
 
   @override
-  String get showAnnouncementsOnStart => 'Show announcements on start';
+  String get showAnnouncementBanner => 'Show announcement banner';
 
   @override
   String get noAnnouncements => 'There are no current announcements.';
-
-  @override
-  String get doNotShowAgain => 'Do not show again';
 
   @override
   String get close => 'Close';
@@ -406,7 +403,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get previous => 'Back';
+  String get hideAnnouncement => 'Hide announcement';
+
+  @override
+  String get announcementHidden => 'Announcement hidden.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get more => 'More';
 
   @override
   String get showAnnouncements => 'Show current announcements';
