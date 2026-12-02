@@ -70,6 +70,8 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Indicates, that the source to be played is loading.
   bool _isLoading = false;
 
+  int _session = 0;
+
   /// Repeat mode that is currently set.
   PlayerRepeatMode _repeat = PlayerRepeatMode.none;
 
@@ -194,6 +196,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   Future<void> stop() async {
     final player = _player;
     _player = null;
+    _session++;
     _isLoading = false;
     await _cancelSubscriptions();
     await player?.stop();
@@ -549,8 +552,13 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Handles errors during playback and refreshes the token if necessary.
   Future<bool> _handleError(Object error) async {
+    final session = _session;
     try {
       await _clientService.refreshToken();
+      if (session != _session) {
+        return false;
+      }
+
       return await _setPlayerSource(isRetry: true);
     } catch (e) {
       _errorOnLoadingRecord();
@@ -563,9 +571,13 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     Duration? startAt,
     bool autoPlay = true,
   }) async {
+    final session = _session;
     var success = await _setPlayerSource(initialPosition: startAt);
-    PlayerService.getInstance().playerState?.update();
+    if (session != _session) {
+      return;
+    }
 
+    PlayerService.getInstance().playerState?.update();
     if (!success) {
       return;
     }
@@ -577,6 +589,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       // seek would discard it.
       if (_player!.processingState != ProcessingState.idle) {
         await _player!.seek(startAt);
+        if (session != _session) {
+          return;
+        }
       }
       _preparedPosition = autoPlay ? null : startAt;
     }
@@ -589,6 +604,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         (await getImageFileFromAssets(
           !isDarkMode ? Assets.images.bgLight.path : Assets.images.bgDark.path,
         )).uri;
+    if (session != _session) {
+      return;
+    }
 
     PlayerService.getInstance().onRecordChanged.add(currentRecord);
     mediaItem.add(
@@ -623,7 +641,11 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
 
     _isLoading = true;
+    final session = _session;
     Record? record = await getRecord(direction);
+    if (session != _session) {
+      return;
+    }
 
     if (record != null) {
       currentRecord = record;
@@ -685,9 +707,15 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       return false;
     }
 
+    final session = _session;
     if (isRetry) {
-      await _player!.stop();
-      await _player!.dispose();
+      final player = _player;
+      await player?.stop();
+      await player?.dispose();
+      if (session != _session) {
+        return false;
+      }
+
       _player = null;
       _initPlayer();
       _player!.seek(Duration.zero);
@@ -699,13 +727,18 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       try {
         file = await FileService.getInstance().getFile(currentRecord!);
       } catch (e) {
-        await PlayerService.getInstance().closePlayer();
+        if (session == _session) {
+          await PlayerService.getInstance().closePlayer();
+        }
         return false;
       }
 
       final cryptKey = await SecureStorageService.getInstance().get(
         SecureStorageService.cryptoKey,
       );
+      if (session != _session) {
+        return false;
+      }
 
       try {
         await _player!.setAudioSource(
@@ -718,6 +751,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         _isLoading = false;
         return true;
       } catch (e) {
+        if (session != _session) {
+          return false;
+        }
+
         if (isRetry) {
           _errorOnLoadingRecord();
           return false;
@@ -732,6 +769,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
     var baseUrl = await _apiService.getBaseUrl();
     var headers = await _apiService.getHeaders();
+    if (session != _session) {
+      return false;
+    }
 
     try {
       final url = currentRecord is Livestream
@@ -740,6 +780,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       await _player!.setUrl(url, headers: headers);
       _isLoading = false;
     } catch (e) {
+      if (session != _session) {
+        return false;
+      }
+
       if (isRetry) {
         _errorOnLoadingRecord();
         return false;
