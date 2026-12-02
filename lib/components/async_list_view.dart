@@ -8,6 +8,7 @@ import 'package:mml_app/components/expandable_fab.dart';
 import 'package:mml_app/components/horizontal_spacer.dart';
 import 'package:mml_app/components/lazy_list_loader.dart';
 import 'package:mml_app/components/list_subfilter_view.dart';
+import 'package:mml_app/components/announcement_banner.dart';
 import 'package:mml_app/components/measure_size.dart';
 import 'package:mml_app/components/sliver_offset_list.dart';
 import 'package:mml_app/components/vertical_spacer.dart';
@@ -271,6 +272,7 @@ class _AsyncListViewState extends State<AsyncListView> {
         children: [
           // List header with filter and action buttons.
           _createListHeaderWidget(),
+          const AnnouncementBanner(),
 
           // List, loading indicator or no data widget.
           Expanded(

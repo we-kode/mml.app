@@ -21,13 +21,13 @@ abstract class AnnouncementSeverity {
     };
   }
 
-  /// Returns the color of the [severity], so the severities can be told apart
-  /// at a glance.
-  static Color color(int severity, ThemeData theme) {
+  /// Returns the background color of the [severity] and the color of the
+  /// content on it, so the severities can be told apart at a glance.
+  static (Color, Color) colors(int severity, ColorScheme scheme) {
     return switch (severity) {
-      maintenance => Colors.orange,
-      important => theme.colorScheme.error,
-      _ => theme.colorScheme.primary,
+      maintenance => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+      important => (scheme.errorContainer, scheme.onErrorContainer),
+      _ => (scheme.primaryContainer, scheme.onPrimaryContainer),
     };
   }
 }

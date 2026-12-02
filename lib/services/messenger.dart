@@ -17,11 +17,13 @@ class MessengerService {
     return _instance;
   }
 
-  /// Shows the given [text] in the app snackbar.
-  void showMessage(String text) {
+  /// Shows the given [text] in the app snackbar, optionally with an
+  /// [action].
+  void showMessage(String text, {SnackBarAction? action}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final SnackBar snackBar = SnackBar(
         content: Text(text),
+        action: action,
         duration: const Duration(seconds: 5),
       );
       snackbarKey.currentState?.showSnackBar(snackBar);

@@ -394,13 +394,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get announcements => 'Mitteilungen';
 
   @override
-  String get showAnnouncementsOnStart => 'Mitteilungen beim Start anzeigen';
+  String get showAnnouncementBanner => 'Mitteilungen-Banner anzeigen';
 
   @override
   String get noAnnouncements => 'Es gibt keine aktuellen Mitteilungen.';
-
-  @override
-  String get doNotShowAgain => 'Nicht mehr anzeigen';
 
   @override
   String get close => 'Schließen';
@@ -411,7 +408,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get previous => 'Zurück';
+  String get hideAnnouncement => 'Mitteilung ausblenden';
+
+  @override
+  String get announcementHidden => 'Mitteilung ausgeblendet.';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get more => 'Mehr';
 
   @override
   String get showAnnouncements => 'Aktuelle Mitteilungen anzeigen';

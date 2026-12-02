@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_app/components/announcements_dialog.dart';
 import 'package:mml_app/components/filter_app_bar.dart';
-import 'package:mml_app/services/announcements.dart';
 import 'package:mml_app/services/livestreams.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
@@ -21,9 +19,6 @@ class MainViewModel extends ChangeNotifier with InitOnce {
 
   // App-Bar of the main view.
   static FilterAppBar? appBar;
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Index of the currently selected route.
   int _selectedIndex = 0;
@@ -67,7 +62,6 @@ class MainViewModel extends ChangeNotifier with InitOnce {
       initOnce(context, () => _initialize(context));
 
   Future<bool> _initialize(BuildContext context) async {
-    _context = context;
     final showLivestreams = (await LivestreamService.getInstance().get(
       null,
       null,
@@ -77,7 +71,6 @@ class MainViewModel extends ChangeNotifier with InitOnce {
       _routerService.initRootRoutes(showLivestreams);
       _routes.removeWhere((element) => element == LivestreamsViewModel.route);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _showAnnouncements());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkOrResume());
     ShareService.getInstance().refresh();
     return true;
@@ -93,28 +86,6 @@ class MainViewModel extends ChangeNotifier with InitOnce {
     } catch (_) {
       // Neither a link nor the last playback may break the start of the app.
     }
-  }
-
-  /// Shows the active announcements the user did not dismiss, if enabled.
-  Future<void> _showAnnouncements() async {
-    var service = AnnouncementService.getInstance();
-    if (!await service.showOnStart()) {
-      return;
-    }
-
-    var announcements = await service.notDismissed(await service.getActive());
-    if (announcements.isEmpty || !_context.mounted) {
-      return;
-    }
-
-    await showDialog(
-      context: _context,
-      barrierDismissible: false,
-      builder: (context) => AnnouncementsDialog(
-        announcements: announcements,
-        onDismiss: service.dismiss,
-      ),
-    );
   }
 
   /// Pops the nested route.

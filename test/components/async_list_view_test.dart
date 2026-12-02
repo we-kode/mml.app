@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_app/components/announcement_banner.dart';
 import 'package:mml_app/components/async_list_view.dart';
 import 'package:mml_app/components/list_subfilter_view.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/models/announcement.dart';
 import 'package:mml_app/models/filter.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/services/announcements.dart';
 
 class _TagFilter extends ListSubfilterView {
   const _TagFilter(ID3TagFilter filter) : super(filter: filter);
@@ -105,6 +108,27 @@ void main() {
     await show(tester, [album()], withSubfilter: false);
 
     expect(find.byType(ActionChip), findsNothing);
+  });
+
+  testWidgets('shows the announcements fixed below the subfilter', (
+    tester,
+  ) async {
+    final visible = AnnouncementService.getInstance().visible;
+    addTearDown(() => visible.value = []);
+    visible.value = [
+      Announcement(
+        notificationId: 'a',
+        title: 'Maintenance',
+        message: 'Tonight',
+        severity: 2,
+        updatedAt: date,
+      ),
+    ];
+    await show(tester, [album()]);
+
+    final banner = tester.getRect(find.byType(AnnouncementBanner));
+    expect(banner.top, tester.getRect(find.byType(_TagFilter)).bottom);
+    expect(banner.bottom, lessThan(tester.getRect(find.text('T')).top));
   });
 
   testWidgets('groups are not tappable while selecting items', (tester) async {
