@@ -802,23 +802,17 @@ abstract class AppLocalizations {
   /// **'Mitteilungen'**
   String get announcements;
 
-  /// No description provided for @showAnnouncementsOnStart.
+  /// No description provided for @showAnnouncementBanner.
   ///
   /// In de, this message translates to:
-  /// **'Mitteilungen beim Start anzeigen'**
-  String get showAnnouncementsOnStart;
+  /// **'Mitteilungen-Banner anzeigen'**
+  String get showAnnouncementBanner;
 
   /// No description provided for @noAnnouncements.
   ///
   /// In de, this message translates to:
   /// **'Es gibt keine aktuellen Mitteilungen.'**
   String get noAnnouncements;
-
-  /// No description provided for @doNotShowAgain.
-  ///
-  /// In de, this message translates to:
-  /// **'Nicht mehr anzeigen'**
-  String get doNotShowAgain;
 
   /// No description provided for @close.
   ///
@@ -832,11 +826,29 @@ abstract class AppLocalizations {
   /// **'{index} von {count}'**
   String announcementPosition(int index, int count);
 
-  /// No description provided for @previous.
+  /// No description provided for @hideAnnouncement.
   ///
   /// In de, this message translates to:
-  /// **'Zurück'**
-  String get previous;
+  /// **'Mitteilung ausblenden'**
+  String get hideAnnouncement;
+
+  /// No description provided for @announcementHidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitteilung ausgeblendet.'**
+  String get announcementHidden;
+
+  /// No description provided for @undo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get undo;
+
+  /// No description provided for @more.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr'**
+  String get more;
 
   /// No description provided for @showAnnouncements.
   ///

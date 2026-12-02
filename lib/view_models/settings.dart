@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
-import 'package:mml_app/components/announcements_dialog.dart';
+import 'package:mml_app/components/announcement_sheet.dart';
 import 'package:mml_app/components/share_links_dialog.dart';
 import 'package:mml_app/components/share_settings_dialog.dart';
 import 'package:mml_app/services/favorite_sync.dart';
@@ -65,8 +65,8 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   // settings for saving filters.
   late bool saveFilters;
 
-  /// Whether the announcements are shown when the app starts.
-  late bool showAnnouncementsOnStart;
+  /// Whether the announcements are shown in the banner.
+  late bool showAnnouncementBanner;
 
   /// Whether the playback is continued after the app was restarted.
   late bool resumePlayback;
@@ -99,8 +99,8 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
               ) ??
               false) ==
           'true';
-      showAnnouncementsOnStart = await AnnouncementService.getInstance()
-          .showOnStart();
+      showAnnouncementBanner = await AnnouncementService.getInstance()
+          .showBanner();
       resumePlayback = await PlaybackResumeService.getInstance().isEnabled();
       favoriteBackup = await FavoriteSyncService.getInstance().isEnabled();
       final shareService = ShareService.getInstance();
@@ -247,10 +247,10 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
     );
   }
 
-  /// Sets whether the announcements are shown when the app starts.
-  Future<void> updateShowAnnouncementsOnStart(bool value) async {
-    showAnnouncementsOnStart = value;
-    await AnnouncementService.getInstance().setShowOnStart(value);
+  /// Sets whether the announcements are shown in the banner.
+  Future<void> updateShowAnnouncementBanner(bool value) async {
+    showAnnouncementBanner = value;
+    await AnnouncementService.getInstance().setShowBanner(value);
     notifyListeners();
   }
 
@@ -261,11 +261,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       return;
     }
 
-    await showDialog(
-      context: _context,
-      barrierDismissible: false,
-      builder: (context) => AnnouncementsDialog(announcements: announcements),
-    );
+    await AnnouncementSheet.show(_context, announcements);
   }
 
   /// Updates the Save Filter settings.

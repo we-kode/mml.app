@@ -391,13 +391,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get announcements => 'Объявления';
 
   @override
-  String get showAnnouncementsOnStart => 'Показывать объявления при запуске';
+  String get showAnnouncementBanner => 'Показывать баннер объявлений';
 
   @override
   String get noAnnouncements => 'Актуальных объявлений нет.';
-
-  @override
-  String get doNotShowAgain => 'Больше не показывать';
 
   @override
   String get close => 'Закрыть';
@@ -408,7 +405,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get previous => 'Назад';
+  String get hideAnnouncement => 'Скрыть объявление';
+
+  @override
+  String get announcementHidden => 'Объявление скрыто.';
+
+  @override
+  String get undo => 'Отменить';
+
+  @override
+  String get more => 'Ещё';
 
   @override
   String get showAnnouncements => 'Показать текущие объявления';

@@ -192,12 +192,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 ListTile(
                   leading: const Icon(Symbols.campaign),
-                  title: Text(vm.locales.showAnnouncementsOnStart),
+                  title: Text(vm.locales.showAnnouncementBanner),
                   trailing: Consumer<SettingsViewModel>(
                     builder: (context, vm, _) {
                       return Switch(
-                        onChanged: vm.updateShowAnnouncementsOnStart,
-                        value: vm.showAnnouncementsOnStart,
+                        onChanged: vm.updateShowAnnouncementBanner,
+                        value: vm.showAnnouncementBanner,
                       );
                     },
                   ),

@@ -145,9 +145,8 @@
   "cacheClearedFailed": "Cache konnte nicht gelöscht werden.",
   "linkNotOpened": "Der Link konnte nicht geöffnet werden.",
   "announcements": "Mitteilungen",
-  "showAnnouncementsOnStart": "Mitteilungen beim Start anzeigen",
+  "showAnnouncementBanner": "Mitteilungen-Banner anzeigen",
   "noAnnouncements": "Es gibt keine aktuellen Mitteilungen.",
-  "doNotShowAgain": "Nicht mehr anzeigen",
   "close": "Schließen",
   "announcementPosition": "{index} von {count}",
   "@announcementPosition": {
@@ -160,7 +159,10 @@
       }
     }
   },
-  "previous": "Zurück",
+  "hideAnnouncement": "Mitteilung ausblenden",
+  "announcementHidden": "Mitteilung ausgeblendet.",
+  "undo": "Rückgängig",
+  "more": "Mehr",
   "showAnnouncements": "Aktuelle Mitteilungen anzeigen",
   "share": "Teilen",
   "shareSearchLink": "Link zur Suche teilen",
