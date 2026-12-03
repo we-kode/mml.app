@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mml_app/gen/assets.gen.dart';
+import 'package:mml_app/lib_color_schemes.g.dart';
+import 'package:mml_app/util/lottie_colors.dart';
 
 /// Function called when animation ends.
 typedef StopFunction = Future Function();
@@ -46,8 +48,14 @@ class ErrorAnimationState extends State<ErrorAnimation>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Lottie.asset(
       Assets.animations.error,
+      delegates: lottieColors({
+        lottieRed: colors.error,
+        lottieWhite: colors.onError,
+        lottieLightGrey: colors.outlineVariant,
+      }),
       controller: _controller,
       repeat: false,
       onLoaded: (composition) {

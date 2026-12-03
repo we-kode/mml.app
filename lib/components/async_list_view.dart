@@ -680,7 +680,7 @@ class _AsyncListViewState extends State<AsyncListView> {
   }
 
   Widget _groupChip(ModelBase item, String group) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
+    final colors = Theme.of(context).colorScheme;
     final filter = widget.subfilter == null || _isInMultiSelectMode
         ? null
         : item.getGroupFilter();
@@ -688,12 +688,14 @@ class _AsyncListViewState extends State<AsyncListView> {
     return filter == null
         ? Chip(
             side: BorderSide.none,
-            backgroundColor: color,
+            backgroundColor: colors.secondaryContainer,
+            labelStyle: TextStyle(color: colors.onSecondaryContainer),
             label: Text(group),
           )
         : ActionChip(
             side: BorderSide.none,
-            backgroundColor: color,
+            backgroundColor: colors.secondaryContainer,
+            labelStyle: TextStyle(color: colors.onSecondaryContainer),
             label: Text(group),
             onPressed: () => _selectGroup(filter),
           );
@@ -738,7 +740,8 @@ class _AsyncListViewState extends State<AsyncListView> {
 
     return ListTile(
       selected: item.getIdentifier() == _activeItemId,
-      selectedTileColor: Theme.of(context).focusColor,
+      selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+      selectedColor: Theme.of(context).colorScheme.onPrimaryContainer,
       leading: leadingTile,
       minVerticalPadding: 10,
       contentPadding: const EdgeInsets.only(right: 10, left: 10),
@@ -768,8 +771,8 @@ class _AsyncListViewState extends State<AsyncListView> {
                 softWrap: false,
                 style: trailingSubStyle!.copyWith(
                   color: item.getIdentifier() == _activeItemId
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.outline,
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             )
@@ -785,8 +788,8 @@ class _AsyncListViewState extends State<AsyncListView> {
                         item.getMetadata(context)!,
                         style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                           color: item.getIdentifier() == _activeItemId
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).textTheme.bodyLarge!.color,
+                              ? Theme.of(context).colorScheme.onPrimaryContainer
+                              : Theme.of(context).colorScheme.onSurface,
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -795,8 +798,8 @@ class _AsyncListViewState extends State<AsyncListView> {
                         item.getSubMetadata(context)!,
                         style: trailingSubStyle!.copyWith(
                           color: item.getIdentifier() == _activeItemId
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.outline,
+                              ? Theme.of(context).colorScheme.onPrimaryContainer
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       )
                     : const SizedBox.shrink(),
@@ -865,7 +868,7 @@ class _AsyncListViewState extends State<AsyncListView> {
               width: 200,
               height: 15,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onSurface,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),

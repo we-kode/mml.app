@@ -4,6 +4,8 @@ import 'package:mml_app/arguments/subroute_arguments.dart';
 import 'package:mml_app/components/announcement_sheet.dart';
 import 'package:mml_app/components/share_links_dialog.dart';
 import 'package:mml_app/components/share_settings_dialog.dart';
+import 'package:mml_app/models/color_palette.dart';
+import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/favorite_sync.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
@@ -43,6 +45,9 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   /// [MessengerService] used to show messages in the app snackbar.
   final MessengerService _messengerService = MessengerService.getInstance();
+
+  /// Service of the theme mode, color palette and language of the app.
+  final AppearanceService appearance = AppearanceService.getInstance();
 
   /// Cache manager for the app images.
   final ImageCacheManager cacheManager = ImageCacheManager();
@@ -115,6 +120,53 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       return true;
     });
   }
+
+  /// Color palettes the user can choose on this device.
+  List<ColorPalette> get palettes => ColorPalette.values
+      .where(
+        (palette) =>
+            palette != ColorPalette.system || appearance.systemColorsAvailable,
+      )
+      .toList();
+
+  /// Chosen color palette or WeKoDe, if the chosen one is not available on
+  /// this device.
+  ColorPalette get palette => palettes.contains(appearance.palette)
+      ? appearance.palette
+      : ColorPalette.wekode;
+
+  /// Width of the dropdowns of the settings.
+  static const double dropdownWidth = 200;
+
+  /// Height of the dropdowns and buttons of the settings.
+  static const double controlHeight = 48;
+
+  /// Outlined decoration of the dropdowns of the settings, which are
+  /// [controlHeight] high on all platforms.
+  static const InputDecorationTheme dropdownDecoration = InputDecorationTheme(
+    isDense: true,
+    isCollapsed: true,
+    border: OutlineInputBorder(),
+    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  );
+
+  /// Icon and font size of the mode buttons, from which their height is
+  /// computed.
+  static const double _modeButtonFontSize = 20;
+
+  /// Style of the mode buttons, which are [controlHeight] high on all
+  /// platforms.
+  static const ButtonStyle modeButtonStyle = ButtonStyle(
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: _modeButtonFontSize)),
+    iconSize: WidgetStatePropertyAll(_modeButtonFontSize),
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: (controlHeight - _modeButtonFontSize) / 2,
+      ),
+    ),
+  );
 
   /// Calls the service method to remove the client registration.
   Future removeRegistration() async {

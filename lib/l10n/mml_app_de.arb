@@ -273,5 +273,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "themeMode": "Modus",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "colors": "Farben",
+  "paletteWekode": "Standard",
+  "paletteSystem": "Systemfarben",
+  "paletteOcean": "Ozean",
+  "paletteForest": "Wald",
+  "paletteViolet": "Violett",
+  "paletteCoral": "Koralle",
+  "paletteAmber": "Bernstein",
+  "paletteRose": "Rosé",
+  "languageSystem": "Systemsprache",
+  "paletteSky": "Himmel",
+  "paletteIndigo": "Indigo",
+  "paletteOlive": "Olive",
+  "paletteSun": "Sonne",
+  "paletteGraphite": "Graphit",
+  "paletteCocoa": "Kakao"
 }

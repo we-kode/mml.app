@@ -65,19 +65,18 @@ class MainScreen extends StatelessWidget {
                 ),
                 bottomNavigationBar: Consumer<MainViewModel>(
                   builder: (context, vm, _) {
-                    return BottomNavigationBar(
-                      backgroundColor: Theme.of(context).colorScheme.surface,
-                      showUnselectedLabels: false,
-                      showSelectedLabels: false,
-                      type: BottomNavigationBarType.fixed,
-                      currentIndex: vm.selectedIndex,
-                      onTap: (index) {
+                    return NavigationBar(
+                      height: 64,
+                      labelBehavior:
+                          NavigationDestinationLabelBehavior.alwaysHide,
+                      selectedIndex: vm.selectedIndex,
+                      onDestinationSelected: (index) {
                         if (index == vm.selectedIndex) {
                           return;
                         }
                         vm.loadPage(index);
                       },
-                      items: vm.navItems,
+                      destinations: vm.navItems,
                     );
                   },
                 ),

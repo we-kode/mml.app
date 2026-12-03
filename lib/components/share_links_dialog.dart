@@ -72,27 +72,30 @@ class _ShareLinksDialogState extends State<ShareLinksDialog> {
 
             return ListView(
               shrinkWrap: true,
-              children: [
-                for (final link in links)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '${locales.shareLinkRecords(link.recordCount)}'
-                      '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}'
-                      '${link.allowListening ? ' · ${locales.shareListening}' : ''}',
+              children: ListTile.divideTiles(
+                context: context,
+                tiles: [
+                  for (final link in links)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        '${locales.shareLinkRecords(link.recordCount)}'
+                        '${link.singleUse ? ' · ${locales.shareSingleUse}' : ''}'
+                        '${link.allowListening ? ' · ${locales.shareListening}' : ''}',
+                      ),
+                      subtitle: Text(
+                        '${locales.shareLinkCreatedAt(format.format(link.createdAt.toLocal()))}\n'
+                        '${locales.shareLinkExpiresAt(format.format(link.expiresAt.toLocal()))}',
+                      ),
+                      isThreeLine: true,
+                      trailing: IconButton(
+                        icon: const Icon(Symbols.delete),
+                        tooltip: locales.remove,
+                        onPressed: () => _delete(link),
+                      ),
                     ),
-                    subtitle: Text(
-                      '${locales.shareLinkCreatedAt(format.format(link.createdAt.toLocal()))}\n'
-                      '${locales.shareLinkExpiresAt(format.format(link.expiresAt.toLocal()))}',
-                    ),
-                    isThreeLine: true,
-                    trailing: IconButton(
-                      icon: const Icon(Symbols.delete),
-                      tooltip: locales.remove,
-                      onPressed: () => _delete(link),
-                    ),
-                  ),
-              ],
+                ],
+              ).toList(),
             );
           },
         ),

@@ -60,6 +60,7 @@ dependencies:
   cached_network_image: ^4.0.6
   flutter_cache_manager: ^3.5.0
   app_links: ^7.2.2
+  dynamic_color: ^2.1.0
 
 dev_dependencies:
   flutter_test:

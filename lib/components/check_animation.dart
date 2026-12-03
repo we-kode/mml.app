@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mml_app/gen/assets.gen.dart';
+import 'package:mml_app/lib_color_schemes.g.dart';
+import 'package:mml_app/models/wkd_status_colors.dart';
+import 'package:mml_app/util/lottie_colors.dart';
 
 /// Function called when animation ends.
 typedef StopFunction = Future Function();
@@ -45,8 +48,15 @@ class CheckAnimationState extends State<CheckAnimation>
 
   @override
   Widget build(BuildContext context) {
+    final status = Theme.of(context).extension<WkdStatusColors>()!;
+    final colors = Theme.of(context).colorScheme;
     return Lottie.asset(
       Assets.animations.check,
+      delegates: lottieColors({
+        lottieGreen: status.success,
+        lottieWhite: status.onSuccess,
+        lottieGrey: colors.outline,
+      }),
       controller: _controller,
       repeat: false,
       onLoaded: (composition) {

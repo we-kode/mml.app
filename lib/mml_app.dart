@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/lib_color_schemes.g.dart';
+import 'package:mml_app/models/app_language.dart';
+import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
 
@@ -12,6 +13,14 @@ class MMLApp extends StatelessWidget {
   /// Creates the app with the necessary configurations.
   @override
   Widget build(BuildContext context) {
+    final appearance = AppearanceService.getInstance();
+    return ListenableBuilder(
+      listenable: appearance,
+      builder: (context, _) => _buildApp(appearance),
+    );
+  }
+
+  Widget _buildApp(AppearanceService appearance) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
 
@@ -22,10 +31,10 @@ class MMLApp extends StatelessWidget {
       scaffoldMessengerKey: MessengerService.getInstance().snackbarKey,
 
       // Configure theme data.
-      theme: ThemeData(colorScheme: lightColorScheme, useMaterial3: true),
-      darkTheme: ThemeData(colorScheme: darkColorScheme, useMaterial3: true),
-
-      themeMode: ThemeMode.system,
+      theme: appearance.theme(Brightness.light),
+      darkTheme: appearance.theme(Brightness.dark),
+      themeMode: appearance.themeMode,
+      locale: appearance.language.locale,
 
       // Configure the main navigator of the app.
       navigatorKey: RouterService.getInstance().navigatorKey,
@@ -42,11 +51,7 @@ class MMLApp extends StatelessWidget {
       // the material library of the Flutter SDK.
       // ignore: deprecated_member_use
       builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
-      supportedLocales: const [
-        Locale('en', ''),
-        Locale('de', ''),
-        Locale('ru', ''),
-      ],
+      supportedLocales: AppLanguage.supportedLocales,
     );
   }
 }
