@@ -562,6 +562,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get favoriteBackup => 'Favoriten auf Server sichern';
 
   @override
+  String get showOnlineStatus => 'Online-Status teilen';
+
+  @override
+  String get showOnlineStatusHint =>
+      'Admins sehen nur, ob du online bist und hörst.';
+
+  @override
   String get transferredFavorites => 'Übernommene Favoriten';
 
   @override

@@ -24,6 +24,8 @@ import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/livestreams.dart';
 import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/services/online_status.dart';
+import 'package:mml_app/services/playback_statistics.dart';
 import 'package:mml_app/services/player/mml_media_item_service.dart';
 import 'package:mml_app/services/player/mml_audio_source.dart';
 import 'package:mml_app/services/player/player.dart';
@@ -46,6 +48,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// [ClientService] used to refresh the token if necessary.
   final ClientService _clientService = ClientService.getInstance();
+
+  /// Service the plays are reported to.
+  final PlaybackStatisticsService _statistics =
+      PlaybackStatisticsService.getInstance();
 
   /// [ID3TagFilter] set by the user.
   ID3TagFilter? _tagFilter;
@@ -193,6 +199,8 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _session++;
     _isLoading = false;
     await _cancelSubscriptions();
+    unawaited(_statistics.finish());
+    unawaited(OnlineStatusService.getInstance().setListening(false));
     await player?.stop();
     await player?.dispose();
 
@@ -423,9 +431,14 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       _player!.playbackEventStream.listen((PlaybackEvent event) {
         _addPlaybackState();
       }, onError: (Object e, StackTrace st) {}),
-      _player!.playingStream.listen((_) => _addPlaybackState()),
+      _player!.playingStream.listen((playing) {
+        _addPlaybackState();
+        _statistics.setPlaying(playing);
+        OnlineStatusService.getInstance().setListening(playing);
+      }),
       _player!.playerStateStream.listen((event) {
         if (event.processingState == ProcessingState.completed) {
+          _statistics.finish(completed: true);
           skipToNext();
         }
       }),
@@ -576,6 +589,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       return;
     }
 
+    _statistics.start(currentRecord);
+    _statistics.setPlaying(isPlaying);
+
     _preparedPosition = null;
     if (startAt != null) {
       currentSeekPosition = startAt.inMilliseconds.toDouble();
@@ -629,8 +645,11 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       return;
     }
 
+    unawaited(_statistics.finish(skipped: true));
     if (repeat == PlayerRepeatMode.one) {
       _player!.seek(Duration.zero);
+      _statistics.start(currentRecord);
+      _statistics.setPlaying(isPlaying);
       return;
     }
 

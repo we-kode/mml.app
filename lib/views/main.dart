@@ -6,6 +6,7 @@ import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/views/announcement_observer.dart';
+import 'package:mml_app/views/online_status_observer.dart';
 import 'package:mml_app/views/playlists/favorite_sync_observer.dart';
 import 'package:mml_app/views/playlists/import_observer.dart';
 import 'package:provider/provider.dart';
@@ -47,6 +48,7 @@ class MainScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const AnnouncementObserver(),
+                      const OnlineStatusObserver(),
                       const ImportObserver(),
                       const FavoriteSyncObserver(),
                       Expanded(

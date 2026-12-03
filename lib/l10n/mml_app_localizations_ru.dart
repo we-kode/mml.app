@@ -561,6 +561,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get favoriteBackup => 'Сохранять избранное на сервере';
 
   @override
+  String get showOnlineStatus => 'Делиться статусом в сети';
+
+  @override
+  String get showOnlineStatusHint =>
+      'Админы видят только, в сети ли вы и слушаете ли.';
+
+  @override
   String get transferredFavorites => 'Перенесённое избранное';
 
   @override

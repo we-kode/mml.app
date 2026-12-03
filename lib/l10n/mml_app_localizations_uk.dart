@@ -555,6 +555,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get favoriteBackup => 'Резервна копія обраного на сервері';
 
   @override
+  String get showOnlineStatus => 'Ділитися статусом у мережі';
+
+  @override
+  String get showOnlineStatusHint =>
+      'Адміни бачать лише, чи ви в мережі та чи слухаєте.';
+
+  @override
   String get transferredFavorites => 'Перенесене обране';
 
   @override

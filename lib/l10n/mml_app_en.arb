@@ -163,6 +163,8 @@
   "faqResumePlaybackDescription": "Enable “Continue playback” in the settings. The next time you open the app the record you listened to last is prepared at the position where you stopped. Start it with the play button. The function is off by default.",
   "shareTooMany": "A link can contain {limit} records at most. Select fewer records or a smaller folder and create several links if needed.",
   "favoriteBackup": "Back up favorites on server",
+  "showOnlineStatus": "Share online status",
+  "showOnlineStatusHint": "Admins only see whether you are online and listening.",
   "transferredFavorites": "Transferred favorites",
   "downloadTransferredFavorites": "Download {count} records of transferred favorites?",
   "now": "Now",
