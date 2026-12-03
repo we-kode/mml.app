@@ -601,4 +601,64 @@ class AppLocalizationsRu extends AppLocalizations {
   String downloadPartlyFailed(int failed, int total) {
     return 'Не удалось загрузить $failed из $total записей.';
   }
+
+  @override
+  String get themeMode => 'Режим';
+
+  @override
+  String get themeSystem => 'Системный';
+
+  @override
+  String get themeLight => 'Светлый';
+
+  @override
+  String get themeDark => 'Тёмный';
+
+  @override
+  String get colors => 'Цвета';
+
+  @override
+  String get paletteWekode => 'Стандартные';
+
+  @override
+  String get paletteSystem => 'Системные цвета';
+
+  @override
+  String get paletteOcean => 'Океан';
+
+  @override
+  String get paletteForest => 'Лес';
+
+  @override
+  String get paletteViolet => 'Фиолетовый';
+
+  @override
+  String get paletteCoral => 'Коралловый';
+
+  @override
+  String get paletteAmber => 'Янтарный';
+
+  @override
+  String get paletteRose => 'Розовый';
+
+  @override
+  String get languageSystem => 'Язык системы';
+
+  @override
+  String get paletteSky => 'Небо';
+
+  @override
+  String get paletteIndigo => 'Индиго';
+
+  @override
+  String get paletteOlive => 'Оливковый';
+
+  @override
+  String get paletteSun => 'Солнце';
+
+  @override
+  String get paletteGraphite => 'Графит';
+
+  @override
+  String get paletteCocoa => 'Какао';
 }

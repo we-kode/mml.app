@@ -7,8 +7,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart'
-    show WidgetsBinding, basicLocaleListResolution;
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/extensions/duration_double.dart';
@@ -20,6 +18,7 @@ import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
@@ -75,14 +74,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Repeat mode that is currently set.
   PlayerRepeatMode _repeat = PlayerRepeatMode.none;
 
-  /// App localizations of the current system locales, resolved like the app
-  /// resolves them.
-  AppLocalizations get locales => lookupAppLocalizations(
-    basicLocaleListResolution(
-      WidgetsBinding.instance.platformDispatcher.locales,
-      AppLocalizations.supportedLocales,
-    ),
-  );
+  /// App localizations of the language the app uses.
+  AppLocalizations get locales =>
+      lookupAppLocalizations(AppearanceService.getInstance().resolvedLocale);
 
   final List<StreamSubscription> _subscriptions = [];
 

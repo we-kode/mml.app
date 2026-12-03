@@ -72,12 +72,10 @@ class PlayerSheetState extends State<PlayerSheet>
       builder: (BuildContext context, _) {
         return Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? Theme.of(context).colorScheme.surface
-                : Theme.of(context).colorScheme.surfaceContainerHighest,
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(10),
-              topRight: Radius.circular(10),
+              topLeft: Radius.circular(28),
+              topRight: Radius.circular(28),
             ),
             boxShadow: kElevationToShadow[10],
           ),
@@ -320,7 +318,6 @@ class PlayerSheetState extends State<PlayerSheet>
             : ValueListenableBuilder<double>(
                 valueListenable: state.position,
                 builder: (context, position, _) => Slider(
-                  inactiveColor: Theme.of(context).colorScheme.outline,
                   value: position,
                   min: 0,
                   max: state.currentRecord?.duration ?? 0,

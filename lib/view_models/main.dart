@@ -27,22 +27,26 @@ class MainViewModel extends ChangeNotifier with InitOnce {
   final RouterService _routerService = RouterService.getInstance();
 
   /// Items of the navigation bar in the current locale.
-  List<BottomNavigationBarItem> get navItems {
+  List<NavigationDestination> get navItems {
     final items = {
-      RecordsViewModel.route: BottomNavigationBarItem(
+      RecordsViewModel.route: NavigationDestination(
         icon: const Icon(Symbols.music_note),
+        selectedIcon: const Icon(Symbols.music_note, fill: 1),
         label: locales.records,
       ),
-      PlaylistViewModel.route: BottomNavigationBarItem(
+      PlaylistViewModel.route: NavigationDestination(
         icon: const Icon(Symbols.playlist_play),
+        selectedIcon: const Icon(Symbols.playlist_play, fill: 1),
         label: locales.playlist,
       ),
-      LivestreamsViewModel.route: BottomNavigationBarItem(
+      LivestreamsViewModel.route: NavigationDestination(
         icon: const Icon(Symbols.sensors),
+        selectedIcon: const Icon(Symbols.sensors, fill: 1),
         label: locales.livestreams,
       ),
-      SettingsViewModel.route: BottomNavigationBarItem(
+      SettingsViewModel.route: NavigationDestination(
         icon: const Icon(Symbols.settings),
+        selectedIcon: const Icon(Symbols.settings, fill: 1),
         label: locales.settings,
       ),
     };

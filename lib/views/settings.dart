@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/vertical_spacer.dart';
+import 'package:mml_app/extensions/app_language.dart';
+import 'package:mml_app/extensions/color_palette.dart';
+import 'package:mml_app/extensions/theme_mode.dart';
+import 'package:mml_app/models/app_language.dart';
+import 'package:mml_app/models/color_palette.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/view_models/settings.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +37,82 @@ class SettingsScreen extends StatelessWidget {
                   visualDensity: const VisualDensity(vertical: -4),
                   title: Text(
                     vm.locales.display,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.contrast),
+                  title: Text(vm.locales.themeMode),
+                  trailing: SizedBox(
+                    width: SettingsViewModel.dropdownWidth,
+                    child: ListenableBuilder(
+                      listenable: vm.appearance,
+                      builder: (context, _) => SegmentedButton<ThemeMode>(
+                        style: SettingsViewModel.modeButtonStyle,
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final mode in ThemeMode.values)
+                            ButtonSegment(
+                              value: mode,
+                              icon: Icon(mode.icon),
+                              tooltip: mode.label(vm.locales),
+                            ),
+                        ],
+                        selected: {vm.appearance.themeMode},
+                        onSelectionChanged: (modes) =>
+                            vm.appearance.setThemeMode(modes.single),
+                      ),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.palette),
+                  title: Text(vm.locales.colors),
+                  trailing: DropdownMenu<ColorPalette>(
+                    width: SettingsViewModel.dropdownWidth,
+                    inputDecorationTheme: SettingsViewModel.dropdownDecoration,
+                    selectOnly: true,
+                    leadingIcon: vm.palette.icon(Theme.of(context).brightness),
+                    dropdownMenuEntries: [
+                      for (final palette in vm.palettes)
+                        DropdownMenuEntry(
+                          value: palette,
+                          label: palette.label(vm.locales),
+                          leadingIcon: palette.icon(
+                            Theme.of(context).brightness,
+                          ),
+                        ),
+                    ],
+                    initialSelection: vm.palette,
+                    onSelected: (palette) => vm.appearance.setPalette(palette!),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.language),
+                  title: Text(vm.locales.language),
+                  trailing: DropdownMenu<AppLanguage>(
+                    width: SettingsViewModel.dropdownWidth,
+                    inputDecorationTheme: SettingsViewModel.dropdownDecoration,
+                    selectOnly: true,
+                    dropdownMenuEntries: [
+                      for (final language in AppLanguage.values)
+                        DropdownMenuEntry(
+                          value: language,
+                          label: language.label(vm.locales),
+                        ),
+                    ],
+                    initialSelection: vm.appearance.language,
+                    onSelected: (language) =>
+                        vm.appearance.setLanguage(language!),
+                  ),
+                ),
+                const Divider(),
+                verticalSpacer,
+                ListTile(
+                  dense: true,
+                  visualDensity: const VisualDensity(vertical: -4),
+                  title: Text(
+                    vm.locales.records,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   subtitle: Text(vm.locales.displayDescription),
@@ -220,7 +301,8 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Symbols.avg_pace),
                   trailing: DropdownMenu(
-                    inputDecorationTheme: InputDecorationTheme(isDense: true),
+                    width: SettingsViewModel.dropdownWidth,
+                    inputDecorationTheme: SettingsViewModel.dropdownDecoration,
                     selectOnly: true,
                     dropdownMenuEntries: [
                       DropdownMenuEntry(

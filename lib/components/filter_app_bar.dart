@@ -207,6 +207,8 @@ class FilterAppBarState extends State<FilterAppBar> {
     return TextFormField(
       initialValue: _filter,
       decoration: InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         labelText: AppLocalizations.of(context)!.filter,
         icon: const Icon(Symbols.filter_list_alt),
         suffixIcon: IconButton(

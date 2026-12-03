@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' as intl;
 import 'mml_app_localizations_de.dart';
 import 'mml_app_localizations_en.dart';
 import 'mml_app_localizations_ru.dart';
+import 'mml_app_localizations_uk.dart';
 
 // ignore_for_file: type=lint
 
@@ -98,6 +99,7 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('ru'),
+    Locale('uk'),
   ];
 
   /// No description provided for @appTitle.
@@ -1143,6 +1145,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{failed} von {total} Aufnahmen konnten nicht heruntergeladen werden.'**
   String downloadPartlyFailed(int failed, int total);
+
+  /// No description provided for @themeMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Modus'**
+  String get themeMode;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel'**
+  String get themeDark;
+
+  /// No description provided for @colors.
+  ///
+  /// In de, this message translates to:
+  /// **'Farben'**
+  String get colors;
+
+  /// No description provided for @paletteWekode.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard'**
+  String get paletteWekode;
+
+  /// No description provided for @paletteSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'Systemfarben'**
+  String get paletteSystem;
+
+  /// No description provided for @paletteOcean.
+  ///
+  /// In de, this message translates to:
+  /// **'Ozean'**
+  String get paletteOcean;
+
+  /// No description provided for @paletteForest.
+  ///
+  /// In de, this message translates to:
+  /// **'Wald'**
+  String get paletteForest;
+
+  /// No description provided for @paletteViolet.
+  ///
+  /// In de, this message translates to:
+  /// **'Violett'**
+  String get paletteViolet;
+
+  /// No description provided for @paletteCoral.
+  ///
+  /// In de, this message translates to:
+  /// **'Koralle'**
+  String get paletteCoral;
+
+  /// No description provided for @paletteAmber.
+  ///
+  /// In de, this message translates to:
+  /// **'Bernstein'**
+  String get paletteAmber;
+
+  /// No description provided for @paletteRose.
+  ///
+  /// In de, this message translates to:
+  /// **'Rosé'**
+  String get paletteRose;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'Systemsprache'**
+  String get languageSystem;
+
+  /// No description provided for @paletteSky.
+  ///
+  /// In de, this message translates to:
+  /// **'Himmel'**
+  String get paletteSky;
+
+  /// No description provided for @paletteIndigo.
+  ///
+  /// In de, this message translates to:
+  /// **'Indigo'**
+  String get paletteIndigo;
+
+  /// No description provided for @paletteOlive.
+  ///
+  /// In de, this message translates to:
+  /// **'Olive'**
+  String get paletteOlive;
+
+  /// No description provided for @paletteSun.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonne'**
+  String get paletteSun;
+
+  /// No description provided for @paletteGraphite.
+  ///
+  /// In de, this message translates to:
+  /// **'Graphit'**
+  String get paletteGraphite;
+
+  /// No description provided for @paletteCocoa.
+  ///
+  /// In de, this message translates to:
+  /// **'Kakao'**
+  String get paletteCocoa;
 }
 
 class _AppLocalizationsDelegate
@@ -1156,7 +1278,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'ru'].contains(locale.languageCode);
+      <String>['de', 'en', 'ru', 'uk'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1171,6 +1293,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'ru':
       return AppLocalizationsRu();
+    case 'uk':
+      return AppLocalizationsUk();
   }
 
   throw FlutterError(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
+import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -77,7 +78,9 @@ class ApiService {
   Future<Map<String, String>> getHeaders() async {
     Map<String, String> headers = {};
 
-    headers['Accept-Language'] = Intl.shortLocale(Platform.localeName);
+    headers['Accept-Language'] =
+        AppearanceService.getInstance().language.locale?.languageCode ??
+        Intl.shortLocale(Platform.localeName);
 
     var accessToken = await _store.get(
       SecureStorageService.accessTokenStorageKey,

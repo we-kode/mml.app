@@ -238,7 +238,7 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
               width: 200,
               height: 15,
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: Theme.of(context).colorScheme.onSurface,
                 borderRadius: BorderRadius.circular(5),
               ),
             ),
