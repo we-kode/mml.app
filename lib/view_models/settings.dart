@@ -7,6 +7,7 @@ import 'package:mml_app/components/share_settings_dialog.dart';
 import 'package:mml_app/models/color_palette.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/favorite_sync.dart';
+import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/manager/image_cache_manager.dart';
@@ -76,6 +77,9 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Whether the playback is continued after the app was restarted.
   late bool resumePlayback;
 
+  /// Whether admins see the online status of the client.
+  late bool showOnlineStatus;
+
   /// Whether the favorites are stored on the server.
   late bool favoriteBackup;
 
@@ -107,6 +111,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       showAnnouncementBanner = await AnnouncementService.getInstance()
           .showBanner();
       resumePlayback = await PlaybackResumeService.getInstance().isEnabled();
+      showOnlineStatus = await OnlineStatusService.getInstance().isEnabled();
       favoriteBackup = await FavoriteSyncService.getInstance().isEnabled();
       final shareService = ShareService.getInstance();
       try {
@@ -264,6 +269,13 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateResumePlayback(bool value) async {
     resumePlayback = value;
     await PlaybackResumeService.getInstance().setEnabled(value);
+    notifyListeners();
+  }
+
+  /// Sets whether admins see the online status of the client.
+  Future<void> updateShowOnlineStatus(bool value) async {
+    showOnlineStatus = value;
+    await OnlineStatusService.getInstance().setEnabled(value);
     notifyListeners();
   }
 

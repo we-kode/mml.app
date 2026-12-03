@@ -93,6 +93,9 @@ class SecureStorageService {
   /// Key under which the language chosen by the user is stored.
   static const String languageStorageKey = 'language';
 
+  /// Key under which is stored whether admins see the online status.
+  static const String showOnlineStatusStorageKey = 'showOnlineStatus';
+
   /// Private constructor of the service.
   SecureStorageService._();
 

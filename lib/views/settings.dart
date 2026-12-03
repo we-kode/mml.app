@@ -215,6 +215,23 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 ListTile(
+                  leading: const Icon(Symbols.wifi_tethering),
+                  title: Text(vm.locales.showOnlineStatus),
+                  subtitle: Text(
+                    vm.locales.showOnlineStatusHint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Consumer<SettingsViewModel>(
+                    builder: (context, vm, _) {
+                      return Switch(
+                        onChanged: vm.updateShowOnlineStatus,
+                        value: vm.showOnlineStatus,
+                      );
+                    },
+                  ),
+                ),
+                ListTile(
                   leading: const Icon(Symbols.bookmark_star),
                   title: Text(vm.locales.favoriteBackup),
                   trailing: Consumer<SettingsViewModel>(

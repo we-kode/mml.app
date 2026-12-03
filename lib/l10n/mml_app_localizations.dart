@@ -1080,6 +1080,18 @@ abstract class AppLocalizations {
   /// **'Favoriten auf Server sichern'**
   String get favoriteBackup;
 
+  /// No description provided for @showOnlineStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Online-Status teilen'**
+  String get showOnlineStatus;
+
+  /// No description provided for @showOnlineStatusHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Admins sehen nur, ob du online bist und hörst.'**
+  String get showOnlineStatusHint;
+
   /// No description provided for @transferredFavorites.
   ///
   /// In de, this message translates to:

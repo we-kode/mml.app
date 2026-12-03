@@ -246,6 +246,8 @@
     }
   },
   "favoriteBackup": "Favoriten auf Server sichern",
+  "showOnlineStatus": "Online-Status teilen",
+  "showOnlineStatusHint": "Admins sehen nur, ob du online bist und hörst.",
   "transferredFavorites": "Übernommene Favoriten",
   "downloadTransferredFavorites": "{count} Aufnahmen aus übernommenen Favoriten herunterladen?",
   "@downloadTransferredFavorites": {
