@@ -49,7 +49,7 @@ class RecordService {
       '/media/record/list',
       queryParameters: params,
       data: tagFilter != null ? tagFilter.toJson() : {},
-      options: Options(method: 'POST'),
+      options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
     );
 
     return ModelList(
@@ -85,7 +85,11 @@ class RecordService {
     var response = await _apiService.request(
       '/media/record/check',
       data: checksums,
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
+      options: Options(
+        method: 'POST',
+        contentType: Headers.jsonContentType,
+        extra: {ApiService.retryKey: true},
+      ),
     );
 
     return ModelList(
@@ -126,7 +130,7 @@ class RecordService {
       '/media/record/listFolder',
       queryParameters: params,
       data: subfilter.toJson(),
-      options: Options(method: 'POST'),
+      options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
     );
 
     return ModelList(

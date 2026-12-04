@@ -695,7 +695,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         '/media/stream/$direction/${currentRecord!.recordId!}',
         queryParameters: params,
         data: _tagFilter != null ? _tagFilter!.toJson() : {},
-        options: Options(method: 'POST'),
+        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
       );
 
       if (response.data != null) {
