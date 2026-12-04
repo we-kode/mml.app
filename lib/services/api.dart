@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
@@ -27,9 +28,29 @@ class ApiService {
   /// default error handling for the request.
   static const String silentErrorsKey = 'silentErrors';
 
+  /// Maximum time to establish a connection to the server.
+  static const Duration connectTimeout = Duration(seconds: 15);
+
+  /// Maximum time to send a request or to receive the response of the server.
+  static const Duration transferTimeout = Duration(seconds: 30);
+
+  /// Key of the request option extras, which marks a request without side
+  /// effects, that is sent once more after a connection error. GET requests
+  /// are always sent once more.
+  static const String retryKey = 'retry';
+
+  static const String _retriedKey = 'retried';
+
   /// Private constructor of the service.
   ApiService._() {
     initDio(_dio, true);
+  }
+
+  /// Creates a service, that sends its requests with the [adapter].
+  @visibleForTesting
+  ApiService.withAdapter(HttpClientAdapter adapter) {
+    initDio(_dio, true);
+    _dio.httpClientAdapter = adapter;
   }
 
   /// Returns the singleton instance of the [ApiService].
@@ -63,9 +84,9 @@ class ApiService {
   ///
   /// Adds interceptors for error handling if [addErrorHandling] is set to true.
   void initDio(Dio dio, bool addErrorHandling) {
-    dio.options.connectTimeout = const Duration(seconds: 5);
-    dio.options.sendTimeout = const Duration(seconds: 5);
-    dio.options.receiveTimeout = const Duration(seconds: 5);
+    dio.options.connectTimeout = connectTimeout;
+    dio.options.sendTimeout = transferTimeout;
+    dio.options.receiveTimeout = transferTimeout;
 
     _addRequestOptionsInterceptor(dio);
 
@@ -193,12 +214,28 @@ class ApiService {
             }
           }
 
+          // Retries once on a new connection, e.g. after a network change.
+          var request = e.requestOptions;
+          var isConnectionError =
+              e.type == DioExceptionType.connectionError ||
+              e.type == DioExceptionType.connectionTimeout;
+          if (isConnectionError &&
+              (request.method == 'GET' || request.extra[retryKey] == true) &&
+              request.extra[_retriedKey] != true) {
+            request.extra[_retriedKey] = true;
+            try {
+              return handler.resolve(await dio.fetch(request));
+            } on DioException catch (retryError) {
+              return handler.reject(retryError);
+            }
+          }
+
           // All other errors except certificate errors!
           if (silent) {
             return handler.reject(e);
-          } else if (e.error is SocketException) {
+          } else if (isConnectionError || e.error is SocketException) {
             _messenger.showMessage(_messenger.notReachable);
-          } else if (e.type is! HandshakeException) {
+          } else if (e.error is! HandshakeException) {
             _messenger.showMessage(_messenger.unexpectedError(e.message ?? ''));
           }
 

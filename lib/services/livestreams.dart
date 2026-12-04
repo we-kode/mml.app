@@ -38,7 +38,7 @@ class LivestreamService {
       var response = await _apiService.request(
         '/media/livestream/list',
         queryParameters: params,
-        options: Options(method: 'POST'),
+        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
       );
 
       return ModelList(

@@ -197,7 +197,7 @@ class ShareService {
       options: Options(
         method: 'POST',
         contentType: Headers.jsonContentType,
-        extra: _silent,
+        extra: {..._silent, ApiService.retryKey: true},
       ),
     );
 

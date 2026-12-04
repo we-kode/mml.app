@@ -217,9 +217,9 @@ class ClientService {
       final dio = Dio(
         BaseOptions(
           baseUrl: 'https://$serverName/api/',
-          connectTimeout: const Duration(seconds: 5),
-          sendTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 5),
+          connectTimeout: ApiService.connectTimeout,
+          sendTimeout: ApiService.transferTimeout,
+          receiveTimeout: ApiService.transferTimeout,
           headers: {'App-Key': ?appKey},
         ),
       );
