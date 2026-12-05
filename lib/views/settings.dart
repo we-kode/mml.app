@@ -3,9 +3,11 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/vertical_spacer.dart';
 import 'package:mml_app/extensions/app_language.dart';
 import 'package:mml_app/extensions/color_palette.dart';
+import 'package:mml_app/extensions/settings_category.dart';
 import 'package:mml_app/extensions/theme_mode.dart';
 import 'package:mml_app/models/app_language.dart';
 import 'package:mml_app/models/color_palette.dart';
+import 'package:mml_app/types/settings_category.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/view_models/settings.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +34,93 @@ class SettingsScreen extends StatelessWidget {
 
             return ListView(
               children: [
+                ListTile(
+                  dense: true,
+                  visualDensity: const VisualDensity(vertical: -4),
+                  title: Text(
+                    vm.locales.privacySection,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.wifi_tethering),
+                  title: Text(vm.locales.showOnlineStatus),
+                  subtitle: Text(
+                    vm.locales.showOnlineStatusHint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Consumer<SettingsViewModel>(
+                    builder: (context, vm, _) {
+                      return Switch(
+                        onChanged: vm.updateShowOnlineStatus,
+                        value: vm.showOnlineStatus,
+                      );
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.bookmark_star),
+                  title: Text(vm.locales.favoriteBackup),
+                  trailing: Consumer<SettingsViewModel>(
+                    builder: (context, vm, _) {
+                      return Switch(
+                        onChanged: vm.updateFavoriteBackup,
+                        value: vm.favoriteBackup,
+                      );
+                    },
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Symbols.settings_backup_restore),
+                  title: Text(vm.locales.settingsBackup),
+                  subtitle: Text(
+                    vm.locales.settingsBackupHint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Consumer<SettingsViewModel>(
+                    builder: (context, vm, _) {
+                      return Switch(
+                        onChanged: vm.updateSettingsBackup,
+                        value: vm.settingsBackup,
+                      );
+                    },
+                  ),
+                ),
+                Consumer<SettingsViewModel>(
+                  builder: (context, vm, _) {
+                    return Column(
+                      children: [
+                        for (final category in SettingsCategory.values)
+                          ListTile(
+                            key: ValueKey(category),
+                            enabled: vm.settingsBackup,
+                            contentPadding: const EdgeInsetsDirectional.only(
+                              start: 56,
+                              end: 24,
+                            ),
+                            title: Text(category.label(vm.locales)),
+                            trailing: Switch(
+                              onChanged: vm.settingsBackup
+                                  ? (value) =>
+                                        vm.updateBackupCategory(category, value)
+                                  : null,
+                              value: vm.backupCategories.contains(category),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                if (vm.privacyLink.isNotEmpty)
+                  ListTile(
+                    leading: const Icon(Symbols.verified_user),
+                    title: Text(vm.locales.privacyPolicy),
+                    onTap: vm.showPrivacyPolicy,
+                  ),
+                const Divider(),
+                verticalSpacer,
                 ListTile(
                   dense: true,
                   visualDensity: const VisualDensity(vertical: -4),
@@ -214,35 +303,6 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                ListTile(
-                  leading: const Icon(Symbols.wifi_tethering),
-                  title: Text(vm.locales.showOnlineStatus),
-                  subtitle: Text(
-                    vm.locales.showOnlineStatusHint,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: Consumer<SettingsViewModel>(
-                    builder: (context, vm, _) {
-                      return Switch(
-                        onChanged: vm.updateShowOnlineStatus,
-                        value: vm.showOnlineStatus,
-                      );
-                    },
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Symbols.bookmark_star),
-                  title: Text(vm.locales.favoriteBackup),
-                  trailing: Consumer<SettingsViewModel>(
-                    builder: (context, vm, _) {
-                      return Switch(
-                        onChanged: vm.updateFavoriteBackup,
-                        value: vm.favoriteBackup,
-                      );
-                    },
-                  ),
-                ),
                 if (vm.shareLinksAvailable)
                   ListTile(
                     leading: Icon(ShareAction.iconData),
@@ -380,12 +440,6 @@ class SettingsScreen extends StatelessWidget {
                     leading: const Icon(Symbols.feedback),
                     title: Text(vm.locales.sendFeedback),
                     onTap: vm.sendFeedback,
-                  ),
-                if (vm.privacyLink.isNotEmpty)
-                  ListTile(
-                    leading: const Icon(Symbols.verified_user),
-                    title: Text(vm.locales.privacyPolicy),
-                    onTap: vm.showPrivacyPolicy,
                   ),
                 if (vm.legalInfoLink.isNotEmpty)
                   ListTile(

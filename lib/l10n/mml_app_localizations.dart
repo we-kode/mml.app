@@ -1092,6 +1092,54 @@ abstract class AppLocalizations {
   /// **'Admins sehen nur, ob du online bist und hörst.'**
   String get showOnlineStatusHint;
 
+  /// No description provided for @privacySection.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenschutz & Privatsphäre'**
+  String get privacySection;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen auf Server sichern'**
+  String get settingsBackup;
+
+  /// No description provided for @settingsBackupHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewählte Einstellungen für ein neues Gerät speichern. Ausschalten löscht sie dort.'**
+  String get settingsBackupHint;
+
+  /// No description provided for @settingsCategoryAppearance.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung'**
+  String get settingsCategoryAppearance;
+
+  /// No description provided for @settingsCategoryList.
+  ///
+  /// In de, this message translates to:
+  /// **'Listenansicht'**
+  String get settingsCategoryList;
+
+  /// No description provided for @settingsCategoryPlayback.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergabe & Filter'**
+  String get settingsCategoryPlayback;
+
+  /// No description provided for @settingsCategoryPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Online-Status & Mitteilungen'**
+  String get settingsCategoryPrivacy;
+
+  /// No description provided for @settingsCategorySharing.
+  ///
+  /// In de, this message translates to:
+  /// **'Download-Links'**
+  String get settingsCategorySharing;
+
   /// No description provided for @transferredFavorites.
   ///
   /// In de, this message translates to:
