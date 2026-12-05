@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/favorite_change.dart';
 import 'package:mml_app/models/favorite_change_type.dart';
-import 'package:mml_app/models/favorite_sync_state.dart';
+import 'package:mml_app/types/favorite_sync_state.dart';
 import 'package:mml_app/models/pending_favorite.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/db/favorite_db.dart';

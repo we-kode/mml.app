@@ -562,6 +562,31 @@ class AppLocalizationsUk extends AppLocalizations {
       'Адміни бачать лише, чи ви в мережі та чи слухаєте.';
 
   @override
+  String get privacySection => 'Конфіденційність і захист даних';
+
+  @override
+  String get settingsBackup => 'Резервна копія налаштувань на сервері';
+
+  @override
+  String get settingsBackupHint =>
+      'Зберігати вибрані налаштування для нового пристрою. Вимкнення видаляє їх там.';
+
+  @override
+  String get settingsCategoryAppearance => 'Відображення';
+
+  @override
+  String get settingsCategoryList => 'Вигляд списку';
+
+  @override
+  String get settingsCategoryPlayback => 'Відтворення і фільтри';
+
+  @override
+  String get settingsCategoryPrivacy => 'Статус у мережі та оголошення';
+
+  @override
+  String get settingsCategorySharing => 'Посилання для завантаження';
+
+  @override
   String get transferredFavorites => 'Перенесене обране';
 
   @override

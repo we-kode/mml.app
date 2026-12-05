@@ -568,6 +568,31 @@ class AppLocalizationsRu extends AppLocalizations {
       'Админы видят только, в сети ли вы и слушаете ли.';
 
   @override
+  String get privacySection => 'Конфиденциальность и защита данных';
+
+  @override
+  String get settingsBackup => 'Сохранять настройки на сервере';
+
+  @override
+  String get settingsBackupHint =>
+      'Сохранять выбранные настройки для нового устройства. При отключении они там удаляются.';
+
+  @override
+  String get settingsCategoryAppearance => 'Отображение';
+
+  @override
+  String get settingsCategoryList => 'Вид списка';
+
+  @override
+  String get settingsCategoryPlayback => 'Воспроизведение и фильтры';
+
+  @override
+  String get settingsCategoryPrivacy => 'Статус в сети и объявления';
+
+  @override
+  String get settingsCategorySharing => 'Ссылки для скачивания';
+
+  @override
   String get transferredFavorites => 'Перенесённое избранное';
 
   @override

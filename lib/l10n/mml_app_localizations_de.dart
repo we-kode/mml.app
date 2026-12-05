@@ -569,6 +569,31 @@ class AppLocalizationsDe extends AppLocalizations {
       'Admins sehen nur, ob du online bist und hörst.';
 
   @override
+  String get privacySection => 'Datenschutz & Privatsphäre';
+
+  @override
+  String get settingsBackup => 'Einstellungen auf Server sichern';
+
+  @override
+  String get settingsBackupHint =>
+      'Gewählte Einstellungen für ein neues Gerät speichern. Ausschalten löscht sie dort.';
+
+  @override
+  String get settingsCategoryAppearance => 'Darstellung';
+
+  @override
+  String get settingsCategoryList => 'Listenansicht';
+
+  @override
+  String get settingsCategoryPlayback => 'Wiedergabe & Filter';
+
+  @override
+  String get settingsCategoryPrivacy => 'Online-Status & Mitteilungen';
+
+  @override
+  String get settingsCategorySharing => 'Download-Links';
+
+  @override
   String get transferredFavorites => 'Übernommene Favoriten';
 
   @override

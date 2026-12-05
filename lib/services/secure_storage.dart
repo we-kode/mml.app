@@ -96,6 +96,10 @@ class SecureStorageService {
   /// Key under which is stored whether admins see the online status.
   static const String showOnlineStatusStorageKey = 'showOnlineStatus';
 
+  /// Key under which the state of the backup of the personal settings on the
+  /// server is stored.
+  static const String settingsSyncStorageKey = 'settingsSync';
+
   /// Private constructor of the service.
   SecureStorageService._();
 

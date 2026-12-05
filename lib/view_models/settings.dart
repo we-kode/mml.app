@@ -7,11 +7,13 @@ import 'package:mml_app/components/share_settings_dialog.dart';
 import 'package:mml_app/models/color_palette.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/favorite_sync.dart';
+import 'package:mml_app/services/settings_sync.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/manager/image_cache_manager.dart';
 import 'package:mml_app/models/record_view_settings.dart';
+import 'package:mml_app/types/settings_category.dart';
 import 'package:mml_app/services/announcements.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
@@ -83,6 +85,15 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Whether the favorites are stored on the server.
   late bool favoriteBackup;
 
+  /// Whether the personal settings are stored on the server.
+  late bool settingsBackup;
+
+  /// Categories of the personal settings stored on the server.
+  late Set<SettingsCategory> backupCategories;
+
+  /// Service, which backs up the personal settings on the server.
+  final SettingsSyncService _settingsSync = SettingsSyncService.getInstance();
+
   /// Whether the user chooses the options of share links.
   late bool shareOptionsAvailable;
 
@@ -113,6 +124,9 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       resumePlayback = await PlaybackResumeService.getInstance().isEnabled();
       showOnlineStatus = await OnlineStatusService.getInstance().isEnabled();
       favoriteBackup = await FavoriteSyncService.getInstance().isEnabled();
+      final settingsSyncState = await _settingsSync.loadState();
+      settingsBackup = settingsSyncState.enabled;
+      backupCategories = settingsSyncState.categories;
       final shareService = ShareService.getInstance();
       try {
         await shareService.refresh().timeout(const Duration(seconds: 3));
@@ -255,6 +269,24 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   Future updateRecordViewSettings() async {
     await _dbService.saveRecordViewSettings(recordViewSettings);
+    _settingsSync.changed();
+    notifyListeners();
+  }
+
+  /// Sets whether the personal settings are stored on the server.
+  Future<void> updateSettingsBackup(bool value) async {
+    settingsBackup = value;
+    await _settingsSync.setEnabled(value);
+    notifyListeners();
+  }
+
+  /// Sets whether the settings [category] is stored on the server.
+  Future<void> updateBackupCategory(
+    SettingsCategory category,
+    bool value,
+  ) async {
+    value ? backupCategories.add(category) : backupCategories.remove(category);
+    await _settingsSync.setCategory(category, value);
     notifyListeners();
   }
 
@@ -269,6 +301,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateResumePlayback(bool value) async {
     resumePlayback = value;
     await PlaybackResumeService.getInstance().setEnabled(value);
+    _settingsSync.changed();
     notifyListeners();
   }
 
@@ -276,6 +309,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateShowOnlineStatus(bool value) async {
     showOnlineStatus = value;
     await OnlineStatusService.getInstance().setEnabled(value);
+    _settingsSync.changed();
     notifyListeners();
   }
 
@@ -285,6 +319,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       context: _context,
       builder: (context) => const ShareSettingsDialog(),
     );
+    _settingsSync.changed();
   }
 
   /// Shows the dialog that lists and deletes the active download links.
@@ -315,6 +350,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateShowAnnouncementBanner(bool value) async {
     showAnnouncementBanner = value;
     await AnnouncementService.getInstance().setShowBanner(value);
+    _settingsSync.changed();
     notifyListeners();
   }
 
@@ -337,12 +373,14 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       SecureStorageService.saveFiltersStorageKey,
       saveFilters.toString(),
     );
+    _settingsSync.changed();
     notifyListeners();
   }
 
   /// Sets the cache limit to [value] and notifies listeners.
   Future<void> updateCacheLimits({int? duration = 0}) async {
-    cacheManager.updateLimits(maxCacheTime: duration);
+    await cacheManager.updateLimits(maxCacheTime: duration);
+    _settingsSync.changed();
     notifyListeners();
   }
 

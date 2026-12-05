@@ -9,6 +9,7 @@ import 'package:mml_app/views/announcement_observer.dart';
 import 'package:mml_app/views/online_status_observer.dart';
 import 'package:mml_app/views/playlists/favorite_sync_observer.dart';
 import 'package:mml_app/views/playlists/import_observer.dart';
+import 'package:mml_app/views/settings_sync_observer.dart';
 import 'package:provider/provider.dart';
 
 /// Main screen.
@@ -51,6 +52,7 @@ class MainScreen extends StatelessWidget {
                       const OnlineStatusObserver(),
                       const ImportObserver(),
                       const FavoriteSyncObserver(),
+                      const SettingsSyncObserver(),
                       Expanded(
                         child: Navigator(
                           initialRoute: RecordsViewModel.route,

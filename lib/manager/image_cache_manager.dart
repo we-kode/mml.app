@@ -17,6 +17,9 @@ class ImageCacheManager extends CacheManager {
   /// Cache Key for the cache manager.
   static const _key = "mml_wekode_image_cache";
 
+  /// The cache remove times in days the user can choose from.
+  static const List<int> durationChoices = [7, 30, 365, 3650];
+
   /// The cache remove time in days.
   int durationLimit = 0;
 
