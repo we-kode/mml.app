@@ -312,6 +312,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamShort => 'Наживо';
 
   @override
+  String get livestreamWaiting => 'Очікування трансляції';
+
+  @override
+  String get livestreamLive => 'В ефірі';
+
+  @override
+  String get livestreamOffline => 'Офлайн';
+
+  @override
+  String get livestreamOfflineHint => 'Трансляція зараз не ведеться.';
+
+  @override
   String get discover => 'Відкрити';
 
   @override

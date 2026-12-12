@@ -33,6 +33,9 @@ class PlayerState extends ChangeNotifier {
   /// Indicates, that the source to be played is loading.
   bool get isLoading => _audioHandler.isLoading;
 
+  /// Whether a livestream waits until it sends again.
+  bool get isWaiting => _audioHandler.isWaiting;
+
   /// The current speed of the playback.
   double get speed => _audioHandler.speed;
 

@@ -737,6 +737,7 @@ class _AsyncListViewState extends State<AsyncListView> {
           );
 
     final trailingSubStyle = Theme.of(context).textTheme.bodyMedium;
+    final titleSuffix = item.getTitleSuffix(context);
 
     return ListTile(
       selected: item.getIdentifier() == _activeItemId,
@@ -747,17 +748,24 @@ class _AsyncListViewState extends State<AsyncListView> {
       contentPadding: const EdgeInsets.only(right: 10, left: 10),
       isThreeLine: item.getSubtitle(context) != null,
       visualDensity: const VisualDensity(vertical: 0),
-      title: Wrap(
+      title: Row(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Text(
-              item.getDisplayDescription(),
-              overflow: TextOverflow.fade,
-              maxLines: 1,
-              softWrap: false,
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Text(
+                item.getDisplayDescription(),
+                overflow: TextOverflow.fade,
+                maxLines: 1,
+                softWrap: false,
+              ),
             ),
           ),
+          if (titleSuffix != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: titleSuffix,
+            ),
         ],
       ),
       subtitle: item.getSubtitle(context) != null

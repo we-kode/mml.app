@@ -1,0 +1,12 @@
+/// Plays a livestream in one way, e.g. with WebRTC or HLS.
+abstract class LiveBackend {
+  /// Connects to the livestream at [url] with the [headers] of the server and
+  /// plays it. Throws a LiveException, if the livestream can not be played.
+  Future<void> start(Uri url, Map<String, String> headers);
+
+  /// Stops the playback and closes the connection.
+  Future<void> stop();
+
+  /// Emits, when the playback breaks after it started.
+  Stream<void> get lost;
+}

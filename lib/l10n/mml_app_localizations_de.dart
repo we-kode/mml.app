@@ -320,6 +320,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get livestreamShort => 'Live';
 
   @override
+  String get livestreamWaiting => 'Wartet auf Livestream';
+
+  @override
+  String get livestreamLive => 'Live';
+
+  @override
+  String get livestreamOffline => 'Offline';
+
+  @override
+  String get livestreamOfflineHint => 'Der Livestream sendet gerade nicht.';
+
+  @override
   String get discover => 'Stöbern';
 
   @override

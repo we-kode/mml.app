@@ -317,6 +317,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get livestreamShort => 'Трансляции';
 
   @override
+  String get livestreamWaiting => 'Ожидание трансляции';
+
+  @override
+  String get livestreamLive => 'В эфире';
+
+  @override
+  String get livestreamOffline => 'Офлайн';
+
+  @override
+  String get livestreamOfflineHint => 'Трансляция сейчас не идёт.';
+
+  @override
   String get discover => 'Искать';
 
   @override

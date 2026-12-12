@@ -660,6 +660,30 @@ abstract class AppLocalizations {
   /// **'Live'**
   String get livestreamShort;
 
+  /// No description provided for @livestreamWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Livestream'**
+  String get livestreamWaiting;
+
+  /// No description provided for @livestreamLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Live'**
+  String get livestreamLive;
+
+  /// No description provided for @livestreamOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline'**
+  String get livestreamOffline;
+
+  /// No description provided for @livestreamOfflineHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Livestream sendet gerade nicht.'**
+  String get livestreamOfflineHint;
+
   /// No description provided for @discover.
   ///
   /// In de, this message translates to:

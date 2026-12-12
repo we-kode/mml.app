@@ -61,6 +61,8 @@ dependencies:
   flutter_cache_manager: ^3.5.0
   app_links: ^7.2.2
   dynamic_color: ^2.1.0
+  flutter_webrtc: ^1.7.0
+  signalr_pure: ^1.1.0
 
 dev_dependencies:
   flutter_test:

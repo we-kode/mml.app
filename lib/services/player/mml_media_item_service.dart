@@ -14,6 +14,7 @@ import 'package:mml_app/services/artist.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/genre.dart';
 import 'package:mml_app/services/language.dart';
+import 'package:mml_app/models/livestream.dart';
 import 'package:mml_app/services/livestreams.dart';
 import 'package:mml_app/services/record.dart';
 import 'package:mml_app/models/model_list.dart';
@@ -330,12 +331,17 @@ class MMLMediaItemService {
               : model.getIdentifier(),
           title: model.getDisplayDescription(),
           artUri: await model.getAvatarUri() ?? defaultArtUri,
-          playable: playable,
+          // offline livestreams can not be started from the car
+          playable: playable && (model is! Livestream || model.state.isLive),
           extras: extras,
           album: model is Record ? model.album : null,
           genre: model is Record ? model.genre : null,
-          artist: model is Record ? model.artist : null,
-          duration: model is Record
+          artist: model is Livestream
+              ? (model.state.isLive ? null : locales.livestreamOffline)
+              : model is Record
+              ? model.artist
+              : null,
+          duration: model is Record && model is! Livestream
               ? Duration(
                   milliseconds: ((model as Record?)?.duration ?? 0).toInt(),
                 )

@@ -10,6 +10,10 @@ Livestream _$LivestreamFromJson(Map<String, dynamic> json) =>
     Livestream(
         recordId: json['recordId'] as String?,
         title: json['title'] as String?,
+        state: json['state'] == null
+            ? LivestreamState.online
+            : LivestreamState.fromValue((json['state'] as num?)?.toInt()),
+        kind: (json['kind'] as num?)?.toInt(),
       )
       ..isDeletable = json['isDeletable'] as bool?
       ..isSelectable = json['isSelectable'] as bool?

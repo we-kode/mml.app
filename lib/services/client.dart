@@ -31,6 +31,10 @@ class ClientService {
   /// The running refresh of the access token or null.
   Future<void>? _refresh;
 
+  /// Time the access token refreshed last expires, null until the first
+  /// refresh of this app start.
+  DateTime? accessTokenExpiresAt;
+
   /// The running move to another server or null.
   Future<void>? _move;
 
@@ -329,6 +333,10 @@ class ClientService {
           SecureStorageService.accessTokenStorageKey,
           response.data?['access_token'],
         );
+        final expiresIn = response.data?['expires_in'];
+        accessTokenExpiresAt = expiresIn is num
+            ? DateTime.now().add(Duration(seconds: expiresIn.toInt()))
+            : null;
       } else {
         _messenger.showMessage(_messenger.reRegister);
         await removeRegistration(automatic: true);

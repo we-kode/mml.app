@@ -312,7 +312,14 @@ class PlayerSheetState extends State<PlayerSheet>
             ? Center(
                 child: SizedBox.fromSize(
                   size: const Size(256, 64),
-                  child: SoundwaveAnimation(animate: state.isPlaying),
+                  child: state.isWaiting
+                      ? Center(
+                          child: Text(
+                            AppLocalizations.of(context)!.livestreamWaiting,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        )
+                      : SoundwaveAnimation(animate: state.isPlaying),
                 ),
               )
             : ValueListenableBuilder<double>(
@@ -395,26 +402,25 @@ class PlayerSheetState extends State<PlayerSheet>
             state.isPlaying ? _controller.reverse() : _controller.forward();
           }
 
-          return state.currentRecord is Livestream
-              ? Container()
-              : IconButton(
-                  iconSize: 36,
-                  padding: EdgeInsets.zero,
-                  onPressed: state.isLoading
-                      ? null
-                      : () {
-                          if (state.isPlaying) {
-                            PlayerService.getInstance().pause();
-                          } else {
-                            PlayerService.getInstance().resume();
-                          }
-                        },
-                  icon: AnimatedIcon(
-                    icon: AnimatedIcons.pause_play,
-                    progress: _controller,
-                    size: 36,
-                  ),
-                );
+          // a livestream can be paused while it connects or waits
+          return IconButton(
+            iconSize: 36,
+            padding: EdgeInsets.zero,
+            onPressed: state.isLoading && state.currentRecord is! Livestream
+                ? null
+                : () {
+                    if (state.isPlaying) {
+                      PlayerService.getInstance().pause();
+                    } else {
+                      PlayerService.getInstance().resume();
+                    }
+                  },
+            icon: AnimatedIcon(
+              icon: AnimatedIcons.pause_play,
+              progress: _controller,
+              size: 36,
+            ),
+          );
         },
       ),
       Consumer<PlayerState>(

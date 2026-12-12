@@ -65,6 +65,10 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>For qr code scanning prupose</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Livestreams are played in real time from your server, which may be in your local network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The app never records audio. The real time player of livestreams only receives audio.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
