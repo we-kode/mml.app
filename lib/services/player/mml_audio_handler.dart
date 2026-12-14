@@ -13,8 +13,8 @@ import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/gen/assets.gen.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/livestream.dart';
-import 'package:mml_app/models/livestream_capabilities.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
@@ -23,7 +23,7 @@ import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/livestreams.dart';
+import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_statistics.dart';
@@ -143,6 +143,14 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Whether a livestream waits until it sends again.
   bool get isWaiting => _isLive && _live.state == LivePlaybackState.waiting;
+
+  /// Time, by which a livestream played in real time is behind the received
+  /// audio.
+  Duration get liveDelay => _isLive ? _live.delay : Duration.zero;
+
+  /// Whether the current livestream is played in real time and sends its
+  /// loudness.
+  bool get isLive => _isLive;
 
   /// Bool, that indicates, whether shuffle is enabled or not.
   bool get shuffle => _shuffle;

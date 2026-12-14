@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:mml_app/models/livestreams/livestream_level.dart';
 import 'package:mml_app/services/client.dart';
-import 'package:mml_app/services/livestream_hub_connection.dart';
-import 'package:mml_app/services/signalr_livestream_hub_connection.dart';
+import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
+import 'package:mml_app/services/livestreams/signalr_livestream_hub_connection.dart';
 import 'package:mml_app/types/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart' show HttpException;
 
@@ -39,6 +40,9 @@ class LivestreamHubService {
   final Future<void> Function() _refreshToken;
   final StreamController<(String, LivestreamState)> _statuses =
       StreamController.broadcast();
+  final StreamController<(String, LivestreamLevel)> _levels =
+      StreamController.broadcast();
+  final Map<String, int> _levelUsers = {};
 
   LivestreamHubConnection? _connection;
   int _users = 0;
@@ -70,6 +74,10 @@ class LivestreamHubService {
   Stream<(String id, LivestreamState state)> get statusChanges =>
       _statuses.stream;
 
+  /// Loudness of the livestreams subscribed with [subscribeLevels], with their
+  /// ids.
+  Stream<(String id, LivestreamLevel level)> get levelChanges => _levels.stream;
+
   /// Whether the hub is connected at the moment.
   bool get isConnected => _connection != null;
 
@@ -97,6 +105,50 @@ class LivestreamHubService {
     }
   }
 
+  /// Receives the loudness of the livestream [id] and keeps the connection.
+  /// Every call needs one call of [unsubscribeLevels].
+  void subscribeLevels(String id) {
+    retain();
+    _levelUsers[id] = (_levelUsers[id] ?? 0) + 1;
+    if (_levelUsers[id] == 1) {
+      _sendLevels(_connection, id, subscribe: true);
+    }
+  }
+
+  /// Stops receiving the loudness of the livestream [id] and releases the
+  /// connection.
+  void unsubscribeLevels(String id) {
+    final users = _levelUsers[id];
+    if (users == null) {
+      return;
+    }
+
+    if (users > 1) {
+      _levelUsers[id] = users - 1;
+    } else {
+      _levelUsers.remove(id);
+      _sendLevels(_connection, id, subscribe: false);
+    }
+    release();
+  }
+
+  static void _sendLevels(
+    LivestreamHubConnection? connection,
+    String id, {
+    required bool subscribe,
+  }) {
+    if (connection == null) {
+      return;
+    }
+
+    // the server refuses livestreams, which are stopped or not in the groups
+    // of the app; the loudness is then not shown
+    final sent = subscribe
+        ? connection.subscribeLevels(id)
+        : connection.unsubscribeLevels(id);
+    unawaited(sent.then((_) {}, onError: (Object _) {}));
+  }
+
   Future<void> _connect({bool refreshed = false}) async {
     _connecting = true;
     _retryTimer = null;
@@ -104,6 +156,7 @@ class LivestreamHubService {
       final connection = await _connector(
         (id, state) => _statuses.add((id, state)),
         _closed,
+        (id, level) => _levels.add((id, level)),
       );
       await connection.start();
       if (_users == 0) {
@@ -113,6 +166,9 @@ class LivestreamHubService {
 
       final old = _connection;
       _connection = connection;
+      for (final id in _levelUsers.keys) {
+        _sendLevels(connection, id, subscribe: true);
+      }
       await old?.stop();
       _wait = backoff.$1;
       _scheduleRenewal();

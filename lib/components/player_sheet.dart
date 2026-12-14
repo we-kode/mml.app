@@ -1,10 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_app/components/soundwave_animation.dart';
+import 'package:mml_app/components/live_level_rings.dart';
 import 'package:mml_app/extensions/duration_double.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/local_record.dart';
+import 'package:mml_app/services/player/live/live_levels.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
@@ -25,9 +26,14 @@ class PlayerSheet extends StatefulWidget {
 
 /// State of the player sheet.
 class PlayerSheetState extends State<PlayerSheet>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   /// Controller used to animate the play/pause button.
   late AnimationController _controller;
+
+  late final LiveLevels _levels = LiveLevels(
+    this,
+    () => PlayerService.getInstance().playerState?.liveDelay ?? Duration.zero,
+  );
 
   final TapGestureRecognizer _speedRecognizer = TapGestureRecognizer()
     ..onTap = () => PlayerService.getInstance().speedUp();
@@ -53,10 +59,37 @@ class PlayerSheetState extends State<PlayerSheet>
       duration: const Duration(seconds: 1),
       vsync: this,
     );
+    WidgetsBinding.instance.addObserver(this);
+    PlayerService.getInstance().playerState?.addListener(_updateLevels);
+    _updateLevels();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _updateLevels();
+
+  // the loudness is only received while it is shown
+  void _updateLevels() {
+    final state = PlayerService.getInstance().playerState;
+    final record = state?.currentRecord;
+    final foreground =
+        (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
+        AppLifecycleState.resumed;
+    _levels.listen(
+      foreground &&
+              state != null &&
+              state.isLive &&
+              state.isPlaying &&
+              record is Livestream
+          ? record.recordId
+          : null,
+    );
   }
 
   @override
   void dispose() {
+    PlayerService.getInstance().playerState?.removeListener(_updateLevels);
+    WidgetsBinding.instance.removeObserver(this);
+    _levels.dispose();
     _controller.dispose();
     _speedRecognizer.dispose();
     super.dispose();
@@ -128,7 +161,7 @@ class PlayerSheetState extends State<PlayerSheet>
             children: [Expanded(child: _slider())],
           ),
         ),
-        Row(mainAxisSize: MainAxisSize.min, children: _controls()),
+        Row(mainAxisSize: MainAxisSize.min, children: _controls(rings: true)),
       ],
     );
   }
@@ -319,7 +352,7 @@ class PlayerSheetState extends State<PlayerSheet>
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         )
-                      : SoundwaveAnimation(animate: state.isPlaying),
+                      : null,
                 ),
               )
             : ValueListenableBuilder<double>(
@@ -346,7 +379,7 @@ class PlayerSheetState extends State<PlayerSheet>
     );
   }
 
-  List<Widget> _controls() {
+  List<Widget> _controls({bool rings = false}) {
     return [
       Consumer<PlayerState>(
         builder: (context, state, child) {
@@ -403,7 +436,7 @@ class PlayerSheetState extends State<PlayerSheet>
           }
 
           // a livestream can be paused while it connects or waits
-          return IconButton(
+          final button = IconButton(
             iconSize: 36,
             padding: EdgeInsets.zero,
             onPressed: state.isLoading && state.currentRecord is! Livestream
@@ -421,6 +454,9 @@ class PlayerSheetState extends State<PlayerSheet>
               size: 36,
             ),
           );
+          return rings && state.currentRecord is Livestream
+              ? LiveLevelRings(frame: _levels.frame, child: button)
+              : button;
         },
       ),
       Consumer<PlayerState>(

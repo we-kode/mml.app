@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/livestream.dart';
-import 'package:mml_app/models/livestream_capabilities.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/client.dart';
-import 'package:mml_app/services/livestream_hub.dart';
+import 'package:mml_app/services/livestreams/livestream_hub.dart';
 import 'package:mml_app/services/network.dart';
 import 'package:mml_app/services/player/live/hls_live_backend.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
@@ -99,6 +99,10 @@ class LivePlaybackService {
 
   /// Way the livestream plays at the moment or null.
   LiveWay? get way => _backend == null ? null : _way;
+
+  /// Time, by which the playback is behind the received audio, e.g. the
+  /// buffer of HLS.
+  Duration get delay => _backend?.delay ?? Duration.zero;
 
   /// Plays the [livestream] with the paths of the server [capabilities]. The
   /// playback is only prepared and paused, if [autoPlay] is false.

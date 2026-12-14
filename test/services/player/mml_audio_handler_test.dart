@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 
 void main() {

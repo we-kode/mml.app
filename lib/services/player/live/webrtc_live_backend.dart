@@ -35,6 +35,9 @@ class WebRtcLiveBackend implements LiveBackend {
   Stream<void> get lost => _lost.stream;
 
   @override
+  Duration get delay => Duration.zero;
+
+  @override
   Future<void> start(Uri url, Map<String, String> headers) async {
     await _configureAudio();
     _headers = headers;

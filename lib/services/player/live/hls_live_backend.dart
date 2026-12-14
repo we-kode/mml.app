@@ -17,6 +17,17 @@ class HlsLiveBackend implements LiveBackend {
   Stream<void> get lost => _lost.stream;
 
   @override
+  Duration get delay {
+    final player = _player;
+    if (player == null) {
+      return Duration.zero;
+    }
+
+    final delay = player.bufferedPosition - player.position;
+    return delay.isNegative ? Duration.zero : delay;
+  }
+
+  @override
   Future<void> start(Uri url, Map<String, String> headers) async {
     // Outside release builds the proxy streams through MMLHttpOverrides, which
     // accepts self-signed certificates of development servers.

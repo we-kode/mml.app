@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:mml_app/models/livestream.dart';
-import 'package:mml_app/models/livestream_capabilities.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/secure_storage.dart';

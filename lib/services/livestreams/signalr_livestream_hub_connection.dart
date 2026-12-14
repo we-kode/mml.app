@@ -1,4 +1,5 @@
-import 'package:mml_app/services/livestream_hub_connection.dart';
+import 'package:mml_app/models/livestreams/livestream_level.dart';
+import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart';
@@ -8,6 +9,9 @@ import 'package:signalr_pure/signalr_pure.dart';
 class SignalRLivestreamHubConnection implements LivestreamHubConnection {
   /// Event of the server with the id and the state of a livestream.
   static const String statusEvent = 'LIVESTREAM_STATUS';
+
+  /// Event of the server with the id and the loudness of a livestream.
+  static const String levelsEvent = 'LIVESTREAM_LEVELS';
 
   final HubConnection _connection;
 
@@ -20,6 +24,7 @@ class SignalRLivestreamHubConnection implements LivestreamHubConnection {
   static Future<LivestreamHubConnection> create(
     void Function(String id, LivestreamState state) onStatus,
     void Function() onClose,
+    void Function(String id, LivestreamLevel level) onLevel,
   ) async {
     final store = SecureStorageService.getInstance();
     final serverName = await store.get(
@@ -51,6 +56,15 @@ class SignalRLivestreamHubConnection implements LivestreamHubConnection {
         );
       }
     });
+    connection.on(levelsEvent, (args) {
+      final level = args.isNotEmpty ? args.first : null;
+      if (level is Map && level['id'] is String) {
+        onLevel(
+          level['id'] as String,
+          LivestreamLevel.fromJson(Map<String, dynamic>.from(level)),
+        );
+      }
+    });
     connection.onclose((_) {
       if (!hub._stopped) {
         onClose();
@@ -61,6 +75,14 @@ class SignalRLivestreamHubConnection implements LivestreamHubConnection {
 
   @override
   Future<void> start() => _connection.startAsync();
+
+  @override
+  Future<void> subscribeLevels(String id) =>
+      _connection.invokeAsync('SubscribeLevels', [id]);
+
+  @override
+  Future<void> unsubscribeLevels(String id) =>
+      _connection.invokeAsync('UnsubscribeLevels', [id]);
 
   @override
   Future<void> stop() async {

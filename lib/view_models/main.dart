@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/filter_app_bar.dart';
-import 'package:mml_app/services/livestreams.dart';
+import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/share_link.dart';

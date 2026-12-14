@@ -36,6 +36,13 @@ class PlayerState extends ChangeNotifier {
   /// Whether a livestream waits until it sends again.
   bool get isWaiting => _audioHandler.isWaiting;
 
+  /// Whether the current livestream is played in real time and sends its
+  /// loudness.
+  bool get isLive => _audioHandler.isLive;
+
+  /// Time, by which a livestream is played behind the received audio.
+  Duration get liveDelay => _audioHandler.liveDelay;
+
   /// The current speed of the playback.
   double get speed => _audioHandler.speed;
 

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/models/livestream.dart';
-import 'package:mml_app/models/livestream_capabilities.dart';
-import 'package:mml_app/services/livestream_hub.dart';
-import 'package:mml_app/services/livestream_hub_connection.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
+import 'package:mml_app/services/livestreams/livestream_hub.dart';
+import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
 import 'package:mml_app/services/player/live/live_playback.dart';
@@ -14,6 +14,9 @@ import 'package:mml_app/types/live_way.dart';
 import 'package:mml_app/types/livestream_state.dart';
 
 class FakeBackend implements LiveBackend {
+  @override
+  Duration get delay => Duration.zero;
+
   final LiveWay way;
   final LiveFailure? failure;
   final StreamController<void> lostController = StreamController.broadcast();
@@ -38,6 +41,7 @@ class FakeBackend implements LiveBackend {
 }
 
 class FakeConnection implements LivestreamHubConnection {
+  final Set<String> levels = {};
   bool stopped = false;
 
   @override
@@ -45,6 +49,12 @@ class FakeConnection implements LivestreamHubConnection {
 
   @override
   Future<void> stop() async => stopped = true;
+
+  @override
+  Future<void> subscribeLevels(String id) async => levels.add(id);
+
+  @override
+  Future<void> unsubscribeLevels(String id) async => levels.remove(id);
 }
 
 void main() {
@@ -67,7 +77,7 @@ void main() {
     now = DateTime(2026);
     livestream = Livestream(recordId: 'id1', title: 'Radio');
     final hub = LivestreamHubService.test(
-      (onStatus, onClose) async {
+      (onStatus, onClose, onLevel) async {
         sendStatus = onStatus;
         return FakeConnection();
       },

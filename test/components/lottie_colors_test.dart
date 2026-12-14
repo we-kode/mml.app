@@ -14,7 +14,6 @@ void main() {
     'assets/animations/intro_play.json',
     'assets/animations/intro_scan.json',
     'assets/animations/lock.json',
-    'assets/animations/soundwave.json',
   ];
 
   for (final asset in animations) {
@@ -38,10 +37,10 @@ void main() {
     });
   }
 
-  testWidgets('the soundwave plays with replaced colors', (tester) async {
+  testWidgets('an animation plays with replaced colors', (tester) async {
     final composition = await tester.runAsync(
       () async => LottieComposition.fromBytes(
-        (await rootBundle.load('assets/animations/soundwave.json')).buffer
+        (await rootBundle.load('assets/animations/lock.json')).buffer
             .asUint8List(),
       ),
     );

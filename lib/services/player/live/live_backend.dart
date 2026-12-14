@@ -9,4 +9,7 @@ abstract class LiveBackend {
 
   /// Emits, when the playback breaks after it started.
   Stream<void> get lost;
+
+  /// Time, by which the playback is behind the received audio.
+  Duration get delay;
 }
