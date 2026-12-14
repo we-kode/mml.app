@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
+import 'package:device_info_plus/device_info_plus.dart';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/services/api.dart';
@@ -11,6 +15,7 @@ import 'package:mml_app/services/network.dart';
 import 'package:mml_app/services/player/live/hls_live_backend.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
+import 'package:mml_app/services/player/live/video_hls_live_backend.dart';
 import 'package:mml_app/services/player/live/webrtc_live_backend.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/live_failure.dart';
@@ -22,7 +27,9 @@ import 'package:mml_app/types/livestream_state.dart';
 /// telling the listener. After WebRTC failed in a type of network, HLS is
 /// tried first there for [hlsPreference]. Breaks and offline livestreams never end the
 /// playback: while the listener wants to listen, the playback starts again by
-/// itself as soon as the livestream sends.
+/// itself as soon as the livestream sends. The video of a livestream is only
+/// received, while the app is visible; otherwise the playback goes on with
+/// audio only.
 class LivePlaybackService {
   /// Shortest and longest wait before a failed connection is tried again.
   static const (Duration, Duration) backoff = (
@@ -38,22 +45,28 @@ class LivePlaybackService {
   /// failed there.
   static const Duration hlsPreference = Duration(minutes: 10);
 
-  final LiveBackend Function(LiveWay way) _createBackend;
+  final LiveBackend Function(LiveWay way, bool video) _createBackend;
   final Future<Map<String, String>> Function() _headers;
   final Future<String?> Function() _serverName;
   final Future<void> Function() _refreshToken;
   final LivestreamHubService _hub;
   final NetworkService? _network;
   final DateTime Function() _now;
+  final Future<bool> _hlsSupported;
   final Map<String, DateTime> _hlsPreferredUntil = {};
   final StreamController<LivePlaybackState> _states =
       StreamController.broadcast();
+  final ValueNotifier<Widget?> _video = ValueNotifier(null);
 
   LivePlaybackState _state = LivePlaybackState.idle;
   Livestream? _livestream;
   LivestreamCapabilities? _capabilities;
   LiveBackend? _backend;
   LiveWay? _way;
+  bool _receivesVideo = false;
+  bool _visible = true;
+  bool _switching = false;
+  ValueListenable<Widget?>? _videoSource;
   StreamSubscription? _lostSubscription;
   StreamSubscription? _statusSubscription;
   Timer? _retryTimer;
@@ -62,20 +75,33 @@ class LivePlaybackService {
   int _attempt = 0;
   bool _intent = false;
 
-  /// Creates the service with the backends, the server and the hub of the app.
-  LivePlaybackService()
-    : this.test(
-        (way) => way == LiveWay.webRtc ? WebRtcLiveBackend() : HlsLiveBackend(),
-        () => ApiService.getInstance().getHeaders(),
-        () => SecureStorageService.getInstance().get(
-          SecureStorageService.serverNameStorageKey,
-        ),
-        () => ClientService.getInstance().refreshToken(),
-        LivestreamHubService.getInstance(),
-        NetworkService.getInstance(),
-      );
+  /// Creates the service with the backends, the server and the hub of the app,
+  /// which follows the visibility of the app.
+  factory LivePlaybackService() {
+    final service = LivePlaybackService.test(
+      (way, video) => switch ((way, video)) {
+        (LiveWay.webRtc, _) => WebRtcLiveBackend(video: video),
+        (LiveWay.hls, true) => VideoHlsLiveBackend(),
+        (LiveWay.hls, false) => HlsLiveBackend(),
+      },
+      () => ApiService.getInstance().getHeaders(),
+      () => SecureStorageService.getInstance().get(
+        SecureStorageService.serverNameStorageKey,
+      ),
+      () => ClientService.getInstance().refreshToken(),
+      LivestreamHubService.getInstance(),
+      NetworkService.getInstance(),
+      hlsSupported: _supportsHls(),
+    );
+    AppLifecycleListener(
+      onShow: () => service.visible = true,
+      onHide: () => service.visible = false,
+    );
+    return service;
+  }
 
-  /// Creates the service with the given dependencies and clock.
+  /// Creates the service with the given dependencies and clock. HLS is only
+  /// tried, if [hlsSupported] completes with true.
   @visibleForTesting
   LivePlaybackService.test(
     this._createBackend,
@@ -85,7 +111,19 @@ class LivePlaybackService {
     this._hub,
     this._network, {
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    Future<bool>? hlsSupported,
+  }) : _now = now ?? DateTime.now,
+       _hlsSupported = hlsSupported ?? Future.value(true);
+
+  // AVPlayer plays the Opus of HLS only from iOS 17 on
+  static Future<bool> _supportsHls() async {
+    if (!Platform.isIOS) {
+      return true;
+    }
+
+    final version = (await DeviceInfoPlugin().iosInfo).systemVersion;
+    return (int.tryParse(version.split('.').first) ?? 17) >= 17;
+  }
 
   /// Current state of the playback.
   LivePlaybackState get state => _state;
@@ -103,6 +141,19 @@ class LivePlaybackService {
   /// Time, by which the playback is behind the received audio, e.g. the
   /// buffer of HLS.
   Duration get delay => _backend?.delay ?? Duration.zero;
+
+  /// Shows the picture of the livestream or null, while no picture is
+  /// received.
+  ValueListenable<Widget?> get video => _video;
+
+  /// Whether the app is visible. A livestream with video changes to audio
+  /// only without a gap, while the app is not visible, and back.
+  set visible(bool value) {
+    _visible = value;
+    unawaited(_switchVideo());
+  }
+
+  bool get _wantsVideo => _visible && (_livestream?.hasVideo ?? false);
 
   /// Plays the [livestream] with the paths of the server [capabilities]. The
   /// playback is only prepared and paused, if [autoPlay] is false.
@@ -173,6 +224,7 @@ class LivePlaybackService {
     _lostSubscription = null;
     final backend = _backend;
     _backend = null;
+    _showVideo(null);
     await backend?.stop();
   }
 
@@ -181,13 +233,20 @@ class LivePlaybackService {
     final attempt = _attempt;
     _setState(LivePlaybackState.connecting);
     final network = await _network?.networkType() ?? 'other';
+    final hls = await _hlsSupported;
     final until = _hlsPreferredUntil[network];
-    final preferred = until != null && _now().isBefore(until)
+    final preferred = hls && until != null && _now().isBefore(until)
         ? LiveWay.hls
         : LiveWay.webRtc;
-    final ways = [preferred, ...LiveWay.values.where((w) => w != preferred)];
+    final ways = [
+      preferred,
+      ...LiveWay.values.where(
+        (w) => w != preferred && (hls || w != LiveWay.hls),
+      ),
+    ];
+    LiveFailure? failure;
     for (final way in ways) {
-      final failure = await _start(way, attempt);
+      failure = await _start(way, attempt);
       if (attempt != _attempt) {
         return;
       }
@@ -209,7 +268,7 @@ class LivePlaybackService {
       }
     }
 
-    _waitAndRetry();
+    _waitAndRetry(unreachable: !hls && failure == LiveFailure.network);
   }
 
   Future<LiveFailure?> _start(
@@ -227,8 +286,9 @@ class LivePlaybackService {
     final url = way == LiveWay.webRtc
         ? capabilities.whepUrl(server, livestream.recordId!)
         : capabilities.hlsUrl(server, livestream.recordId!);
+    final video = _wantsVideo;
     for (var refreshed = false; ; refreshed = true) {
-      final backend = _createBackend(way);
+      final backend = _createBackend(way, video);
       try {
         await backend.start(url, await _headers());
       } on LiveException catch (e) {
@@ -252,6 +312,8 @@ class LivePlaybackService {
       await _lostSubscription?.cancel();
       _backend = backend;
       _way = way;
+      _receivesVideo = video;
+      _showVideo(backend);
       _lostSubscription = backend.lost.listen((_) => _lost(backend));
       await old?.stop();
       return null;
@@ -269,6 +331,34 @@ class LivePlaybackService {
     }
   }
 
+  // replaces the session with one with or without video, until it matches
+  // the visibility, and keeps the old one, if that fails
+  Future<void> _switchVideo() async {
+    if (_switching) {
+      return;
+    }
+
+    _switching = true;
+    try {
+      while (_backend != null && _intent && _receivesVideo != _wantsVideo) {
+        if (await _start(_way!, _attempt, replace: true) != null) {
+          break;
+        }
+      }
+    } finally {
+      _switching = false;
+    }
+  }
+
+  void _showVideo(LiveBackend? backend) {
+    _videoSource?.removeListener(_updateVideo);
+    _videoSource = backend?.video;
+    _videoSource?.addListener(_updateVideo);
+    _updateVideo();
+  }
+
+  void _updateVideo() => _video.value = _videoSource?.value;
+
   void _lost(LiveBackend backend) {
     if (backend == _backend && _intent) {
       _setState(LivePlaybackState.waiting);
@@ -276,8 +366,10 @@ class LivePlaybackService {
     }
   }
 
-  void _waitAndRetry() {
-    _setState(LivePlaybackState.waiting);
+  void _waitAndRetry({bool unreachable = false}) {
+    _setState(
+      unreachable ? LivePlaybackState.unreachable : LivePlaybackState.waiting,
+    );
     _retryTimer = Timer(_wait, () {
       if (_intent) {
         unawaited(_connect());

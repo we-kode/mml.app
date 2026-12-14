@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
 import 'package:mml_app/types/live_failure.dart';
 
 /// Plays a livestream in real time with WebRTC. The session is opened with
-/// WHEP and only receives audio. The jitter buffer is limited, so the delay
-/// stays low in busy networks.
+/// WHEP and receives audio and, if wanted, video. The jitter buffer is
+/// limited, so the delay stays low in busy networks.
 class WebRtcLiveBackend implements LiveBackend {
   /// Largest number of audio packets in the jitter buffer, 10 ms each.
   static const int jitterBufferMaxPackets = 30;
@@ -23,19 +26,28 @@ class WebRtcLiveBackend implements LiveBackend {
   static bool _audioConfigured = false;
 
   final Dio _dio;
+  final bool _receivesVideo;
   final StreamController<void> _lost = StreamController.broadcast();
+  final ValueNotifier<Widget?> _video = ValueNotifier(null);
   RTCPeerConnection? _connection;
+  RTCVideoRenderer? _renderer;
   Uri? _session;
   Map<String, String> _headers = {};
 
-  /// Creates the backend, which sends WHEP requests with [dio].
-  WebRtcLiveBackend([Dio? dio]) : _dio = dio ?? Dio();
+  /// Creates the backend, which sends WHEP requests with [dio] and also
+  /// receives the video, if [video] is true.
+  WebRtcLiveBackend({Dio? dio, bool video = false})
+    : _dio = dio ?? Dio(),
+      _receivesVideo = video;
 
   @override
   Stream<void> get lost => _lost.stream;
 
   @override
   Duration get delay => Duration.zero;
+
+  @override
+  ValueListenable<Widget?> get video => _video;
 
   @override
   Future<void> start(Uri url, Map<String, String> headers) async {
@@ -72,6 +84,13 @@ class WebRtcLiveBackend implements LiveBackend {
         kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
         init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
       );
+      if (_receivesVideo) {
+        connection.onTrack = _show;
+        await connection.addTransceiver(
+          kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+        );
+      }
       await connection.setLocalDescription(await connection.createOffer());
       await _gathered(connection);
       final offer = await connection.getLocalDescription();
@@ -96,9 +115,18 @@ class WebRtcLiveBackend implements LiveBackend {
   Future<void> stop() async {
     final connection = _connection;
     final session = _session;
+    final renderer = _renderer;
     _connection = null;
     _session = null;
+    _renderer = null;
+    _video.value = null;
     await connection?.close();
+    if (renderer != null) {
+      // the view of the renderer is removed with the next frame
+      unawaited(
+        SchedulerBinding.instance.endOfFrame.then((_) => renderer.dispose()),
+      );
+    }
     if (session != null) {
       unawaited(
         _dio
@@ -106,6 +134,31 @@ class WebRtcLiveBackend implements LiveBackend {
             .then((_) {}, onError: (_) {}),
       );
     }
+  }
+
+  Future<void> _show(RTCTrackEvent event) async {
+    if (event.track.kind != 'video' || _renderer != null) {
+      return;
+    }
+
+    final renderer = RTCVideoRenderer();
+    _renderer = renderer;
+    await renderer.initialize();
+    final stream = event.streams.isNotEmpty
+        ? event.streams.first
+        : (await createLocalMediaStream('video')
+            ..addTrack(event.track));
+    // a stopped backend already disposes the renderer
+    if (_renderer != renderer) {
+      return;
+    }
+
+    renderer.onFirstFrameRendered = () {
+      if (_renderer == renderer) {
+        _video.value = RTCVideoView(renderer);
+      }
+    };
+    renderer.srcObject = stream;
   }
 
   Future<void> _gathered(RTCPeerConnection connection) async {

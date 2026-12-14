@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/extensions/duration_double.dart';
@@ -144,9 +145,18 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Whether a livestream waits until it sends again.
   bool get isWaiting => _isLive && _live.state == LivePlaybackState.waiting;
 
+  /// Whether the livestream can not be received in this network, because the
+  /// device supports no other way. It plays again by itself, when possible.
+  bool get isUnreachable =>
+      _isLive && _live.state == LivePlaybackState.unreachable;
+
   /// Time, by which a livestream played in real time is behind the received
   /// audio.
   Duration get liveDelay => _isLive ? _live.delay : Duration.zero;
+
+  /// Shows the picture of the current livestream or null, while no picture is
+  /// received.
+  ValueListenable<Widget?> get liveVideo => _live.video;
 
   /// Whether the current livestream is played in real time and sends its
   /// loudness.
@@ -274,7 +284,11 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     OnlineStatusService.getInstance().setListening(playing);
     final item = mediaItem.value;
     if (item != null) {
-      final waiting = isWaiting ? locales.livestreamWaiting : null;
+      final waiting = isWaiting
+          ? locales.livestreamWaiting
+          : isUnreachable
+          ? locales.livestreamUnreachable
+          : null;
       if (item.artist != waiting) {
         mediaItem.add(item.copyWith(artist: waiting));
       }
@@ -1002,7 +1016,8 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         processingState: switch (_live.state) {
           LivePlaybackState.idle => AudioProcessingState.idle,
           LivePlaybackState.connecting => AudioProcessingState.loading,
-          LivePlaybackState.waiting => AudioProcessingState.buffering,
+          LivePlaybackState.waiting ||
+          LivePlaybackState.unreachable => AudioProcessingState.buffering,
           LivePlaybackState.playing ||
           LivePlaybackState.paused => AudioProcessingState.ready,
         },

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/live_level_rings.dart';
+import 'package:mml_app/components/live_video_player.dart';
 import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/local_record.dart';
@@ -12,6 +13,7 @@ import 'package:mml_app/services/player/player_state.dart';
 import 'package:mml_app/services/playlist.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/share_link.dart';
+import 'package:mml_app/views/livestreams/video_fullscreen.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 
@@ -39,6 +41,8 @@ class PlayerSheetState extends State<PlayerSheet>
     ..onTap = () => PlayerService.getInstance().speedUp();
 
   String? _favoriteRecordId;
+
+  Route<void>? _fullscreen;
 
   Future<bool>? _favoriteFuture;
 
@@ -87,6 +91,11 @@ class PlayerSheetState extends State<PlayerSheet>
 
   @override
   void dispose() {
+    // the full screen ends with the player
+    final fullscreen = _fullscreen;
+    if (fullscreen != null && fullscreen.isCurrent) {
+      fullscreen.navigator?.removeRoute(fullscreen);
+    }
     PlayerService.getInstance().playerState?.removeListener(_updateLevels);
     WidgetsBinding.instance.removeObserver(this);
     _levels.dispose();
@@ -98,11 +107,28 @@ class PlayerSheetState extends State<PlayerSheet>
   /// Height below which the compact layout is used, e.g. phones in landscape.
   static const double _compactHeight = 500;
 
+  /// Height of the sheet without the picture of a livestream.
+  static const double _height = 200;
+
+  /// Horizontal space around the content of the sheet.
+  static const double _padding = 25;
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => PlayerService.getInstance().playerState,
       builder: (BuildContext context, _) {
+        final record = context.watch<PlayerState>().currentRecord;
+        final video = record is Livestream && record.hasVideo;
+        final size = MediaQuery.sizeOf(context);
+        final compact = size.height < _compactHeight;
+        // a livestream with video shows only its picture with the controls as
+        // overlay
+        final height = !video
+            ? _height
+            : compact
+            ? size.height * 0.6
+            : (size.width - 16) * 9 / 16 + 16;
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -112,8 +138,10 @@ class PlayerSheetState extends State<PlayerSheet>
             ),
             boxShadow: kElevationToShadow[10],
           ),
-          constraints: const BoxConstraints(maxHeight: 200, minHeight: 0.0),
-          child: MediaQuery.sizeOf(context).height < _compactHeight
+          constraints: BoxConstraints(maxHeight: height, minHeight: 0.0),
+          child: video
+              ? _videoLayout()
+              : compact
               ? _compactLayout()
               : _defaultLayout(),
         );
@@ -132,7 +160,7 @@ class PlayerSheetState extends State<PlayerSheet>
           children: _actions(),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 25, right: 25),
+          padding: const EdgeInsets.only(left: _padding, right: _padding),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -200,6 +228,83 @@ class PlayerSheetState extends State<PlayerSheet>
           ],
         ),
       ],
+    );
+  }
+
+  Widget _videoLayout() {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: _videoPlayer(fullscreen: false),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // picture of the livestream with title and controls as overlay
+  Widget _videoPlayer({required bool fullscreen}) {
+    final state = PlayerService.getInstance().playerState!;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) => LiveVideoPlayer(
+        video: state.liveVideo,
+        placeholder: _placeholder(state),
+        title: state.currentRecord?.title ?? '',
+        playing: state.isPlaying,
+        fullscreen: fullscreen,
+        onPlayPause: () => state.isPlaying
+            ? PlayerService.getInstance().pause()
+            : PlayerService.getInstance().resume(),
+        onClose: () {
+          if (fullscreen) {
+            navigator.pop();
+          }
+          PlayerService.getInstance().closePlayer();
+        },
+        onFullscreen: () {
+          if (fullscreen) {
+            navigator.pop();
+          } else {
+            _fullscreen = MaterialPageRoute<void>(
+              builder: (_) =>
+                  VideoFullscreen(child: _videoPlayer(fullscreen: true)),
+            );
+            navigator.push(_fullscreen!);
+          }
+        },
+      ),
+    );
+  }
+
+  // shown without picture: the loudness and why nothing is shown
+  Widget _placeholder(PlayerState state) {
+    final locales = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LiveLevelRings(
+            frame: _levels.frame,
+            child: const Icon(Symbols.videocam, size: 36),
+          ),
+          if (state.isWaiting)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(locales.livestreamWaiting),
+            ),
+          if (state.isUnreachable)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: _unreachable(),
+            ),
+        ],
+      ),
     );
   }
 
@@ -352,6 +457,8 @@ class PlayerSheetState extends State<PlayerSheet>
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         )
+                      : state.isUnreachable
+                      ? _unreachable()
                       : null,
                 ),
               )
@@ -376,6 +483,41 @@ class PlayerSheetState extends State<PlayerSheet>
                 ),
               );
       },
+    );
+  }
+
+  // explains, that the network and not the app keeps the livestream away
+  Widget _unreachable() {
+    final locales = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
+            locales.livestreamUnreachable,
+            style: Theme.of(context).textTheme.bodyMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        IconButton(
+          tooltip: locales.livestreamUnreachableWhy,
+          icon: const Icon(Symbols.info),
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(locales.livestreamUnreachable),
+              content: Text(locales.livestreamUnreachableHint),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(locales.close),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

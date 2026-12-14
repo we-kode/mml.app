@@ -16,6 +16,7 @@ import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.util.Log
+import android.view.WindowManager
 import java.io.ByteArrayOutputStream
 
 class MainActivity: AudioServiceActivity() {
@@ -52,6 +53,14 @@ class MainActivity: AudioServiceActivity() {
                     result.success(null)
                 }
                 "networkType" -> result.success(networkType())
+                "keepScreenOn" -> {
+                    if (call.arguments as Boolean) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                }
                 "reserveSkipToPrevious" -> {
                     reserveSkipToPrevious(call.arguments as Boolean)
                     result.success(null)

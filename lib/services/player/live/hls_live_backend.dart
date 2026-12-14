@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
 import 'package:mml_app/types/live_failure.dart';
 
-/// Plays a livestream with low latency HLS, if WebRTC does not reach the
+/// Plays the audio of a livestream with low latency HLS, if WebRTC does not reach the
 /// server. The delay is 1 to 3 seconds.
 class HlsLiveBackend implements LiveBackend {
   final StreamController<void> _lost = StreamController.broadcast();
@@ -15,6 +16,9 @@ class HlsLiveBackend implements LiveBackend {
 
   @override
   Stream<void> get lost => _lost.stream;
+
+  @override
+  final ValueListenable<Widget?> video = ValueNotifier(null);
 
   @override
   Duration get delay {

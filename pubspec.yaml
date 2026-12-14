@@ -63,6 +63,7 @@ dependencies:
   dynamic_color: ^2.1.0
   flutter_webrtc: ^1.7.0
   signalr_pure: ^1.1.0
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:

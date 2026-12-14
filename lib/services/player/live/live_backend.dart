@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
 /// Plays a livestream in one way, e.g. with WebRTC or HLS.
 abstract class LiveBackend {
   /// Connects to the livestream at [url] with the [headers] of the server and
@@ -12,4 +15,8 @@ abstract class LiveBackend {
 
   /// Time, by which the playback is behind the received audio.
   Duration get delay;
+
+  /// Shows the picture of the livestream from its first frame on, or null,
+  /// while no picture is received.
+  ValueListenable<Widget?> get video;
 }

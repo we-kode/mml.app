@@ -315,6 +315,32 @@ class AppLocalizationsUk extends AppLocalizations {
   String get livestreamWaiting => 'Очікування трансляції';
 
   @override
+  String get livestreamFullscreen => 'Повноекранний режим';
+
+  @override
+  String get livestreamFullscreenExit => 'Вийти з повноекранного режиму';
+
+  @override
+  String get livestreamUnreachable => 'Недоступно в цій мережі';
+
+  @override
+  String get livestreamUnreachableWhy => 'Чому?';
+
+  @override
+  String get livestreamUnreachableHint =>
+      'Ваша мережа не пропускає з\'єднання в реальному часі, наприклад через брандмауер. Резервний спосіб iPhone підтримує лише починаючи з iOS 17. Це не помилка застосунку. Спробуйте мобільну мережу або іншу мережу WLAN чи оновіться до iOS 17. Відтворення почнеться саме, щойно це стане можливим.';
+
+  @override
+  String get faqLivestreamNetwork =>
+      'Чому трансляція не відтворюється в деяких мережах?';
+
+  @override
+  String get livestreamPlay => 'Відтворити';
+
+  @override
+  String get livestreamPause => 'Пауза';
+
+  @override
   String get livestreamLive => 'В ефірі';
 
   @override

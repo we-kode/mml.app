@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
@@ -18,12 +19,16 @@ class FakeBackend implements LiveBackend {
   Duration get delay => Duration.zero;
 
   final LiveWay way;
+  final bool withVideo;
   final LiveFailure? failure;
   final StreamController<void> lostController = StreamController.broadcast();
   Uri? url;
   bool stopped = false;
 
-  FakeBackend(this.way, this.failure);
+  @override
+  final ValueNotifier<Widget?> video = ValueNotifier(null);
+
+  FakeBackend(this.way, this.failure, {this.withVideo = false});
 
   @override
   Stream<void> get lost => lostController.stream;
@@ -85,11 +90,12 @@ void main() {
       () async {},
     );
     service = LivePlaybackService.test(
-      (way) {
+      (way, video) {
         final planned = results[way]!;
         final backend = FakeBackend(
           way,
           planned.isEmpty ? null : planned.removeAt(0),
+          withVideo: video,
         );
         backends.add(backend);
         return backend;
@@ -210,5 +216,113 @@ void main() {
 
     expect(backends, isEmpty);
     expect(service.state, LivePlaybackState.paused);
+  });
+
+  test('never receives video of a livestream with audio only', () async {
+    await service.play(livestream, capabilities);
+    service.visible = false;
+    service.visible = true;
+    await pumpEventQueue();
+
+    expect(backends.single.withVideo, isFalse);
+  });
+
+  test(
+    'changes to audio only without a gap, while the app is not visible',
+    () async {
+      livestream.kind = 1;
+      await service.play(livestream, capabilities);
+      final first = backends.single;
+      expect(first.withVideo, isTrue);
+
+      final states = <LivePlaybackState>[];
+      service.states.listen(states.add);
+      service.visible = false;
+      await pumpEventQueue();
+
+      expect(backends.map((b) => b.withVideo), [true, false]);
+      expect(first.stopped, isTrue);
+      expect(backends.last.stopped, isFalse);
+      expect(states, isEmpty);
+
+      service.visible = true;
+      await pumpEventQueue();
+      expect(backends.map((b) => b.withVideo), [true, false, true]);
+      expect(backends[1].stopped, isTrue);
+    },
+  );
+
+  test('keeps the session, if the change of the video fails', () async {
+    livestream.kind = 1;
+    await service.play(livestream, capabilities);
+    results[LiveWay.webRtc]!.add(LiveFailure.network);
+
+    service.visible = false;
+    await pumpEventQueue();
+
+    expect(backends, hasLength(2));
+    expect(backends.first.stopped, isFalse);
+    expect(service.state, LivePlaybackState.playing);
+  });
+
+  test('connects without video, while the app is not visible', () async {
+    livestream.kind = 1;
+    service.visible = false;
+
+    await service.play(livestream, capabilities);
+
+    expect(backends.single.withVideo, isFalse);
+  });
+
+  test('shows the picture of the current session until it closes', () async {
+    livestream.kind = 1;
+    await service.play(livestream, capabilities);
+    const picture = SizedBox();
+
+    backends.single.video.value = picture;
+    expect(service.video.value, picture);
+
+    await service.pause();
+    expect(service.video.value, isNull);
+  });
+
+  LivePlaybackService withoutHls(LiveFailure failure) =>
+      LivePlaybackService.test(
+        (way, video) {
+          final backend = FakeBackend(way, failure);
+          backends.add(backend);
+          return backend;
+        },
+        () async => {},
+        () async => 'mml.example',
+        () async {},
+        LivestreamHubService.test(
+          (onStatus, onClose, onLevel) async => FakeConnection(),
+          () => null,
+          () async {},
+        ),
+        null,
+        hlsSupported: Future.value(false),
+      );
+
+  test(
+    'does not try HLS, if the device does not support it, and tells so',
+    () async {
+      service = withoutHls(LiveFailure.network);
+
+      await service.play(livestream, capabilities);
+
+      expect(backends.map((b) => b.way), [LiveWay.webRtc]);
+      expect(service.state, LivePlaybackState.unreachable);
+      expect(service.intendsToPlay, isTrue);
+    },
+  );
+
+  test('waits for an offline livestream also without HLS', () async {
+    service = withoutHls(LiveFailure.offline);
+
+    await service.play(livestream, capabilities);
+
+    expect(service.state, LivePlaybackState.waiting);
   });
 }

@@ -19,6 +19,9 @@ class Livestream extends Record {
   /// Whether the livestream sends audio only (0) or video with audio (1).
   int? kind;
 
+  /// Whether the livestream sends video with its audio.
+  bool get hasVideo => kind == 1;
+
   /// Initializes the model.
   Livestream({
     required super.recordId,
