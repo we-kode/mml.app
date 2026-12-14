@@ -163,13 +163,23 @@ class WebRtcLiveBackend implements LiveBackend {
 
     _audioConfigured = true;
     if (Platform.isAndroid) {
+      // the audio attributes of the playback are fixed, when WebRTC is
+      // initialized, so it plays as media instead of as call
+      await WebRTC.initialize(
+        options: {
+          'androidAudioConfiguration': AndroidAudioConfiguration.media.toMap(),
+        },
+      );
       await Helper.setAndroidAudioConfiguration(
         AndroidAudioConfiguration.media,
       );
     } else if (Platform.isIOS) {
+      // WebRTC plays as call by default; its default option allowBluetooth is
+      // only allowed for calls, so without own options iOS refuses playback
       await Helper.setAppleAudioConfiguration(
         AppleAudioConfiguration(
           appleAudioCategory: AppleAudioCategory.playback,
+          appleAudioCategoryOptions: const {},
           appleAudioMode: AppleAudioMode.default_,
         ),
       );

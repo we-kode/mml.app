@@ -95,6 +95,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   bool _hasMediaControlsWithoutStop = false;
 
+  static const MethodChannel _platform = MethodChannel('de.wekode.mml');
+
+  bool _skipToPreviousReserved = false;
+
   /// Plays livestreams of servers, which deliver them in real time.
   final LivePlaybackService _live;
 
@@ -604,6 +608,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Adds or updates the current playback notification message.
   void _addPlaybackState() {
+    _reserveSkipToPrevious(
+      _hasMediaControlsWithoutStop && currentRecord is Livestream,
+    );
     if (_isLive) {
       _addLivePlaybackState();
       return;
@@ -949,6 +956,20 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         await _player?.play();
       }
     }
+  }
+
+  /// Keeps the slot of the previous action of the Android 13+ media controls
+  /// free while [reserved], so close is shown right of play like for records
+  /// instead of in that slot.
+  void _reserveSkipToPrevious(bool reserved) {
+    if (reserved == _skipToPreviousReserved) {
+      return;
+    }
+
+    _skipToPreviousReserved = reserved;
+    _platform
+        .invokeMethod<void>('reserveSkipToPrevious', reserved)
+        .then((_) => _addPlaybackState(), onError: (_) {});
   }
 
   /// Publishes the state of the livestream played in real time.

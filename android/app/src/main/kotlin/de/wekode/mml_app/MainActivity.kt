@@ -7,6 +7,7 @@ import androidx.annotation.NonNull
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugins.GeneratedPluginRegistrant
+import com.ryanheise.audioservice.AudioService
 import com.ryanheise.audioservice.AudioServiceActivity
 import android.content.Context
 import android.net.ConnectivityManager
@@ -51,6 +52,10 @@ class MainActivity: AudioServiceActivity() {
                     result.success(null)
                 }
                 "networkType" -> result.success(networkType())
+                "reserveSkipToPrevious" -> {
+                    reserveSkipToPrevious(call.arguments as Boolean)
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -80,6 +85,21 @@ class MainActivity: AudioServiceActivity() {
             }
         if (!lock.isHeld) {
             lock.acquire()
+        }
+    }
+
+    // audio_service offers no access to the extras of its media session, which let the media controls of Android 13+
+    // keep the slot of the previous action free instead of filling it with a custom action like close.
+    private fun reserveSkipToPrevious(reserved: Boolean) {
+        try {
+            val service = AudioService::class.java.getDeclaredField("instance")
+                .apply { isAccessible = true }.get(null) ?: return
+            val session = AudioService::class.java.getDeclaredField("mediaSession")
+                .apply { isAccessible = true }.get(service) ?: return
+            session.javaClass.getMethod("setExtras", Bundle::class.java)
+                .invoke(session, Bundle().apply { putBoolean(SLOT_RESERVATION_SKIP_TO_PREV, reserved) })
+        } catch (e: ReflectiveOperationException) {
+            Log.w(TAG, "The slot of the previous action could not be reserved.", e)
         }
     }
 
@@ -127,5 +147,6 @@ class MainActivity: AudioServiceActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val MAX_FILE_SIZE = 100 * 1024 * 1024
+        private const val SLOT_RESERVATION_SKIP_TO_PREV = "android.media.playback.ALWAYS_RESERVE_SPACE_FOR.ACTION_SKIP_TO_PREVIOUS"
     }
 }
