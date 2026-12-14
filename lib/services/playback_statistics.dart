@@ -9,9 +9,10 @@ import 'package:mml_app/models/play_report.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';
 
-/// Service that measures the plays of streamed records and livestreams and
-/// reports them to the anonymous statistics of the server. Records of offline
-/// playlists are not reported.
+/// Service that measures the plays of streamed records and reports them to the
+/// anonymous statistics of the server. Records of offline playlists and
+/// livestreams are not reported, the server counts the listeners of
+/// livestreams itself.
 class PlaybackStatisticsService {
   /// Shortest listened time, which counts as a play.
   static const Duration minListened = Duration(seconds: 10);
@@ -53,10 +54,13 @@ class PlaybackStatisticsService {
   List<PlayReport> get pending => [for (final (play, _) in _pending) play];
 
   /// Starts measuring the play of [record] and finishes the running play.
-  /// Records of offline playlists are not measured.
+  /// Records of offline playlists and livestreams are not measured.
   void start(Record? record) {
     unawaited(finish());
-    if (record == null || record is LocalRecord || record.recordId == null) {
+    if (record == null ||
+        record is LocalRecord ||
+        record is Livestream ||
+        record.recordId == null) {
       return;
     }
 
@@ -90,15 +94,13 @@ class PlaybackStatisticsService {
 
     setPlaying(false);
     if (_supported && _listened >= minListened) {
-      final isLivestream = record is Livestream;
       _pending.add((
         PlayReport(
-          recordId: isLivestream ? null : record.recordId,
-          livestreamId: isLivestream ? record.recordId : null,
+          recordId: record.recordId!,
           startedAt: _startedAt!,
           listenedSeconds: _listened.inSeconds,
-          completed: completed && !isLivestream,
-          skipped: skipped && !isLivestream,
+          completed: completed,
+          skipped: skipped,
         ),
         0,
       ));
