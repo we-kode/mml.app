@@ -726,4 +726,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Cocoa';
+
+  @override
+  String get clientData => 'My stored data';
+
+  @override
+  String get clientDataHint =>
+      'The server stores this data about this device. Export gives you a complete copy as JSON file.';
+
+  @override
+  String get clientDataIncomplete =>
+      'Some of the data could not be loaded. The export contains only the loaded data.';
+
+  @override
+  String get clientDataNotLoaded =>
+      'The data could not be loaded. Please check the connection to the server.';
+
+  @override
+  String get clientDataTooManyRequests =>
+      'You requested your data too often. Please try again in a few minutes.';
+
+  @override
+  String get clientDataRegistration => 'Registration';
+
+  @override
+  String get clientDataRegistered => 'Registered on';
+
+  @override
+  String get clientDataLastActivity => 'Last connected to the server';
+
+  @override
+  String get clientDataBackups => 'Backed up on the server';
+
+  @override
+  String get clientDataFavorites => 'Favorites';
+
+  @override
+  String clientDataFavoritesCount(int lists, int entries) {
+    return '$lists lists, $entries entries';
+  }
+
+  @override
+  String get clientDataSettings => 'Settings';
+
+  @override
+  String get clientDataStatistics =>
+      'The server stores the listening statistics only anonymously, without reference to this device. The online status is not stored permanently.';
+
+  @override
+  String get clientDataExport => 'Export';
+
+  @override
+  String get removeRegistrationConfirmation =>
+      'The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?';
 }

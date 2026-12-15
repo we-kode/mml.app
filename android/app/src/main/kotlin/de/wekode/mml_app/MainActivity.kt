@@ -129,6 +129,10 @@ class MainActivity: AudioServiceActivity() {
 
     private fun handleOpenFileUrl(intent: Intent?) {
         val path = intent?.data ?: return
+        // Links like mml://open are share links handled by app_links, not files.
+        if (path.scheme != "content" && path.scheme != "file") {
+            return
+        }
         content = null
         error = null
         try {

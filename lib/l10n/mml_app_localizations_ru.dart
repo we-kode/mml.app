@@ -731,4 +731,57 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Какао';
+
+  @override
+  String get clientData => 'Мои сохранённые данные';
+
+  @override
+  String get clientDataHint =>
+      'Эти данные сервер хранит об этом устройстве. С помощью «Экспорт» вы получите полную копию в виде файла JSON.';
+
+  @override
+  String get clientDataIncomplete =>
+      'Часть данных не удалось загрузить. Экспорт содержит только загруженные данные.';
+
+  @override
+  String get clientDataNotLoaded =>
+      'Не удалось загрузить данные. Проверьте соединение с сервером.';
+
+  @override
+  String get clientDataTooManyRequests =>
+      'Вы запрашивали данные слишком часто. Повторите попытку через несколько минут.';
+
+  @override
+  String get clientDataRegistration => 'Регистрация';
+
+  @override
+  String get clientDataRegistered => 'Зарегистрировано';
+
+  @override
+  String get clientDataLastActivity => 'Последнее соединение с сервером';
+
+  @override
+  String get clientDataBackups => 'Сохранено на сервере';
+
+  @override
+  String get clientDataFavorites => 'Избранное';
+
+  @override
+  String clientDataFavoritesCount(int lists, int entries) {
+    return 'Списков: $lists, записей: $entries';
+  }
+
+  @override
+  String get clientDataSettings => 'Настройки';
+
+  @override
+  String get clientDataStatistics =>
+      'Статистику прослушиваний сервер хранит только анонимно, без привязки к этому устройству. Онлайн-статус не сохраняется надолго.';
+
+  @override
+  String get clientDataExport => 'Экспорт';
+
+  @override
+  String get removeRegistrationConfirmation =>
+      'Регистрация и все данные этого устройства будут удалены, включая сохранённые на сервере избранное, настройки и ссылки. Без соединения с сервером удаляются только данные на устройстве; данные на сервере затем удалит администратор. Продолжить?';
 }

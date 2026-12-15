@@ -115,14 +115,14 @@ class _NestedRouteObserver extends RouteObserver<PageRoute> {
       );
     }
 
-    vm.selectedIndex = getSelectedIndex(route);
+    vm.selectedRoute = route.settings.name;
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
 
-    vm.selectedIndex = getSelectedIndex(newRoute);
+    vm.selectedRoute = newRoute?.settings.name;
   }
 
   @override
@@ -132,12 +132,6 @@ class _NestedRouteObserver extends RouteObserver<PageRoute> {
       MainViewModel.appBar =
           (previousRoute?.settings.arguments as NavigationArguments).appBar;
     }
-    vm.selectedIndex = getSelectedIndex(previousRoute);
-  }
-
-  /// Returns the selected index for the bottom navigation bar based on the
-  /// passed [route] index in the nested route list.
-  int getSelectedIndex(Route? route) {
-    return RouterService.getInstance().getRootRoute(route?.settings.name ?? "");
+    vm.selectedRoute = previousRoute?.settings.name;
   }
 }

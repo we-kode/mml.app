@@ -315,5 +315,30 @@
   "paletteOlive": "Olive",
   "paletteSun": "Sonne",
   "paletteGraphite": "Graphit",
-  "paletteCocoa": "Kakao"
+  "paletteCocoa": "Kakao",
+  "clientData": "Meine gespeicherten Daten",
+  "clientDataHint": "Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhalten Sie eine vollständige Kopie als JSON-Datei.",
+  "clientDataIncomplete": "Ein Teil der Daten konnte nicht geladen werden. Der Export enthält nur die geladenen Daten.",
+  "clientDataNotLoaded": "Die Daten konnten nicht geladen werden. Bitte prüfen Sie die Verbindung zum Server.",
+  "clientDataTooManyRequests": "Sie haben Ihre Daten zu oft angefragt. Bitte versuchen Sie es in einigen Minuten erneut.",
+  "clientDataRegistration": "Registrierung",
+  "clientDataRegistered": "Registriert am",
+  "clientDataLastActivity": "Zuletzt mit dem Server verbunden",
+  "clientDataBackups": "Auf dem Server gesichert",
+  "clientDataFavorites": "Favoriten",
+  "clientDataFavoritesCount": "{lists} Listen, {entries} Einträge",
+  "@clientDataFavoritesCount": {
+    "placeholders": {
+      "lists": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "clientDataSettings": "Einstellungen",
+  "clientDataStatistics": "Die Hörstatistik speichert der Server nur anonym, ohne Bezug zu diesem Gerät. Der Online-Status wird nicht dauerhaft gespeichert.",
+  "clientDataExport": "Exportieren",
+  "removeRegistrationConfirmation": "Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?"
 }

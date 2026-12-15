@@ -303,23 +303,31 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ),
-                if (vm.shareLinksAvailable)
-                  ListTile(
-                    leading: Icon(ShareAction.iconData),
-                    title: Text(vm.locales.shareMyLinks),
-                    onTap: vm.showShareLinks,
-                  ),
-                if (vm.shareOptionsAvailable)
-                  ListTile(
-                    leading: const Icon(Symbols.link),
-                    title: Text(vm.locales.shareSettings),
-                    onTap: vm.showShareSettings,
-                    trailing: IconButton(
-                      icon: const Icon(Symbols.info),
-                      tooltip: vm.locales.info,
-                      onPressed: vm.showShareSettingsInfo,
-                    ),
-                  ),
+                Consumer<SettingsViewModel>(
+                  builder: (context, vm, _) {
+                    return Column(
+                      children: [
+                        if (vm.shareLinksAvailable)
+                          ListTile(
+                            leading: Icon(ShareAction.iconData),
+                            title: Text(vm.locales.shareMyLinks),
+                            onTap: vm.showShareLinks,
+                          ),
+                        if (vm.shareOptionsAvailable)
+                          ListTile(
+                            leading: const Icon(Symbols.link),
+                            title: Text(vm.locales.shareSettings),
+                            onTap: vm.showShareSettings,
+                            trailing: IconButton(
+                              icon: const Icon(Symbols.info),
+                              tooltip: vm.locales.info,
+                              onPressed: vm.showShareSettingsInfo,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Symbols.qr_code_2),
                   title: Text(vm.locales.changeServerConnection),
@@ -447,6 +455,11 @@ class SettingsScreen extends StatelessWidget {
                     title: Text(vm.locales.legalInformation),
                     onTap: vm.showLegalInformation,
                   ),
+                ListTile(
+                  leading: const Icon(Symbols.database),
+                  title: Text(vm.locales.clientData),
+                  onTap: vm.showClientData,
+                ),
                 ListTile(
                   leading: const Icon(Symbols.key),
                   title: Text(vm.locales.licenses),

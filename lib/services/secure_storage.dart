@@ -100,6 +100,10 @@ class SecureStorageService {
   /// server is stored.
   static const String settingsSyncStorageKey = 'settingsSync';
 
+  /// Key under which is stored whether the server offered livestreams the
+  /// last time it was asked.
+  static const String showLivestreamsStorageKey = 'showLivestreams';
+
   /// Private constructor of the service.
   SecureStorageService._();
 

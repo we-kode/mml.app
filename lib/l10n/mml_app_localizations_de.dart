@@ -732,4 +732,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Kakao';
+
+  @override
+  String get clientData => 'Meine gespeicherten Daten';
+
+  @override
+  String get clientDataHint =>
+      'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhalten Sie eine vollständige Kopie als JSON-Datei.';
+
+  @override
+  String get clientDataIncomplete =>
+      'Ein Teil der Daten konnte nicht geladen werden. Der Export enthält nur die geladenen Daten.';
+
+  @override
+  String get clientDataNotLoaded =>
+      'Die Daten konnten nicht geladen werden. Bitte prüfen Sie die Verbindung zum Server.';
+
+  @override
+  String get clientDataTooManyRequests =>
+      'Sie haben Ihre Daten zu oft angefragt. Bitte versuchen Sie es in einigen Minuten erneut.';
+
+  @override
+  String get clientDataRegistration => 'Registrierung';
+
+  @override
+  String get clientDataRegistered => 'Registriert am';
+
+  @override
+  String get clientDataLastActivity => 'Zuletzt mit dem Server verbunden';
+
+  @override
+  String get clientDataBackups => 'Auf dem Server gesichert';
+
+  @override
+  String get clientDataFavorites => 'Favoriten';
+
+  @override
+  String clientDataFavoritesCount(int lists, int entries) {
+    return '$lists Listen, $entries Einträge';
+  }
+
+  @override
+  String get clientDataSettings => 'Einstellungen';
+
+  @override
+  String get clientDataStatistics =>
+      'Die Hörstatistik speichert der Server nur anonym, ohne Bezug zu diesem Gerät. Der Online-Status wird nicht dauerhaft gespeichert.';
+
+  @override
+  String get clientDataExport => 'Exportieren';
+
+  @override
+  String get removeRegistrationConfirmation =>
+      'Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?';
 }

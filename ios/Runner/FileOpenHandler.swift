@@ -50,7 +50,8 @@ class FileOpenHandler: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   }
 
   private func open(_ contexts: Set<UIOpenURLContext>) -> Bool {
-    guard let url = contexts.first?.url else {
+    // Links like mml://open are share links handled by app_links, not files.
+    guard let url = contexts.first?.url, url.isFileURL else {
       return false
     }
 

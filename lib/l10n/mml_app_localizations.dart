@@ -1397,6 +1397,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kakao'**
   String get paletteCocoa;
+
+  /// No description provided for @clientData.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine gespeicherten Daten'**
+  String get clientData;
+
+  /// No description provided for @clientDataHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhalten Sie eine vollständige Kopie als JSON-Datei.'**
+  String get clientDataHint;
+
+  /// No description provided for @clientDataIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Teil der Daten konnte nicht geladen werden. Der Export enthält nur die geladenen Daten.'**
+  String get clientDataIncomplete;
+
+  /// No description provided for @clientDataNotLoaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Daten konnten nicht geladen werden. Bitte prüfen Sie die Verbindung zum Server.'**
+  String get clientDataNotLoaded;
+
+  /// No description provided for @clientDataTooManyRequests.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie haben Ihre Daten zu oft angefragt. Bitte versuchen Sie es in einigen Minuten erneut.'**
+  String get clientDataTooManyRequests;
+
+  /// No description provided for @clientDataRegistration.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierung'**
+  String get clientDataRegistration;
+
+  /// No description provided for @clientDataRegistered.
+  ///
+  /// In de, this message translates to:
+  /// **'Registriert am'**
+  String get clientDataRegistered;
+
+  /// No description provided for @clientDataLastActivity.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt mit dem Server verbunden'**
+  String get clientDataLastActivity;
+
+  /// No description provided for @clientDataBackups.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf dem Server gesichert'**
+  String get clientDataBackups;
+
+  /// No description provided for @clientDataFavorites.
+  ///
+  /// In de, this message translates to:
+  /// **'Favoriten'**
+  String get clientDataFavorites;
+
+  /// No description provided for @clientDataFavoritesCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{lists} Listen, {entries} Einträge'**
+  String clientDataFavoritesCount(int lists, int entries);
+
+  /// No description provided for @clientDataSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get clientDataSettings;
+
+  /// No description provided for @clientDataStatistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Hörstatistik speichert der Server nur anonym, ohne Bezug zu diesem Gerät. Der Online-Status wird nicht dauerhaft gespeichert.'**
+  String get clientDataStatistics;
+
+  /// No description provided for @clientDataExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get clientDataExport;
+
+  /// No description provided for @removeRegistrationConfirmation.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?'**
+  String get removeRegistrationConfirmation;
 }
 
 class _AppLocalizationsDelegate

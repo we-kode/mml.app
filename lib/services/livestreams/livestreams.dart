@@ -61,6 +61,39 @@ class LivestreamService {
     }
   }
 
+  /// Returns whether the server offers livestreams or null, if the server
+  /// could not be asked. A known answer is stored and returned by
+  /// [lastHasLivestreams].
+  Future<bool?> hasLivestreams() async {
+    try {
+      final response = await _apiService.request(
+        '/media/livestream/list',
+        queryParameters: {'take': '1'},
+        options: Options(
+          method: 'POST',
+          extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: true},
+        ),
+      );
+      final available = (response.data['totalCount'] as int? ?? 0) > 0;
+      await SecureStorageService.getInstance().set(
+        SecureStorageService.showLivestreamsStorageKey,
+        available.toString(),
+      );
+      return available;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Returns whether the server offered livestreams the last time it was
+  /// asked. False, if it was never asked.
+  Future<bool> lastHasLivestreams() async {
+    return await SecureStorageService.getInstance().get(
+          SecureStorageService.showLivestreamsStorageKey,
+        ) ==
+        'true';
+  }
+
   /// Returns the paths for listening in real time or null, if the server is
   /// older than 4.1.0 and only streams livestreams over http. The result is
   /// kept until another server is used. Network errors are thrown.
