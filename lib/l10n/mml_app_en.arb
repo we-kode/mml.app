@@ -215,5 +215,20 @@
   "paletteOlive": "Olive",
   "paletteSun": "Sun",
   "paletteGraphite": "Graphite",
-  "paletteCocoa": "Cocoa"
+  "paletteCocoa": "Cocoa",
+  "clientData": "My stored data",
+  "clientDataHint": "The server stores this data about this device. Export gives you a complete copy as JSON file.",
+  "clientDataIncomplete": "Some of the data could not be loaded. The export contains only the loaded data.",
+  "clientDataNotLoaded": "The data could not be loaded. Please check the connection to the server.",
+  "clientDataTooManyRequests": "You requested your data too often. Please try again in a few minutes.",
+  "clientDataRegistration": "Registration",
+  "clientDataRegistered": "Registered on",
+  "clientDataLastActivity": "Last connected to the server",
+  "clientDataBackups": "Backed up on the server",
+  "clientDataFavorites": "Favorites",
+  "clientDataFavoritesCount": "{lists} lists, {entries} entries",
+  "clientDataSettings": "Settings",
+  "clientDataStatistics": "The server stores the listening statistics only anonymously, without reference to this device. The online status is not stored permanently.",
+  "clientDataExport": "Export",
+  "removeRegistrationConfirmation": "The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?"
 }

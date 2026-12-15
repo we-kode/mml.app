@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/client_registration.dart';
@@ -26,6 +26,24 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
   /// [ClientService] that is used to register the client.
   final ClientService _clientService = ClientService.getInstance();
 
+  /// Asks the server, whether the stored registration is valid.
+  final Future<bool> Function() _isRegistered;
+
+  /// Removes the registration and the local data of the client.
+  final Future<void> Function() _removeRegistration;
+
+  /// Initializes the view model. [isRegistered] and [removeRegistration] can
+  /// be replaced in tests.
+  RegisterViewModel({
+    Future<bool> Function()? isRegistered,
+    Future<void> Function()? removeRegistration,
+  }) : _isRegistered =
+           isRegistered ?? ClientService.getInstance().isClientRegistered,
+       _removeRegistration =
+           removeRegistration ??
+           (() =>
+               ClientService.getInstance().removeRegistration(automatic: true));
+
   /// Key of the user register form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -47,25 +65,12 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
   Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
       if (await _storage.has(SecureStorageService.accessTokenStorageKey)) {
-        try {
-          var isRegistered = await _clientService.isClientRegistered();
-          if (isRegistered) {
-            Future.microtask(() async {
-              await afterRegistration();
-            });
+        unawaited(verifyRegistration());
+        Future.microtask(() async {
+          await afterRegistration();
+        });
 
-            return false;
-          }
-        } catch (e) {
-          if (e is! DioException ||
-              e.response?.statusCode != HttpStatus.unauthorized) {
-            Future.microtask(() async {
-              await afterRegistration();
-            });
-
-            return false;
-          }
-        }
+        return false;
       }
 
       if (Platform.isAndroid) {
@@ -83,6 +88,25 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
       return true;
     });
+  }
+
+  /// Asks the server, whether the stored registration is still valid, without
+  /// blocking the start of the app. Shows the registration again, if the
+  /// server does not know the client anymore, like a failed token refresh
+  /// does. Without connection the registration is kept.
+  @visibleForTesting
+  Future<void> verifyRegistration() async {
+    bool registered;
+    try {
+      registered = await _isRegistered();
+    } catch (_) {
+      // Unauthorized clients are removed by the api service.
+      return;
+    }
+
+    if (!registered) {
+      await _removeRegistration();
+    }
   }
 
   /// Generates rsa key.

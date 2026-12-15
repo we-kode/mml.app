@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
@@ -20,6 +22,7 @@ import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/view_models/client_data.dart';
 import 'package:mml_app/view_models/faq.dart';
 import 'package:mml_app/view_models/licenses_overview.dart';
 import 'package:mml_app/view_models/server_connection.dart';
@@ -127,17 +130,33 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       final settingsSyncState = await _settingsSync.loadState();
       settingsBackup = settingsSyncState.enabled;
       backupCategories = settingsSyncState.categories;
-      final shareService = ShareService.getInstance();
-      try {
-        await shareService.refresh().timeout(const Duration(seconds: 3));
-      } catch (_) {
-        // The last known values are used without connection.
-      }
-      shareLinksAvailable =
-          await shareService.canShare() || await shareService.hasLinks();
-      shareOptionsAvailable = await shareService.userChoosesOptions();
+      await _loadShareState();
+      unawaited(_refreshShareState());
       return true;
     });
+  }
+
+  Future<void> _loadShareState() async {
+    final shareService = ShareService.getInstance();
+    shareLinksAvailable =
+        await shareService.canShare() || await shareService.hasLinks();
+    shareOptionsAvailable = await shareService.userChoosesOptions();
+  }
+
+  Future<void> _refreshShareState() async {
+    try {
+      await ShareService.getInstance().refresh();
+    } catch (_) {
+      return;
+    }
+
+    final links = shareLinksAvailable;
+    final options = shareOptionsAvailable;
+    await _loadShareState();
+    if (_context.mounted &&
+        (links != shareLinksAvailable || options != shareOptionsAvailable)) {
+      notifyListeners();
+    }
   }
 
   /// Color palettes the user can choose on this device.
@@ -189,7 +208,10 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   /// Calls the service method to remove the client registration.
   Future removeRegistration() async {
-    var shouldDelete = await showDeleteDialog(_context);
+    var shouldDelete = await showDeleteDialog(
+      _context,
+      message: locales.removeRegistrationConfirmation,
+    );
 
     if (shouldDelete) {
       await ClientService.getInstance().removeRegistration();
@@ -233,6 +255,14 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
     if (!launched) {
       _messengerService.showMessage(_messengerService.linkNotOpened);
     }
+  }
+
+  /// Redirects to the screen with the data the server stores about the client.
+  void showClientData() {
+    _routerService.pushNestedRoute(
+      ClientDataViewModel.route,
+      arguments: SubrouteArguments(),
+    );
   }
 
   /// Redirects to the faq screen.

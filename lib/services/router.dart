@@ -10,6 +10,7 @@ import 'package:mml_app/models/action_export.dart';
 import 'package:mml_app/models/selected_items_action.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/services/share_link.dart';
+import 'package:mml_app/view_models/client_data.dart';
 import 'package:mml_app/view_models/faq.dart';
 import 'package:mml_app/view_models/intro.dart';
 import 'package:mml_app/view_models/license.dart';
@@ -22,6 +23,7 @@ import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/view_models/register.dart';
 import 'package:mml_app/view_models/server_connection.dart';
 import 'package:mml_app/view_models/settings.dart';
+import 'package:mml_app/views/client_data.dart';
 import 'package:mml_app/views/faq.dart';
 import 'package:mml_app/views/intro.dart';
 import 'package:mml_app/views/license.dart';
@@ -43,7 +45,9 @@ class RouterService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey();
 
   /// Private constructor of the service.
-  RouterService._();
+  RouterService._() {
+    initRootRoutes(true);
+  }
 
   /// Returns the singleton instance of the [RouterService].
   static RouterService getInstance() {
@@ -51,17 +55,7 @@ class RouterService {
   }
 
   /// Maps routes and subroutes to their root route.
-  final Map<String, int> _rootRoutes = {
-    RecordsViewModel.route: 0,
-    PlaylistViewModel.route: 1,
-    LivestreamsViewModel.route: 2,
-    SettingsViewModel.route: 3,
-    ServerConnectionViewModel.route: 3,
-    LicensesOverviewViewModel.route: 3,
-    LicenseViewModel.route: 3,
-    FAQViewModel.route: 3,
-    LogViewModel.route: 3,
-  };
+  final Map<String, int> _rootRoutes = {};
 
   /// Routes of the main navigator.
   Map<String, Widget Function(BuildContext)> get routes {
@@ -176,6 +170,16 @@ class RouterService {
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
       ),
+      ClientDataViewModel.route: PageRouteBuilder(
+        settings: RouteSettings(
+          name: ClientDataViewModel.route,
+          arguments: args,
+        ),
+        pageBuilder: (context, animation1, animation2) =>
+            const ClientDataScreen(),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ),
       FAQViewModel.route: PageRouteBuilder(
         settings: RouteSettings(name: FAQViewModel.route, arguments: args),
         pageBuilder: (context, animation1, animation2) => const FAQScreen(),
@@ -236,22 +240,23 @@ class RouterService {
     return _rootRoutes[route] ?? _rootRoutes.values.reduce(max);
   }
 
-  /// inits routes. Removes not visible navigation elements and updates mapping.
+  /// Maps the routes to the navigation elements, which contain the livestreams
+  /// only if [showLivestreams] is true.
   void initRootRoutes(bool showLivestreams) {
-    if (showLivestreams) {
-      return;
-    }
-
-    _rootRoutes.clear();
-    _rootRoutes.addAll({
-      RecordsViewModel.route: 0,
-      PlaylistViewModel.route: 1,
-      SettingsViewModel.route: 2,
-      ServerConnectionViewModel.route: 2,
-      LicensesOverviewViewModel.route: 2,
-      LicenseViewModel.route: 2,
-      FAQViewModel.route: 2,
-      LogViewModel.route: 2,
-    });
+    final settings = showLivestreams ? 3 : 2;
+    _rootRoutes
+      ..clear()
+      ..addAll({
+        RecordsViewModel.route: 0,
+        PlaylistViewModel.route: 1,
+        if (showLivestreams) LivestreamsViewModel.route: 2,
+        SettingsViewModel.route: settings,
+        ServerConnectionViewModel.route: settings,
+        LicensesOverviewViewModel.route: settings,
+        LicenseViewModel.route: settings,
+        FAQViewModel.route: settings,
+        ClientDataViewModel.route: settings,
+        LogViewModel.route: settings,
+      });
   }
 }

@@ -724,4 +724,57 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get paletteCocoa => 'Какао';
+
+  @override
+  String get clientData => 'Мої збережені дані';
+
+  @override
+  String get clientDataHint =>
+      'Ці дані сервер зберігає про цей пристрій. За допомогою «Експорт» ви отримаєте повну копію у вигляді файлу JSON.';
+
+  @override
+  String get clientDataIncomplete =>
+      'Частину даних не вдалося завантажити. Експорт містить лише завантажені дані.';
+
+  @override
+  String get clientDataNotLoaded =>
+      'Не вдалося завантажити дані. Перевірте з\'єднання із сервером.';
+
+  @override
+  String get clientDataTooManyRequests =>
+      'Ви запитували дані надто часто. Спробуйте ще раз за кілька хвилин.';
+
+  @override
+  String get clientDataRegistration => 'Реєстрація';
+
+  @override
+  String get clientDataRegistered => 'Зареєстровано';
+
+  @override
+  String get clientDataLastActivity => 'Останнє з\'єднання із сервером';
+
+  @override
+  String get clientDataBackups => 'Збережено на сервері';
+
+  @override
+  String get clientDataFavorites => 'Обране';
+
+  @override
+  String clientDataFavoritesCount(int lists, int entries) {
+    return 'Списків: $lists, записів: $entries';
+  }
+
+  @override
+  String get clientDataSettings => 'Налаштування';
+
+  @override
+  String get clientDataStatistics =>
+      'Статистику прослуховувань сервер зберігає лише анонімно, без прив\'язки до цього пристрою. Онлайн-статус не зберігається постійно.';
+
+  @override
+  String get clientDataExport => 'Експорт';
+
+  @override
+  String get removeRegistrationConfirmation =>
+      'Реєстрацію та всі дані цього пристрою буде видалено, зокрема збережені на сервері обране, налаштування та посилання. Без з\'єднання із сервером видаляються лише дані на пристрої; дані на сервері потім видалить адміністратор. Продовжити?';
 }
