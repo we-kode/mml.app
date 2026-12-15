@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/play_report.dart';
 import 'package:mml_app/models/playlist.dart';
@@ -61,16 +61,13 @@ void main() {
     expect(sent, isEmpty);
   });
 
-  test('reports livestreams without completion', () async {
+  test('does not report livestreams', () async {
     service.start(Livestream(recordId: 'live'));
     service.setPlaying(true);
     advance(60);
-    await service.finish(completed: true);
+    await service.finish();
 
-    final json = sent.single.single.toJson();
-    expect(json['livestreamId'], 'live');
-    expect(json.containsKey('recordId'), isFalse);
-    expect(json['completed'], isFalse);
+    expect(sent, isEmpty);
   });
 
   test('starting another record finishes the running play', () async {

@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/secure_storage.dart';
 
 class LivestreamService {
   /// Instance of the livestream service.
@@ -9,6 +11,12 @@ class LivestreamService {
 
   /// Instance of the [ApiService] to access the server with.
   final ApiService _apiService = ApiService.getInstance();
+
+  /// Capabilities of the server, whose name is [_capabilitiesServer].
+  LivestreamCapabilities? _capabilities;
+
+  /// Server, whose capabilities are known.
+  String? _capabilitiesServer;
 
   /// Private constructor of the service.
   LivestreamService._();
@@ -51,6 +59,38 @@ class LivestreamService {
     } catch (e) {
       return ModelList(List<Livestream>.empty(), offset ?? 0, 0);
     }
+  }
+
+  /// Returns the paths for listening in real time or null, if the server is
+  /// older than 4.1.0 and only streams livestreams over http. The result is
+  /// kept until another server is used. Network errors are thrown.
+  Future<LivestreamCapabilities?> getCapabilities() async {
+    final server = await SecureStorageService.getInstance().get(
+      SecureStorageService.serverNameStorageKey,
+    );
+    if (_capabilitiesServer != null && _capabilitiesServer == server) {
+      return _capabilities;
+    }
+
+    try {
+      final response = await _apiService.request(
+        '/media/livestream/capabilities',
+        options: Options(
+          method: 'GET',
+          extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: true},
+        ),
+      );
+      _capabilities = LivestreamCapabilities.fromJson(response.data);
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 404) {
+        rethrow;
+      }
+
+      _capabilities = null;
+    }
+
+    _capabilitiesServer = server;
+    return _capabilities;
   }
 
   /// Loads stream settings of item by [id].

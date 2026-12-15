@@ -45,6 +45,12 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns a widget shown at the end of the line of the display description,
+  /// e.g. a state, or null.
+  Widget? getTitleSuffix(BuildContext context) {
+    return null;
+  }
+
   /// Returns meta data information, e.g. genre or language.
   String? getSubMetadata(BuildContext context) {
     return null;

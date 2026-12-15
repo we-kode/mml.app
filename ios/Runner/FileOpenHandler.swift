@@ -1,7 +1,8 @@
 import UIKit
 import Flutter
 
-/// Passes the content of files opened with the app to Flutter.
+/// Passes the content of files opened with the app to Flutter and keeps the
+/// screen on for videos.
 class FileOpenHandler: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private static let maxFileSize = 100 * 1024 * 1024
   private var content: String?
@@ -16,9 +17,12 @@ class FileOpenHandler: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   }
 
   /// Returns the content of the last opened file or the error on reading it
-  /// once.
+  /// once, or keeps the screen on, while a video is shown.
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    if call.method == "getOpenFileUrl" {
+    if call.method == "keepScreenOn" {
+      UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
+      result(nil)
+    } else if call.method == "getOpenFileUrl" {
       if let code = error {
         result(FlutterError(code: code, message: nil, details: FileOpenHandler.maxFileSize / (1024 * 1024)))
         error = nil

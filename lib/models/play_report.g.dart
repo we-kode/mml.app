@@ -8,8 +8,7 @@ part of 'play_report.dart';
 
 Map<String, dynamic> _$PlayReportToJson(PlayReport instance) =>
     <String, dynamic>{
-      'recordId': ?instance.recordId,
-      'livestreamId': ?instance.livestreamId,
+      'recordId': instance.recordId,
       'startedAt': PlayReport._toUtc(instance.startedAt),
       'listenedSeconds': instance.listenedSeconds,
       'completed': instance.completed,

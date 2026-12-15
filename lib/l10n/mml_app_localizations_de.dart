@@ -320,6 +320,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get livestreamShort => 'Live';
 
   @override
+  String get livestreamWaiting => 'Wartet auf Livestream';
+
+  @override
+  String get livestreamFullscreen => 'Vollbild';
+
+  @override
+  String get livestreamFullscreenExit => 'Vollbild verlassen';
+
+  @override
+  String get livestreamUnreachable => 'In diesem Netzwerk nicht empfangbar';
+
+  @override
+  String get livestreamUnreachableWhy => 'Warum?';
+
+  @override
+  String get livestreamUnreachableHint =>
+      'Ihr Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuchen Sie es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisieren Sie auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.';
+
+  @override
+  String get faqLivestreamNetwork =>
+      'Warum spielt ein Livestream in manchen Netzwerken nicht?';
+
+  @override
+  String get livestreamPlay => 'Abspielen';
+
+  @override
+  String get livestreamPause => 'Pausieren';
+
+  @override
+  String get livestreamLive => 'Live';
+
+  @override
+  String get livestreamOffline => 'Offline';
+
+  @override
+  String get livestreamOfflineHint => 'Der Livestream sendet gerade nicht.';
+
+  @override
   String get discover => 'Stöbern';
 
   @override

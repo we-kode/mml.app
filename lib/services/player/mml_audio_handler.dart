@@ -7,13 +7,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/gen/assets.gen.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_view_settings.dart';
@@ -22,16 +24,18 @@ import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/livestreams.dart';
+import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_statistics.dart';
 import 'package:mml_app/services/player/mml_media_item_service.dart';
 import 'package:mml_app/services/player/mml_audio_source.dart';
 import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/services/player/live/live_playback.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/record.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/live_playback_state.dart';
 import 'package:mml_app/util/assets.dart';
 
 /// Audio handler that interacts with the player background service and the
@@ -40,6 +44,10 @@ import 'package:mml_app/util/assets.dart';
 /// Should not be used directly. Instead the playback should be modified with
 /// the [PlayerService].
 class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
+  /// Wait before a livestream of a server before 4.1.0 is connected again
+  /// after it ended.
+  static const Duration legacyReconnectDelay = Duration(seconds: 2);
+
   /// [AudioPlayer] used to start  the native playback.
   AudioPlayer? _player;
 
@@ -88,9 +96,20 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   bool _hasMediaControlsWithoutStop = false;
 
+  static const MethodChannel _platform = MethodChannel('de.wekode.mml');
+
+  bool _skipToPreviousReserved = false;
+
+  /// Plays livestreams of servers, which deliver them in real time.
+  final LivePlaybackService _live;
+
+  /// Whether the current record is a livestream played by [_live].
+  bool _isLive = false;
+
   /// Creates an instance of the [MMLAudioHandler] and initializes the
   /// listeners.
-  MMLAudioHandler() {
+  MMLAudioHandler({@visibleForTesting LivePlaybackService? live})
+    : _live = live ?? LivePlaybackService() {
     if (Platform.isAndroid) {
       DeviceInfoPlugin().androidInfo.then(
         (info) => _hasMediaControlsWithoutStop = info.version.sdkInt >= 33,
@@ -99,23 +118,49 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   }
 
   /// Stream with the current playback position.
-  Stream<Duration> get positionStream =>
-      _player?.positionStream ?? const Stream.empty();
+  Stream<Duration> get positionStream => _isLive
+      ? const Stream.empty()
+      : _player?.positionStream ?? const Stream.empty();
 
   /// Stream with the current playback events.
-  Stream<PlaybackEvent> get playbackEventStream =>
-      _player?.playbackEventStream ?? const Stream.empty();
+  Stream<PlaybackEvent> get playbackEventStream => _isLive
+      ? const Stream.empty()
+      : _player?.playbackEventStream ?? const Stream.empty();
 
   /// Stream of the playing state of the player. It starts with the current
   /// state.
-  Stream<bool> get playingStream =>
-      _player?.playingStream ?? const Stream.empty();
+  Stream<bool> get playingStream => _isLive
+      ? _live.states.map((_) => _live.intendsToPlay)
+      : _player?.playingStream ?? const Stream.empty();
 
-  /// Bool, that indicates, whether the record is playing or not.
-  bool get isPlaying => _player?.playing ?? false;
+  /// Bool, that indicates, whether the record is playing or not. A livestream
+  /// counts as playing, while the listener wants to listen.
+  bool get isPlaying =>
+      _isLive ? _live.intendsToPlay : _player?.playing ?? false;
 
   /// Indicates, that the source to be played is loading.
-  bool get isLoading => _isLoading;
+  bool get isLoading =>
+      _isLoading || (_isLive && _live.state == LivePlaybackState.connecting);
+
+  /// Whether a livestream waits until it sends again.
+  bool get isWaiting => _isLive && _live.state == LivePlaybackState.waiting;
+
+  /// Whether the livestream can not be received in this network, because the
+  /// device supports no other way. It plays again by itself, when possible.
+  bool get isUnreachable =>
+      _isLive && _live.state == LivePlaybackState.unreachable;
+
+  /// Time, by which a livestream played in real time is behind the received
+  /// audio.
+  Duration get liveDelay => _isLive ? _live.delay : Duration.zero;
+
+  /// Shows the picture of the current livestream or null, while no picture is
+  /// received.
+  ValueListenable<Widget?> get liveVideo => _live.video;
+
+  /// Whether the current livestream is played in real time and sends its
+  /// loudness.
+  bool get isLive => _isLive;
 
   /// Bool, that indicates, whether shuffle is enabled or not.
   bool get shuffle => _shuffle;
@@ -161,10 +206,95 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
     _isLoading = true;
     currentRecord = record;
+    final capabilities = record is Livestream
+        ? await _liveCapabilities()
+        : null;
+    if (capabilities != null) {
+      await _playLive(record as Livestream, capabilities, autoPlay);
+      return;
+    }
+
+    if (_isLive) {
+      _isLive = false;
+      await _live.stop();
+    }
     if (_player == null) {
       _initPlayer();
     }
     await _playCurrentRecord(startAt: startAt, autoPlay: autoPlay);
+  }
+
+  /// Returns the paths for listening in real time or null, if the server
+  /// streams livestreams only over http.
+  Future<LivestreamCapabilities?> _liveCapabilities() async {
+    try {
+      return await LivestreamService.getInstance().getCapabilities();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Plays the [livestream] in real time. Breaks and an offline livestream do
+  /// not end the playback, it waits until the livestream sends again.
+  Future<void> _playLive(
+    Livestream livestream,
+    LivestreamCapabilities capabilities,
+    bool autoPlay,
+  ) async {
+    final session = ++_session;
+    final player = _player;
+    _player = null;
+    await _cancelSubscriptions();
+    await player?.stop();
+    await player?.dispose();
+    _isLive = true;
+    _subscriptions.add(_live.states.listen((_) => _liveStateChanged()));
+
+    PlayerService.getInstance().onRecordChanged.add(currentRecord);
+    final brightness =
+        SchedulerBinding.instance.platformDispatcher.platformBrightness;
+    final artUri =
+        await livestream.getAvatarUri() ??
+        (await getImageFileFromAssets(
+          brightness == Brightness.dark
+              ? Assets.images.bgDark.path
+              : Assets.images.bgLight.path,
+        )).uri;
+    if (session != _session) {
+      return;
+    }
+
+    mediaItem.add(
+      MediaItem(
+        id: livestream.recordId!,
+        title: livestream.title ?? locales.unknown,
+        artUri: artUri,
+      ),
+    );
+    _statistics.start(currentRecord);
+    _isLoading = false;
+    await _live.play(livestream, capabilities, autoPlay: autoPlay);
+  }
+
+  /// Publishes the state of the livestream to the notification and the
+  /// player.
+  void _liveStateChanged() {
+    final playing = _live.state == LivePlaybackState.playing;
+    _statistics.setPlaying(playing);
+    OnlineStatusService.getInstance().setListening(playing);
+    final item = mediaItem.value;
+    if (item != null) {
+      final waiting = isWaiting
+          ? locales.livestreamWaiting
+          : isUnreachable
+          ? locales.livestreamUnreachable
+          : null;
+      if (item.artist != waiting) {
+        mediaItem.add(item.copyWith(artist: waiting));
+      }
+    }
+    _addPlaybackState();
+    PlayerService.getInstance().playerState?.update();
   }
 
   /// Creates new instance of the [AudioPlayer], if player not exists yet.
@@ -177,6 +307,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> play() async {
+    if (_isLive) {
+      return _live.resume();
+    }
+
     final player = _player;
     final prepared = _preparedPosition;
     _preparedPosition = null;
@@ -190,7 +324,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   }
 
   @override
-  Future<void> pause() async => _player?.pause();
+  Future<void> pause() async => _isLive ? _live.pause() : _player?.pause();
 
   @override
   Future<void> stop() async {
@@ -199,6 +333,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     _session++;
     _isLoading = false;
     await _cancelSubscriptions();
+    if (_isLive) {
+      _isLive = false;
+      await _live.stop();
+    }
     unawaited(_statistics.finish());
     unawaited(OnlineStatusService.getInstance().setListening(false));
     await player?.stop();
@@ -411,6 +549,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// Refreshes the access token and updates the headers of the audio source.
   /// Necessary if the token expires during playback.
   Future<void> refreshToken() async {
+    if (_isLive || _player == null) {
+      return;
+    }
+
     var duration = currentSeekPosition.asDuration();
     await _clientService.refreshToken();
 
@@ -437,10 +579,19 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
         OnlineStatusService.getInstance().setListening(playing);
       }),
       _player!.playerStateStream.listen((event) {
-        if (event.processingState == ProcessingState.completed) {
-          _statistics.finish(completed: true);
-          skipToNext();
+        if (event.processingState != ProcessingState.completed) {
+          return;
         }
+
+        // A livestream of a server before 4.1.0 ends, when its source sends
+        // nothing for a while; it is connected again instead of skipped.
+        if (currentRecord is Livestream) {
+          _reconnectLegacyLivestream();
+          return;
+        }
+
+        _statistics.finish(completed: true);
+        skipToNext();
       }),
     ]);
   }
@@ -479,6 +630,14 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Adds or updates the current playback notification message.
   void _addPlaybackState() {
+    _reserveSkipToPrevious(
+      _hasMediaControlsWithoutStop && currentRecord is Livestream,
+    );
+    if (_isLive) {
+      _addLivePlaybackState();
+      return;
+    }
+
     if (_player == null) {
       return;
     }
@@ -806,6 +965,68 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
 
     return true;
+  }
+
+  /// Connects a livestream of a server before 4.1.0 again after a short
+  /// wait, while it is still the current record.
+  Future<void> _reconnectLegacyLivestream() async {
+    final session = _session;
+    await Future.delayed(legacyReconnectDelay);
+    if (session == _session && currentRecord is Livestream && _player != null) {
+      await _setPlayerSource(isRetry: true);
+      if (session == _session) {
+        await _player?.play();
+      }
+    }
+  }
+
+  /// Keeps the slot of the previous action of the Android 13+ media controls
+  /// free while [reserved], so close is shown right of play like for records
+  /// instead of in that slot.
+  void _reserveSkipToPrevious(bool reserved) {
+    if (reserved == _skipToPreviousReserved) {
+      return;
+    }
+
+    _skipToPreviousReserved = reserved;
+    _platform
+        .invokeMethod<void>('reserveSkipToPrevious', reserved)
+        .then((_) => _addPlaybackState(), onError: (_) {});
+  }
+
+  /// Publishes the state of the livestream played in real time.
+  void _addLivePlaybackState() {
+    final playing = _live.intendsToPlay;
+    final controls = [
+      if (playing) MediaControl.pause else MediaControl.play,
+      if (_hasMediaControlsWithoutStop)
+        MediaControl.custom(
+          androidIcon: 'drawable/close',
+          label: locales.stop,
+          name: MMLMediaConstants.customActionStop,
+        )
+      else
+        MediaControl.stop,
+    ];
+    playbackState.add(
+      playbackState.value.copyWith(
+        controls: controls,
+        systemActions: const {},
+        androidCompactActionIndices: const [0, 1],
+        processingState: switch (_live.state) {
+          LivePlaybackState.idle => AudioProcessingState.idle,
+          LivePlaybackState.connecting => AudioProcessingState.loading,
+          LivePlaybackState.waiting ||
+          LivePlaybackState.unreachable => AudioProcessingState.buffering,
+          LivePlaybackState.playing ||
+          LivePlaybackState.paused => AudioProcessingState.ready,
+        },
+        playing: playing,
+        updatePosition: Duration.zero,
+        bufferedPosition: Duration.zero,
+        speed: 1,
+      ),
+    );
   }
 
   Future<void> _errorOnLoadingRecord() async {

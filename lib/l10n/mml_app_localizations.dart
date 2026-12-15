@@ -660,6 +660,78 @@ abstract class AppLocalizations {
   /// **'Live'**
   String get livestreamShort;
 
+  /// No description provided for @livestreamWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartet auf Livestream'**
+  String get livestreamWaiting;
+
+  /// No description provided for @livestreamFullscreen.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollbild'**
+  String get livestreamFullscreen;
+
+  /// No description provided for @livestreamFullscreenExit.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollbild verlassen'**
+  String get livestreamFullscreenExit;
+
+  /// No description provided for @livestreamUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'In diesem Netzwerk nicht empfangbar'**
+  String get livestreamUnreachable;
+
+  /// No description provided for @livestreamUnreachableWhy.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum?'**
+  String get livestreamUnreachableWhy;
+
+  /// No description provided for @livestreamUnreachableHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuchen Sie es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisieren Sie auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.'**
+  String get livestreamUnreachableHint;
+
+  /// No description provided for @faqLivestreamNetwork.
+  ///
+  /// In de, this message translates to:
+  /// **'Warum spielt ein Livestream in manchen Netzwerken nicht?'**
+  String get faqLivestreamNetwork;
+
+  /// No description provided for @livestreamPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get livestreamPlay;
+
+  /// No description provided for @livestreamPause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pausieren'**
+  String get livestreamPause;
+
+  /// No description provided for @livestreamLive.
+  ///
+  /// In de, this message translates to:
+  /// **'Live'**
+  String get livestreamLive;
+
+  /// No description provided for @livestreamOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline'**
+  String get livestreamOffline;
+
+  /// No description provided for @livestreamOfflineHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Livestream sendet gerade nicht.'**
+  String get livestreamOfflineHint;
+
   /// No description provided for @discover.
   ///
   /// In de, this message translates to:

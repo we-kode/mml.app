@@ -71,7 +71,6 @@ void main() {
       'check': {lottieGreen, lottieWhite, lottieGrey},
       'error': {lottieRed, lottieWhite, lottieLightGrey},
       'lock': {lottieAccent, lottieWhite},
-      'soundwave': {lottieAccent},
       'intro_scan': {lottieAccent, lottieMediumGrey},
       'intro_fav': {lottieSilver, lottieMediumGrey},
       'intro_play': {

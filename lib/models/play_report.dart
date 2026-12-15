@@ -2,15 +2,12 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'play_report.g.dart';
 
-/// A finished play of a streamed record or livestream, which is reported to the
-/// anonymous statistics of the server.
+/// A finished play of a streamed record, which is reported to the anonymous
+/// statistics of the server.
 @JsonSerializable(includeIfNull: false, createFactory: false)
 class PlayReport {
-  /// Id of the played record or null, if a livestream was played.
-  final String? recordId;
-
-  /// Id of the played livestream or null, if a record was played.
-  final String? livestreamId;
+  /// Id of the played record.
+  final String recordId;
 
   /// Time the play started.
   @JsonKey(toJson: _toUtc)
@@ -27,8 +24,7 @@ class PlayReport {
 
   /// Initializes the model.
   PlayReport({
-    this.recordId,
-    this.livestreamId,
+    required this.recordId,
     required this.startedAt,
     required this.listenedSeconds,
     this.completed = false,

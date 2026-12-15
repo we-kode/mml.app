@@ -35,6 +35,13 @@ class MessengerService {
     return AppLocalizations.of(snackbarKey.currentContext!)!.badCertificate;
   }
 
+  /// Translated string for a livestream, which can not be played, because it
+  /// sends nothing.
+  String get livestreamOffline {
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .livestreamOfflineHint;
+  }
+
   /// Translated string for a message if a record is not found.
   String get notFound {
     return AppLocalizations.of(snackbarKey.currentContext!)!.notFound;
@@ -43,31 +50,27 @@ class MessengerService {
   /// Returns the translated string for unexpected errors with the passed
   /// [message].
   String unexpectedError(String message) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.unexpectedError(message);
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .unexpectedError(message);
   }
 
   /// Translated string for a share link of another server.
   String get shareLinkOtherServer {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.shareLinkOtherServer;
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .shareLinkOtherServer;
   }
 
   /// Translated string for a selection with more records than fit into one
   /// share link.
   String shareTooMany(int limit) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.shareTooMany(limit);
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .shareTooMany(limit);
   }
 
   /// Translated string for a search with too many filter values to be shared.
   String shareSearchTooLarge(int max) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.shareSearchTooLarge(max);
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .shareSearchTooLarge(max);
   }
 
   /// Translated string for forbidden errors.
@@ -102,9 +105,8 @@ class MessengerService {
 
   /// Returns the translated string for [failed] of [total] records, which could not be downloaded.
   String downloadPartlyFailed(int failed, int total) {
-    return AppLocalizations.of(
-      snackbarKey.currentContext!,
-    )!.downloadPartlyFailed(failed, total);
+    return AppLocalizations.of(snackbarKey.currentContext!)!
+        .downloadPartlyFailed(failed, total);
   }
 
   /// Translated string for error on downloading.

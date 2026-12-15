@@ -32,9 +32,6 @@ class $AssetsAnimationsGen {
   /// File path: assets/animations/lock.json
   String get lock => 'assets/animations/lock.json';
 
-  /// File path: assets/animations/soundwave.json
-  String get soundwave => 'assets/animations/soundwave.json';
-
   /// List of all assets
   List<String> get values => [
     check,
@@ -43,7 +40,6 @@ class $AssetsAnimationsGen {
     introPlay,
     introScan,
     lock,
-    soundwave,
   ];
 }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
@@ -32,6 +33,24 @@ class PlayerState extends ChangeNotifier {
 
   /// Indicates, that the source to be played is loading.
   bool get isLoading => _audioHandler.isLoading;
+
+  /// Whether a livestream waits until it sends again.
+  bool get isWaiting => _audioHandler.isWaiting;
+
+  /// Whether the current livestream can not be received in this network,
+  /// because the device supports no other way.
+  bool get isUnreachable => _audioHandler.isUnreachable;
+
+  /// Whether the current livestream is played in real time and sends its
+  /// loudness.
+  bool get isLive => _audioHandler.isLive;
+
+  /// Time, by which a livestream is played behind the received audio.
+  Duration get liveDelay => _audioHandler.liveDelay;
+
+  /// Shows the picture of the current livestream or null, while no picture is
+  /// received.
+  ValueListenable<Widget?> get liveVideo => _audioHandler.liveVideo;
 
   /// The current speed of the playback.
   double get speed => _audioHandler.speed;

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/livestream.dart';
+import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';

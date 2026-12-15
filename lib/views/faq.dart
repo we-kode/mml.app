@@ -57,6 +57,12 @@ class FAQScreen extends StatelessWidget {
                 ListTile(title: Text(locales.faqResumePlaybackDescription)),
               ],
             ),
+            ExpansionTile(
+              title: Text(locales.faqLivestreamNetwork),
+              children: [
+                ListTile(title: Text(locales.livestreamUnreachableHint)),
+              ],
+            ),
           ],
         ),
       ),
