@@ -7,6 +7,7 @@ import 'package:mml_app/components/filter_app_bar.dart';
 import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
+import 'package:mml_app/services/transcript.dart';
 import 'package:mml_app/services/share_link.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
@@ -106,6 +107,7 @@ class MainViewModel extends ChangeNotifier
     unawaited(refreshLivestreams());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkOrResume());
     ShareService.getInstance().refresh();
+    TranscriptService.getInstance().refresh();
     return true;
   }
 

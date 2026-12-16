@@ -785,4 +785,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get removeRegistrationConfirmation =>
       'Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?';
+
+  @override
+  String get showTranscript => 'Text anzeigen';
+
+  @override
+  String get transcript => 'Text';
+
+  @override
+  String get noTranscript => 'Für diese Aufnahme gibt es keinen Text.';
+
+  @override
+  String get similarRecords => 'Ähnliche Aufnahmen';
+
+  @override
+  String get noSimilarRecords => 'Keine ähnlichen Aufnahmen gefunden.';
+
+  @override
+  String get searchTranscriptHint => 'Titel, Liedtext oder Frage';
+
+  @override
+  String get shareTranscript => 'Text teilen';
 }

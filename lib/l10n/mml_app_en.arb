@@ -230,5 +230,12 @@
   "clientDataSettings": "Settings",
   "clientDataStatistics": "The server stores the listening statistics only anonymously, without reference to this device. The online status is not stored permanently.",
   "clientDataExport": "Export",
-  "removeRegistrationConfirmation": "The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?"
+  "removeRegistrationConfirmation": "The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?",
+  "showTranscript": "Show text",
+  "transcript": "Text",
+  "noTranscript": "There is no text for this record.",
+  "similarRecords": "Similar records",
+  "noSimilarRecords": "No similar records found.",
+  "searchTranscriptHint": "Title, lyrics or question",
+  "shareTranscript": "Share text"
 }

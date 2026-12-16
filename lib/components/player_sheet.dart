@@ -1,11 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_app/components/similar_records_sheet.dart';
+import 'package:mml_app/components/transcript_sheet.dart';
 import 'package:mml_app/components/live_level_rings.dart';
 import 'package:mml_app/components/live_video_player.dart';
 import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/local_record.dart';
+import 'package:mml_app/services/transcript.dart';
 import 'package:mml_app/services/player/live/live_levels.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
@@ -310,6 +313,40 @@ class PlayerSheetState extends State<PlayerSheet>
 
   List<Widget> _actions() {
     return [
+      Consumer<PlayerState>(
+        builder: (context, state, child) {
+          final record = state.currentRecord;
+          if (record == null || record is LocalRecord || record is Livestream) {
+            return Container();
+          }
+
+          final locales = AppLocalizations.of(context)!;
+          return ValueListenableBuilder<bool>(
+            valueListenable: TranscriptService.getInstance().supported,
+            builder: (context, supported, _) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (record.hasTranscript)
+                  IconButton(
+                    iconSize: 24,
+                    padding: EdgeInsets.zero,
+                    tooltip: locales.showTranscript,
+                    onPressed: () => TranscriptSheet.show(context, record),
+                    icon: const Icon(Symbols.lyrics),
+                  ),
+                if (supported)
+                  IconButton(
+                    iconSize: 24,
+                    padding: EdgeInsets.zero,
+                    tooltip: locales.similarRecords,
+                    onPressed: () => SimilarRecordsSheet.show(context, record),
+                    icon: const Icon(Symbols.library_music),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
       Consumer<PlayerState>(
         builder: (context, state, child) {
           return state.currentRecord is LocalRecord ||

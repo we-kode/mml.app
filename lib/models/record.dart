@@ -59,6 +59,11 @@ class Record extends ModelBase {
   /// The cover image of the record.
   String? cover;
 
+  /// Whether the server has a transcript of the record. Servers without AI
+  /// processing do not send it.
+  @JsonKey(includeToJson: false)
+  bool hasTranscript;
+
   RecordViewSettings? _viewSettings;
 
   /// Creates a new record instance with the given values.
@@ -75,6 +80,7 @@ class Record extends ModelBase {
     this.genre,
     this.language,
     this.cover,
+    this.hasTranscript = false,
     super.isDeletable,
   });
 
