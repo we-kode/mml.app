@@ -4,10 +4,14 @@ import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/models/action_export.dart';
 import 'package:mml_app/models/filter.dart';
+import 'package:mml_app/components/similar_records_sheet.dart';
+import 'package:mml_app/components/transcript_sheet.dart';
 import 'package:mml_app/models/navigation_state.dart';
+import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/selected_items_action.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/transcript.dart';
 
 /// An appbar containing one expandable filter input.
 class FilterAppBar extends StatefulWidget {
@@ -44,6 +48,10 @@ class FilterAppBar extends StatefulWidget {
   /// [NavigationState] to show the path of navigation in the appbar.
   final NavigationState navigationState = NavigationState();
 
+  /// The only selected record of the list, for which the app bar shows its
+  /// text and similar records, or null.
+  final ValueNotifier<Record?> selectedRecord = ValueNotifier(null);
+
   /// Initializes the app bar.
   FilterAppBar({
     super.key,
@@ -76,6 +84,7 @@ class FilterAppBarState extends State<FilterAppBar> {
     widget.listAction?.addListener(_updateState);
     widget.shareAction?.addListener(_updateState);
     widget.navigationState.addListener(_updateState);
+    widget.selectedRecord.addListener(_updateState);
     widget.filter.addListener(_filterChanged);
     super.initState();
   }
@@ -99,6 +108,11 @@ class FilterAppBarState extends State<FilterAppBar> {
       widget.navigationState.addListener(_updateState);
     }
 
+    if (oldWidget.selectedRecord != widget.selectedRecord) {
+      oldWidget.selectedRecord.removeListener(_updateState);
+      widget.selectedRecord.addListener(_updateState);
+    }
+
     if (oldWidget.exportAction != widget.exportAction) {
       oldWidget.exportAction?.removeListener(_updateState);
       widget.exportAction?.addListener(_updateState);
@@ -117,6 +131,7 @@ class FilterAppBarState extends State<FilterAppBar> {
     widget.shareAction?.removeListener(_updateState);
     widget.exportAction?.removeListener(_updateState);
     widget.navigationState.removeListener(_updateState);
+    widget.selectedRecord.removeListener(_updateState);
     widget.filter.removeListener(_filterChanged);
   }
 
@@ -210,6 +225,11 @@ class FilterAppBarState extends State<FilterAppBar> {
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         labelText: AppLocalizations.of(context)!.filter,
+        hintText:
+            widget.title == 'records' &&
+                TranscriptService.getInstance().supported.value
+            ? AppLocalizations.of(context)!.searchTranscriptHint
+            : null,
         icon: const Icon(Symbols.filter_list_alt),
         suffixIcon: IconButton(
           icon: const Icon(Symbols.clear),
@@ -233,6 +253,30 @@ class FilterAppBarState extends State<FilterAppBar> {
     );
   }
 
+  /// Creates the buttons, which show the text and the similar records of the
+  /// only selected record, if the server supports them.
+  List<Widget> _selectedRecordActions() {
+    var record = widget.selectedRecord.value;
+    if (record == null || !TranscriptService.getInstance().supported.value) {
+      return [];
+    }
+
+    var locales = AppLocalizations.of(context)!;
+    return [
+      if (record.hasTranscript)
+        IconButton(
+          onPressed: () => TranscriptSheet.show(context, record),
+          icon: const Icon(Symbols.lyrics),
+          tooltip: locales.showTranscript,
+        ),
+      IconButton(
+        onPressed: () => SimilarRecordsSheet.show(context, record),
+        icon: const Icon(Symbols.library_music),
+        tooltip: locales.similarRecords,
+      ),
+    ];
+  }
+
   /// Creates the actions of the app bar.
   List<Widget> _createActions() {
     var enableFilter = widget.enableFilter ?? false;
@@ -254,6 +298,7 @@ class FilterAppBarState extends State<FilterAppBar> {
                       )
                     : const SizedBox.shrink(),
               ),
+            if (selecting) ..._selectedRecordActions(),
             if (selecting && (widget.shareAction?.visible ?? false))
               IconButton(
                 onPressed: () => setState(() {

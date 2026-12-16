@@ -784,4 +784,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get removeRegistrationConfirmation =>
       'Регистрация и все данные этого устройства будут удалены, включая сохранённые на сервере избранное, настройки и ссылки. Без соединения с сервером удаляются только данные на устройстве; данные на сервере затем удалит администратор. Продолжить?';
+
+  @override
+  String get showTranscript => 'Показать текст';
+
+  @override
+  String get transcript => 'Текст';
+
+  @override
+  String get noTranscript => 'Для этой записи нет текста.';
+
+  @override
+  String get similarRecords => 'Похожие записи';
+
+  @override
+  String get noSimilarRecords => 'Похожие записи не найдены.';
+
+  @override
+  String get searchTranscriptHint => 'Название, текст или вопрос';
+
+  @override
+  String get shareTranscript => 'Поделиться текстом';
 }

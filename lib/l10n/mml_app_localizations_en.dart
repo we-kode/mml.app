@@ -779,4 +779,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeRegistrationConfirmation =>
       'The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?';
+
+  @override
+  String get showTranscript => 'Show text';
+
+  @override
+  String get transcript => 'Text';
+
+  @override
+  String get noTranscript => 'There is no text for this record.';
+
+  @override
+  String get similarRecords => 'Similar records';
+
+  @override
+  String get noSimilarRecords => 'No similar records found.';
+
+  @override
+  String get searchTranscriptHint => 'Title, lyrics or question';
+
+  @override
+  String get shareTranscript => 'Share text';
 }

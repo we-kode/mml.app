@@ -777,4 +777,25 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get removeRegistrationConfirmation =>
       'Реєстрацію та всі дані цього пристрою буде видалено, зокрема збережені на сервері обране, налаштування та посилання. Без з\'єднання із сервером видаляються лише дані на пристрої; дані на сервері потім видалить адміністратор. Продовжити?';
+
+  @override
+  String get showTranscript => 'Показати текст';
+
+  @override
+  String get transcript => 'Текст';
+
+  @override
+  String get noTranscript => 'Для цього запису немає тексту.';
+
+  @override
+  String get similarRecords => 'Схожі записи';
+
+  @override
+  String get noSimilarRecords => 'Схожих записів не знайдено.';
+
+  @override
+  String get searchTranscriptHint => 'Назва, текст або питання';
+
+  @override
+  String get shareTranscript => 'Поділитися текстом';
 }

@@ -340,5 +340,12 @@
   "clientDataSettings": "Einstellungen",
   "clientDataStatistics": "Die Hörstatistik speichert der Server nur anonym, ohne Bezug zu diesem Gerät. Der Online-Status wird nicht dauerhaft gespeichert.",
   "clientDataExport": "Exportieren",
-  "removeRegistrationConfirmation": "Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?"
+  "removeRegistrationConfirmation": "Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?",
+  "showTranscript": "Text anzeigen",
+  "transcript": "Text",
+  "noTranscript": "Für diese Aufnahme gibt es keinen Text.",
+  "similarRecords": "Ähnliche Aufnahmen",
+  "noSimilarRecords": "Keine ähnlichen Aufnahmen gefunden.",
+  "searchTranscriptHint": "Titel, Liedtext oder Frage",
+  "shareTranscript": "Text teilen"
 }

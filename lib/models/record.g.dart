@@ -19,6 +19,7 @@ Record _$RecordFromJson(Map<String, dynamic> json) => Record(
   genre: json['genre'] as String?,
   language: json['language'] as String?,
   cover: json['cover'] as String?,
+  hasTranscript: json['hasTranscript'] as bool? ?? false,
   isDeletable: json['isDeletable'] as bool? ?? false,
 )..isSelectable = json['isSelectable'] as bool?;
 

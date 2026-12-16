@@ -1487,6 +1487,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Registrierung und alle Daten dieses Geräts werden gelöscht, auch die auf dem Server gesicherten Favoriten, Einstellungen und Share-Links. Ohne Verbindung zum Server werden nur die Daten auf dem Gerät gelöscht; die Daten auf dem Server löscht dann der Administrator. Fortfahren?'**
   String get removeRegistrationConfirmation;
+
+  /// No description provided for @showTranscript.
+  ///
+  /// In de, this message translates to:
+  /// **'Text anzeigen'**
+  String get showTranscript;
+
+  /// No description provided for @transcript.
+  ///
+  /// In de, this message translates to:
+  /// **'Text'**
+  String get transcript;
+
+  /// No description provided for @noTranscript.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese Aufnahme gibt es keinen Text.'**
+  String get noTranscript;
+
+  /// No description provided for @similarRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche Aufnahmen'**
+  String get similarRecords;
+
+  /// No description provided for @noSimilarRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine ähnlichen Aufnahmen gefunden.'**
+  String get noSimilarRecords;
+
+  /// No description provided for @searchTranscriptHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel, Liedtext oder Frage'**
+  String get searchTranscriptHint;
+
+  /// No description provided for @shareTranscript.
+  ///
+  /// In de, this message translates to:
+  /// **'Text teilen'**
+  String get shareTranscript;
 }
 
 class _AppLocalizationsDelegate

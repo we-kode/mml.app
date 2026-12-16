@@ -82,8 +82,13 @@ class RecordsScreen extends StatelessWidget {
               onGroupSelected: vm.saveTagFilter,
               selectedItemsAction: appBar?.listAction,
               shareAction: appBar?.shareAction,
-              onSelectionChanged: (selected) =>
-                  vm.selectionChanged(selected, appBar?.shareAction),
+              onSelectionChanged: (selected) {
+                vm.selectionChanged(selected, appBar?.shareAction);
+                appBar?.selectedRecord.value =
+                    selected.length == 1 && selected.single is Record
+                    ? selected.single as Record
+                    : null;
+              },
               onMultiSelect: (actionId, selectedItems) async {
                 if (actionId == ShareAction.actionId) {
                   return await vm.share(
