@@ -39,6 +39,9 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     await _dbService.clearID3Filter(
       identifier == ID3TagFilters.folderView ? ID3TagFilters.date : identifier,
     );
+    if (ID3TagFilters.invertible.contains(identifier)) {
+      await _saveInverted();
+    }
     if (identifier == ID3TagFilters.folderView) {
       await _storage.set(
         SecureStorageService.folderViewStorageKey,
@@ -59,17 +62,22 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the tag filter [identifier] with the [selectedValues].
-  Future updateFilter(String identifier, dynamic selectedValues) async {
+  /// Updates the tag filter [identifier] with the [selectedValues]. Records
+  /// matching none of the values are returned, if [inverted] is set.
+  Future updateFilter(
+    String identifier,
+    dynamic selectedValues, {
+    bool inverted = false,
+  }) async {
+    tagFilter.setInverted(identifier, inverted);
     tagFilter[identifier] = selectedValues;
     if (identifier == ID3TagFilters.folderView) {
       await _storage.set(
         SecureStorageService.folderViewStorageKey,
         (selectedValues as bool).toString(),
       );
-    } else if ((await _storage.get(
-          SecureStorageService.saveFiltersStorageKey,
-        ))?.toLowerCase() ==
+    } else if ((await _storage.get(SecureStorageService.saveFiltersStorageKey))
+            ?.toLowerCase() ==
         'true') {
       if (identifier == ID3TagFilters.date) {
         await _dbService.saveID3Filter(
@@ -86,9 +94,21 @@ class RecordTagFilterViewModel extends ChangeNotifier {
           identifier,
           jsonEncode(tagFilter[identifier]),
         );
+        await _saveInverted();
       }
     }
     notifyListeners();
+  }
+
+  Future<void> _saveInverted() async {
+    if ((await _storage.get(SecureStorageService.saveFiltersStorageKey))
+            ?.toLowerCase() ==
+        'true') {
+      await _dbService.saveID3Filter(
+        ID3TagFilters.inverted,
+        jsonEncode(tagFilter.inverted),
+      );
+    }
   }
 
   /// Loads data by [identifier] function.

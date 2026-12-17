@@ -34,6 +34,10 @@ class ID3TagFilter extends Subfilter {
   /// End date of a date interval or null if not set.
   DateTime? endDate;
 
+  /// Identifiers of the tags, which return the records matching none of
+  /// their selected values, see [ID3TagFilters.invertible].
+  List<String> inverted = [];
+
   /// Initializes the model.
   ID3TagFilter({
     List<String>? artists,
@@ -46,6 +50,7 @@ class ID3TagFilter extends Subfilter {
     this.startDate,
     this.endDate,
     isFolderView = false,
+    List<String>? inverted,
   }) {
     this.artists = artists ?? [];
     this.artistNames = artistNames ?? [];
@@ -55,6 +60,7 @@ class ID3TagFilter extends Subfilter {
     this.albumNames = albumNames ?? [];
     this.languages = languages ?? [];
     isGrouped = isFolderView;
+    this.inverted = [...?inverted?.where(ID3TagFilters.invertible.contains)];
   }
 
   /// Converts a json object/map to the model.
@@ -141,7 +147,21 @@ class ID3TagFilter extends Subfilter {
     languages = other.languages;
     startDate = other.startDate;
     endDate = other.endDate;
+    inverted = [...other.inverted];
     notifyListeners();
+  }
+
+  /// Whether records matching none of the selected values of the tag
+  /// [identifier] are returned.
+  bool isInverted(String identifier) => inverted.contains(identifier);
+
+  /// Sets whether records matching none of the selected values of the tag
+  /// [identifier] are returned. Listeners are not notified.
+  void setInverted(String identifier, bool value) {
+    inverted.remove(identifier);
+    if (value && ID3TagFilters.invertible.contains(identifier)) {
+      inverted.add(identifier);
+    }
   }
 
   /// Clears the filter value of the [identifier].
@@ -165,6 +185,7 @@ class ID3TagFilter extends Subfilter {
   }
 
   void _remove(String identifier) {
+    setInverted(identifier, false);
     switch (identifier) {
       case ID3TagFilters.artists:
         artists.clear();
@@ -257,4 +278,10 @@ abstract class ID3TagFilters {
 
   /// Languages tag identifier.
   static const String languages = "languages";
+
+  /// Identifier of the stored list of tags, whose values are excluded.
+  static const String inverted = "inverted";
+
+  /// Identifiers of the tags, whose selected values can be excluded.
+  static const List<String> invertible = [artists, genres, albums, languages];
 }

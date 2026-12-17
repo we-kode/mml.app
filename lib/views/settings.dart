@@ -266,6 +266,23 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ),
+                Consumer<SettingsViewModel>(
+                  builder: (context, vm, _) => vm.groups.length < 2
+                      ? const SizedBox.shrink()
+                      : ListTile(
+                          leading: const Icon(Symbols.vibration),
+                          title: Text(vm.locales.groups),
+                          subtitle: Text(
+                            vm.hiddenGroups.isEmpty
+                                ? vm.locales.hiddenGroupsNone
+                                : vm.locales.hiddenGroupsCount(
+                                    vm.hiddenGroups.length,
+                                  ),
+                          ),
+                          trailing: const Icon(Symbols.chevron_right),
+                          onTap: vm.showHiddenGroups,
+                        ),
+                ),
                 const Divider(),
                 verticalSpacer,
                 ListTile(

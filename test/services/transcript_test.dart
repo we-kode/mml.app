@@ -134,6 +134,7 @@ void main() {
                 context,
                 Record(recordId: 'a', checksum: 'c', title: 'Speech'),
                 loader: service.transcript,
+                shareable: (_) async => false,
               ),
               child: const Text('open'),
             ),
@@ -153,6 +154,44 @@ void main() {
     expect(find.text('A point'), findsOneWidget);
   });
 
+  Future<void> showSheet(WidgetTester tester, bool shareable) async {
+    server.answers['/media/record/a/transcript'] = {'text': 'Line'};
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: TranscriptSheet(
+            record: Record(recordId: 'a', checksum: 'c', title: 'Song'),
+            loader: service.transcript,
+            shareable: (_) async => shareable,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the text of a shareable record can be shared and copied', (
+    tester,
+  ) async {
+    await showSheet(tester, true);
+
+    expect(find.byTooltip('Share text'), findsOneWidget);
+    expect(find.byType(SelectionArea), findsOneWidget);
+  });
+
+  testWidgets('the text of other records can neither be shared nor copied', (
+    tester,
+  ) async {
+    await showSheet(tester, false);
+
+    expect(find.text('Line'), findsOneWidget);
+    expect(find.byTooltip('Share text'), findsNothing);
+    expect(find.byType(SelectionArea), findsNothing);
+  });
+
   testWidgets('shows a hint without text', (tester) async {
     server.answers['/media/record/a/transcript'] = 404;
     await tester.pumpWidget(
@@ -164,6 +203,7 @@ void main() {
           body: TranscriptSheet(
             record: Record(recordId: 'a', checksum: 'c', title: 'Song'),
             loader: service.transcript,
+            shareable: (_) async => false,
           ),
         ),
       ),

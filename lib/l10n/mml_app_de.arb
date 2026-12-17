@@ -347,5 +347,28 @@
   "similarRecords": "Ähnliche Aufnahmen",
   "noSimilarRecords": "Keine ähnlichen Aufnahmen gefunden.",
   "searchTranscriptHint": "Titel, Liedtext oder Frage",
-  "shareTranscript": "Text teilen"
+  "shareTranscript": "Text teilen",
+  "excludeSelectionDescription": "Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen",
+  "excludedTag": "Nicht {label}",
+  "@excludedTag": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "groups": "Gruppen",
+  "visibleGroups": "Sichtbare Gruppen",
+  "hiddenGroupsNone": "Alle Gruppen sichtbar",
+  "hiddenGroupsCount": "{count} ausgeblendet",
+  "@hiddenGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hiddenGroupsMinimum": "Mindestens eine Gruppe muss sichtbar bleiben.",
+  "clientDataGroups": "Gruppen",
+  "clientDataNoGroups": "Keine Gruppe"
 }

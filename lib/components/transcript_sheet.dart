@@ -4,11 +4,13 @@ import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/transcript.dart';
+import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/transcript.dart';
 
 /// Bottom sheet showing the text of a record to read along. Section labels in
 /// square brackets, quotes starting with "> " and key points starting with
-/// "- " are formatted.
+/// "- " are formatted. The text can only be shared and copied, if the user may
+/// share the record.
 class TranscriptSheet extends StatelessWidget {
   /// The record whose text is shown.
   final Record record;
@@ -16,23 +18,50 @@ class TranscriptSheet extends StatelessWidget {
   /// Loads the text of a record, the [TranscriptService] if not set.
   final Future<Transcript?> Function(String recordId)? loader;
 
+  /// Checks whether the user may share a record, the [ShareService] if not
+  /// set.
+  final Future<bool> Function(String recordId)? shareable;
+
   /// Initializes the sheet.
-  const TranscriptSheet({super.key, required this.record, this.loader});
+  const TranscriptSheet({
+    super.key,
+    required this.record,
+    this.loader,
+    this.shareable,
+  });
 
   /// Shows the text of the [record] in a bottom sheet, loaded with the
-  /// [loader] or the [TranscriptService].
+  /// [loader] or the [TranscriptService]. The [shareable] check or the
+  /// [ShareService] decides, whether the text can be shared.
   static Future<void> show(
     BuildContext context,
     Record record, {
     Future<Transcript?> Function(String recordId)? loader,
+    Future<bool> Function(String recordId)? shareable,
   }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      builder: (context) => TranscriptSheet(record: record, loader: loader),
+      builder: (context) =>
+          TranscriptSheet(record: record, loader: loader, shareable: shareable),
     );
+  }
+
+  // the text may only be shared, if the record may be shared; errors deny sharing
+  static Future<bool> _mayShare(String recordId) async {
+    try {
+      final share = ShareService.getInstance();
+      if (!await share.canShare()) {
+        return false;
+      }
+
+      final check = await share.check([recordId], []);
+      return check.shareableRecords.contains(recordId);
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -42,47 +71,50 @@ class TranscriptSheet extends StatelessWidget {
       expand: false,
       initialChildSize: 0.7,
       maxChildSize: 1,
-      builder: (context, controller) => FutureBuilder<Transcript?>(
-        future: (loader ?? TranscriptService.getInstance().transcript)(
-          record.recordId!,
-        ),
+      builder: (context, controller) => FutureBuilder<(Transcript?, bool)>(
+        future: (
+          (loader ?? TranscriptService.getInstance().transcript)(
+            record.recordId!,
+          ),
+          (shareable ?? _mayShare)(record.recordId!),
+        ).wait,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          var text = snapshot.data?.text.trim() ?? '';
-          return SelectionArea(
-            child: ListView(
-              controller: controller,
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        record.title ?? '',
-                        style: Theme.of(context).textTheme.titleLarge,
+          var text = snapshot.data?.$1?.text.trim() ?? '';
+          var mayShare = snapshot.data?.$2 ?? false;
+          var list = ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      record.title ?? '',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  if (text.isNotEmpty && mayShare)
+                    Builder(
+                      builder: (context) => IconButton(
+                        onPressed: () => _share(context, text),
+                        icon: Icon(ShareAction.iconData),
+                        tooltip: locales.shareTranscript,
                       ),
                     ),
-                    if (text.isNotEmpty)
-                      Builder(
-                        builder: (context) => IconButton(
-                          onPressed: () => _share(context, text),
-                          icon: Icon(ShareAction.iconData),
-                          tooltip: locales.shareTranscript,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (text.isEmpty)
-                  Text(locales.noTranscript)
-                else
-                  for (var line in text.split('\n')) ..._lines(context, line),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (text.isEmpty)
+                Text(locales.noTranscript)
+              else
+                for (var line in text.split('\n')) ..._lines(context, line),
+            ],
           );
+          return mayShare ? SelectionArea(child: list) : list;
         },
       ),
     );

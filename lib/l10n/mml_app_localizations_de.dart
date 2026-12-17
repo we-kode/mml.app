@@ -806,4 +806,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareTranscript => 'Text teilen';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen';
+
+  @override
+  String excludedTag(String label) {
+    return 'Nicht $label';
+  }
+
+  @override
+  String get groups => 'Gruppen';
+
+  @override
+  String get visibleGroups => 'Sichtbare Gruppen';
+
+  @override
+  String get hiddenGroupsNone => 'Alle Gruppen sichtbar';
+
+  @override
+  String hiddenGroupsCount(int count) {
+    return '$count ausgeblendet';
+  }
+
+  @override
+  String get hiddenGroupsMinimum =>
+      'Mindestens eine Gruppe muss sichtbar bleiben.';
+
+  @override
+  String get clientDataGroups => 'Gruppen';
+
+  @override
+  String get clientDataNoGroups => 'Keine Gruppe';
 }

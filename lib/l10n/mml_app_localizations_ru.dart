@@ -805,4 +805,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareTranscript => 'Поделиться текстом';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Инвертировать: показывать записи, не соответствующие ни одному выбранному значению';
+
+  @override
+  String excludedTag(String label) {
+    return 'Не $label';
+  }
+
+  @override
+  String get groups => 'Группы';
+
+  @override
+  String get visibleGroups => 'Видимые группы';
+
+  @override
+  String get hiddenGroupsNone => 'Все группы видимы';
+
+  @override
+  String hiddenGroupsCount(int count) {
+    return 'Скрыто: $count';
+  }
+
+  @override
+  String get hiddenGroupsMinimum =>
+      'Хотя бы одна группа должна остаться видимой.';
+
+  @override
+  String get clientDataGroups => 'Группы';
+
+  @override
+  String get clientDataNoGroups => 'Нет группы';
 }

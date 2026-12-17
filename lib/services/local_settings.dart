@@ -8,6 +8,7 @@ import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/services/announcements.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
+import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -63,6 +64,8 @@ class LocalSettingsService {
                   .loadRecordViewSettings())
               .toJson(),
           'folderView': await _flag(SecureStorageService.folderViewStorageKey),
+          'hiddenGroups': await GroupVisibilityService.getInstance()
+              .hiddenGroups(),
         };
       case SettingsCategory.playback:
         return {
@@ -139,6 +142,12 @@ class LocalSettingsService {
           SecureStorageService.folderViewStorageKey,
           value['folderView'],
         );
+        final hidden = value['hiddenGroups'];
+        if (hidden is List) {
+          await GroupVisibilityService.getInstance().setHiddenGroups(
+            hidden.whereType<String>().toList(),
+          );
+        }
       case SettingsCategory.playback:
         if (_bool(value['saveFilters']) == false) {
           await RecordViewSettingsDBService.getInstance().clearID3Filter();

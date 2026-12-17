@@ -3,6 +3,7 @@ import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/services/secure_storage.dart';
 
 class LivestreamService {
@@ -43,10 +44,16 @@ class LivestreamService {
     }
 
     try {
+      final excluded = await GroupVisibilityService.getInstance()
+          .hiddenGroups();
       var response = await _apiService.request(
         '/media/livestream/list',
-        queryParameters: params,
-        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
+        queryParameters: {...params, 'excludedGroups': excluded},
+        options: Options(
+          method: 'POST',
+          listFormat: ListFormat.multi,
+          extra: {ApiService.retryKey: true},
+        ),
       );
 
       return ModelList(
@@ -68,9 +75,14 @@ class LivestreamService {
     try {
       final response = await _apiService.request(
         '/media/livestream/list',
-        queryParameters: {'take': '1'},
+        queryParameters: {
+          'take': '1',
+          'excludedGroups': await GroupVisibilityService.getInstance()
+              .hiddenGroups(),
+        },
         options: Options(
           method: 'POST',
+          listFormat: ListFormat.multi,
           extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: true},
         ),
       );

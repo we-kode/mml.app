@@ -237,5 +237,14 @@
   "similarRecords": "Similar records",
   "noSimilarRecords": "No similar records found.",
   "searchTranscriptHint": "Title, lyrics or question",
-  "shareTranscript": "Share text"
+  "shareTranscript": "Share text",
+  "excludeSelectionDescription": "Invert: show entries matching none of the selected values",
+  "excludedTag": "Not {label}",
+  "groups": "Groups",
+  "visibleGroups": "Visible groups",
+  "hiddenGroupsNone": "All groups visible",
+  "hiddenGroupsCount": "{count} hidden",
+  "hiddenGroupsMinimum": "At least one group must stay visible.",
+  "clientDataGroups": "Groups",
+  "clientDataNoGroups": "No group"
 }

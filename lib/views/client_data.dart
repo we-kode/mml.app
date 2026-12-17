@@ -113,6 +113,15 @@ class ClientDataScreen extends StatelessWidget {
             title: Text(locales.clientDataLastActivity),
             subtitle: Text(format(report.lastActivity)),
           ),
+          ListTile(
+            leading: const Icon(Symbols.group),
+            title: Text(locales.clientDataGroups),
+            subtitle: Text(
+              report.groups.isEmpty
+                  ? locales.clientDataNoGroups
+                  : report.groups.join(', '),
+            ),
+          ),
         ],
         if (report.media != null) ...[
           _section(context, locales.clientDataBackups),

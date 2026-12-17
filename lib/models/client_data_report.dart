@@ -25,6 +25,11 @@ class ClientDataReport {
   /// Time the client was registered.
   DateTime? get registrationDate => _date(identity?['registrationDate']);
 
+  /// Names of the groups of the client.
+  List<String> get groups => List<String>.from(
+    (identity?['groups'] as List?)?.whereType<String>() ?? const [],
+  );
+
   /// Last time the client contacted the server.
   DateTime? get lastActivity => _date(identity?['lastTokenRefreshDate']);
 

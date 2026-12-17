@@ -92,6 +92,7 @@ class RecordViewSettingsDBService {
       languages: _getSavedFilter(filters, ID3TagFilters.languages),
       startDate: date.isEmpty ? null : DateTime.parse(date.first),
       endDate: date.isEmpty ? null : DateTime.parse(date.last),
+      inverted: _getSavedFilter(filters, ID3TagFilters.inverted),
     );
   }
 

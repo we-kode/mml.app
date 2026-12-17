@@ -237,5 +237,14 @@
   "similarRecords": "Схожі записи",
   "noSimilarRecords": "Схожих записів не знайдено.",
   "searchTranscriptHint": "Назва, текст або питання",
-  "shareTranscript": "Поділитися текстом"
+  "shareTranscript": "Поділитися текстом",
+  "excludeSelectionDescription": "Інвертувати: показувати записи, що не відповідають жодному вибраному значенню",
+  "excludedTag": "Не {label}",
+  "groups": "Групи",
+  "visibleGroups": "Видимі групи",
+  "hiddenGroupsNone": "Усі групи видимі",
+  "hiddenGroupsCount": "Приховано: {count}",
+  "hiddenGroupsMinimum": "Принаймні одна група має залишитися видимою.",
+  "clientDataGroups": "Групи",
+  "clientDataNoGroups": "Немає групи"
 }
