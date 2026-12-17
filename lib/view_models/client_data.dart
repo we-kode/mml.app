@@ -31,18 +31,24 @@ class ClientDataViewModel extends ChangeNotifier with InitOnce {
   ClientDataViewModel({ClientDataService? service})
     : _service = service ?? ClientDataService.getInstance();
 
-  /// Loads the data once. Repeated calls return the first result.
+  /// Loads the data once. Repeated calls return the first result. Listeners
+  /// are only notified after the data was loaded, since the screen calls it
+  /// while it is built.
   Future<bool> init(BuildContext context) => initOnce(context, () async {
-    await load();
+    await _fetch();
     return true;
   });
 
-  /// Loads the data from the server.
+  /// Loads the data from the server again.
   Future<void> load() async {
     loading = true;
     tooManyRequests = false;
     report = null;
     notifyListeners();
+    await _fetch();
+  }
+
+  Future<void> _fetch() async {
     try {
       report = await _service.load();
     } on DioException catch (e) {
