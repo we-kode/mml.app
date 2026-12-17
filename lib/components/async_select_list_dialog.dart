@@ -25,11 +25,17 @@ class AsyncSelectListDialog extends StatefulWidget {
   /// List of initial selected values.
   final List<dynamic> initialSelected;
 
+  /// Whether the selected values are initially excluded. If set, the dialog
+  /// offers to exclude the selected values and returns the selected values
+  /// and whether they are excluded as record `(List<dynamic>, bool)`.
+  final bool? initialExcluded;
+
   /// Initializes the list view.
   const AsyncSelectListDialog({
     super.key,
     required this.loadData,
     required this.initialSelected,
+    this.initialExcluded,
   });
 
   @override
@@ -57,9 +63,13 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
   /// Identifiers of the selected items in the list.
   List<dynamic> _selectedValues = [];
 
+  /// Whether the selected items are excluded.
+  bool _excluded = false;
+
   @override
   void initState() {
     _selectedValues = widget.initialSelected.toList();
+    _excluded = widget.initialExcluded ?? false;
     _reloadData();
     super.initState();
   }
@@ -158,7 +168,20 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
               TextField(
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.filter,
-                  icon: const Icon(Symbols.filter_list_alt),
+                  suffixIcon: widget.initialExcluded == null
+                      ? const Icon(Symbols.filter_list_alt)
+                      : IconButton(
+                          isSelected: _excluded,
+                          icon: const Icon(Symbols.filter_list_alt),
+                          selectedIcon: Icon(
+                            Symbols.filter_alt_off,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          tooltip: AppLocalizations.of(context)!
+                              .excludeSelectionDescription,
+                          onPressed: () =>
+                              setState(() => _excluded = !_excluded),
+                        ),
                 ),
                 onChanged: (String filterText) {
                   setState(() {
@@ -258,7 +281,12 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
         child: Text(locales.cancel),
       ),
       TextButton(
-        onPressed: () => Navigator.pop(context, _selectedValues),
+        onPressed: () => Navigator.pop(
+          context,
+          widget.initialExcluded == null
+              ? _selectedValues
+              : (_selectedValues, _excluded),
+        ),
         child: Text(locales.save),
       ),
     ];

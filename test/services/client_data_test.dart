@@ -70,6 +70,7 @@ void main() {
     expect(report.incomplete, isFalse);
     expect(report.displayName, 'Jane Doe');
     expect(report.toJson()['identity']['groups'], ['Choir']);
+    expect(report.groups, ['Choir']);
     expect(report.registrationDate!.toUtc(), DateTime.utc(2026, 1, 2, 3, 4, 5));
     expect(report.favoriteLists, 2);
     expect(report.favoriteEntries, 3);
@@ -107,6 +108,7 @@ void main() {
 
     expect(report.incomplete, isTrue);
     expect(report.settingsCategories, isEmpty);
+    expect(report.groups, isEmpty);
     expect(report.lastActivity, isNull);
   });
 }

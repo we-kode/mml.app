@@ -237,5 +237,14 @@
   "similarRecords": "Похожие записи",
   "noSimilarRecords": "Похожие записи не найдены.",
   "searchTranscriptHint": "Название, текст или вопрос",
-  "shareTranscript": "Поделиться текстом"
+  "shareTranscript": "Поделиться текстом",
+  "excludeSelectionDescription": "Инвертировать: показывать записи, не соответствующие ни одному выбранному значению",
+  "excludedTag": "Не {label}",
+  "groups": "Группы",
+  "visibleGroups": "Видимые группы",
+  "hiddenGroupsNone": "Все группы видимы",
+  "hiddenGroupsCount": "Скрыто: {count}",
+  "hiddenGroupsMinimum": "Хотя бы одна группа должна остаться видимой.",
+  "clientDataGroups": "Группы",
+  "clientDataNoGroups": "Нет группы"
 }

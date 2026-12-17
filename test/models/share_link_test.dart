@@ -129,6 +129,20 @@ void main() {
       expect(restored.hasSearch, isTrue);
     });
 
+    test('excluded tags are kept when parsed again', () {
+      final link = ShareLink(
+        tagFilter: ID3TagFilter(
+          genres: ['g1'],
+          inverted: [ID3TagFilters.genres],
+        ),
+      );
+
+      expect(link.toSearch()['exclude'], [ID3TagFilters.genres]);
+      final restored = ShareLink.fromSearch(link.toSearch(), null);
+      expect(restored.tagFilter.isInverted(ID3TagFilters.genres), isTrue);
+      expect(restored.tagFilter.isInverted(ID3TagFilters.artists), isFalse);
+    });
+
     test('only searches with a filter are worth to be shared', () {
       expect(ShareLink().hasSearch, isFalse);
       expect(ShareLink(filter: '').hasSearch, isFalse);

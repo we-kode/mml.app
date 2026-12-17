@@ -5,6 +5,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_folder.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/group_visibility.dart';
 
 /// Service that handles the records data of the server.
 class RecordService {
@@ -48,7 +49,7 @@ class RecordService {
     var response = await _apiService.request(
       '/media/record/list',
       queryParameters: params,
-      data: tagFilter != null ? tagFilter.toJson() : {},
+      data: await _body(tagFilter),
       options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
     );
 
@@ -129,7 +130,7 @@ class RecordService {
     var response = await _apiService.request(
       '/media/record/listFolder',
       queryParameters: params,
-      data: subfilter.toJson(),
+      data: await _body(subfilter),
       options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
     );
 
@@ -141,4 +142,9 @@ class RecordService {
       response.data["totalCount"],
     );
   }
+
+  Future<Map<String, dynamic>> _body(ID3TagFilter? tagFilter) async => {
+    ...?tagFilter?.toJson(),
+    'excludedGroups': await GroupVisibilityService.getInstance().hiddenGroups(),
+  };
 }

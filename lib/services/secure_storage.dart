@@ -104,6 +104,10 @@ class SecureStorageService {
   /// last time it was asked.
   static const String showLivestreamsStorageKey = 'showLivestreams';
 
+  /// Key under which the ids of the groups are stored, whose records and
+  /// livestreams are hidden.
+  static const String hiddenGroupsStorageKey = 'hiddenGroups';
+
   /// Private constructor of the service.
   SecureStorageService._();
 
@@ -251,5 +255,6 @@ class SecureStorageService {
     await delete(rsaPublicStorageKey);
     await delete(serverNameStorageKey);
     await delete(cryptoKey);
+    await delete(hiddenGroupsStorageKey);
   }
 }

@@ -76,6 +76,7 @@ class ShareLink {
       languages: query['language'],
       startDate: DateTime.tryParse(query['from']?.first ?? ''),
       endDate: DateTime.tryParse(query['to']?.first ?? ''),
+      inverted: query['exclude'],
     );
     final recordId = query['record']?.first;
     final position = int.tryParse(query['t']?.first ?? '');
@@ -142,6 +143,7 @@ class ShareLink {
     if (tagFilter.startDate != null)
       'from': tagFilter.startDate!.toIso8601String(),
     if (tagFilter.endDate != null) 'to': tagFilter.endDate!.toIso8601String(),
+    if (tagFilter.inverted.isNotEmpty) 'exclude': tagFilter.inverted,
   };
 
   Uri _landingPage(String serverName, Map<String, dynamic> query) {

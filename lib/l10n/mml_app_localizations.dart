@@ -1529,6 +1529,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Text teilen'**
   String get shareTranscript;
+
+  /// No description provided for @excludeSelectionDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Umkehren: Einträge zeigen, die keinem gewählten Wert entsprechen'**
+  String get excludeSelectionDescription;
+
+  /// No description provided for @excludedTag.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht {label}'**
+  String excludedTag(String label);
+
+  /// No description provided for @groups.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get groups;
+
+  /// No description provided for @visibleGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichtbare Gruppen'**
+  String get visibleGroups;
+
+  /// No description provided for @hiddenGroupsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Gruppen sichtbar'**
+  String get hiddenGroupsNone;
+
+  /// No description provided for @hiddenGroupsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgeblendet'**
+  String hiddenGroupsCount(int count);
+
+  /// No description provided for @hiddenGroupsMinimum.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens eine Gruppe muss sichtbar bleiben.'**
+  String get hiddenGroupsMinimum;
+
+  /// No description provided for @clientDataGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get clientDataGroups;
+
+  /// No description provided for @clientDataNoGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Gruppe'**
+  String get clientDataNoGroups;
 }
 
 class _AppLocalizationsDelegate

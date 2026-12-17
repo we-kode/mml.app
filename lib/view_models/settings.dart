@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
 import 'package:mml_app/components/announcement_sheet.dart';
+import 'package:mml_app/components/hidden_groups_dialog.dart';
+import 'package:mml_app/models/client_group.dart';
+import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/components/share_links_dialog.dart';
 import 'package:mml_app/components/share_settings_dialog.dart';
 import 'package:mml_app/models/color_palette.dart';
@@ -103,6 +106,16 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Whether the user may share records and so manages download links.
   late bool shareLinksAvailable;
 
+  /// Groups of the client. The user can hide groups, if there are at least
+  /// two.
+  List<ClientGroup> groups = [];
+
+  /// Ids of the groups, whose records and livestreams are hidden.
+  List<String> hiddenGroups = [];
+
+  final GroupVisibilityService _groupVisibility =
+      GroupVisibilityService.getInstance();
+
   /// Initializes the view model. Repeated calls return the first result.
   Future<bool> init(BuildContext context) =>
       initOnce(context, () => _initialize(context));
@@ -132,6 +145,8 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
       backupCategories = settingsSyncState.categories;
       await _loadShareState();
       unawaited(_refreshShareState());
+      hiddenGroups = await _groupVisibility.hiddenGroups();
+      unawaited(_refreshGroups());
       return true;
     });
   }
@@ -157,6 +172,37 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
         (links != shareLinksAvailable || options != shareOptionsAvailable)) {
       notifyListeners();
     }
+  }
+
+  Future<void> _refreshGroups() async {
+    try {
+      groups = await _groupVisibility.groups();
+      hiddenGroups = await _groupVisibility.hiddenGroups();
+    } catch (_) {
+      return;
+    }
+
+    if (_context.mounted) {
+      notifyListeners();
+    }
+  }
+
+  /// Shows the dialog to choose the groups, whose records and livestreams are
+  /// hidden in the lists.
+  Future<void> showHiddenGroups() async {
+    final hidden = await showDialog<List<String>>(
+      context: _context,
+      builder: (context) =>
+          HiddenGroupsDialog(groups: groups, hidden: hiddenGroups),
+    );
+    if (hidden == null) {
+      return;
+    }
+
+    hiddenGroups = hidden;
+    await _groupVisibility.setHiddenGroups(hidden);
+    _settingsSync.changed();
+    notifyListeners();
   }
 
   /// Color palettes the user can choose on this device.
