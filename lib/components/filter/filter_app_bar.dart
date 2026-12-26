@@ -309,7 +309,7 @@ class FilterAppBarState extends State<FilterAppBar> {
     builder: (context, visible, _) => visible
         ? IconButton(
             onPressed: () => widget.onShareLink!(context),
-            icon: const Icon(Symbols.dataset_linked),
+            icon: const Icon(Symbols.link),
             tooltip: AppLocalizations.of(context)!.shareSearchLink,
           )
         : const SizedBox.shrink(),

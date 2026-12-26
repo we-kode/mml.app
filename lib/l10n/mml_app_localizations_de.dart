@@ -479,10 +479,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get share => 'Teilen';
 
   @override
-  String get shareSearchLink => 'Link zur Suche teilen';
+  String get shareSearchLink => 'Filterlink teilen';
 
   @override
-  String get sharePlayLink => 'Link zur Wiedergabe teilen';
+  String get shareSearchLinkInfo =>
+      'Der Link öffnet in der App diese Suche mit allen Filtern. Er enthält keine Aufnahmen. Empfänger brauchen die App und sehen nur Aufnahmen, für die sie berechtigt sind.';
+
+  @override
+  String get sharePlayLink => 'App-Link teilen';
+
+  @override
+  String get sharePlayLinkInfo =>
+      'Der Link öffnet in der App diese Aufnahme an der aktuellen Stelle. Die Aufnahme selbst wird nicht verschickt. Empfänger brauchen die App und die Berechtigung für diese Aufnahme.';
 
   @override
   String get shareDownloadLink => 'Download-Link teilen';
@@ -595,11 +603,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faqShareLinks =>
-      'Wie teile ich eine Suche oder die aktuelle Wiedergabe?';
+      'Wie teile ich einen Filterlink oder die aktuelle Wiedergabe?';
 
   @override
   String get faqShareLinksDescription =>
-      'Tippe in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.';
+      'Tippe in der Aufnahmenliste oben rechts auf das Kettensymbol, um einen Filterlink zu teilen. Er öffnet in der App die aktuelle Suche mit allen Filtern und enthält keine Aufnahmen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Kettensymbol einen App-Link zur laufenden Aufnahme an der aktuellen Stelle. Auch dabei wird die Aufnahme selbst nicht verschickt. Wer einen Link öffnet, braucht die App, eingerichtet für denselben Server. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.';
 
   @override
   String get faqShareDownload => 'Wie teile ich Aufnahmen zum Herunterladen?';

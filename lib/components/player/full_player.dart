@@ -462,7 +462,7 @@ class _FullPlayerState extends State<FullPlayer>
                 tooltip: locales.sharePlayLink,
                 onPressed: () =>
                     ShareLinkService.getInstance().shareRecord(context),
-                icon: const Icon(Symbols.dataset_linked),
+                icon: const Icon(Symbols.link),
               )
             : const SizedBox.shrink(),
       ),

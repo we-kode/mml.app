@@ -475,10 +475,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
-  String get shareSearchLink => 'Share link to the search';
+  String get shareSearchLink => 'Share filter link';
 
   @override
-  String get sharePlayLink => 'Share link to the playback';
+  String get shareSearchLinkInfo =>
+      'The link opens this search with all filters in the app. It contains no recordings. Recipients need the app and only see recordings they have permission for.';
+
+  @override
+  String get sharePlayLink => 'Share app link';
+
+  @override
+  String get sharePlayLinkInfo =>
+      'The link opens this recording at the current position in the app. The recording itself is not sent. Recipients need the app and the permission for this recording.';
 
   @override
   String get shareDownloadLink => 'Share download link';
@@ -590,11 +598,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqShareLinks =>
-      'How do I share a search or the current playback?';
+      'How do I share a filter link or the current playback?';
 
   @override
   String get faqShareLinksDescription =>
-      'In the list of records tap the link icon at the top right to share the current search with all filters. The icon only appears if a search text or a filter is set. In the player the icon shares the playing record at the current position. Whoever opens the link lands in the app with the same search or listens to the record at the same position. The app must be installed and set up for the same server. Records someone has no permission for are not shown or played.';
+      'In the list of records tap the chain icon at the top right to share a filter link. It opens the current search with all filters in the app and contains no recordings. The icon only appears if a search text or a filter is set. In the player the chain icon shares an app link to the playing record at the current position. The recording itself is not sent then either. Whoever opens a link needs the app, set up for the same server. Records someone has no permission for are not shown or played.';
 
   @override
   String get faqShareDownload => 'How do I share records for download?';

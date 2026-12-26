@@ -969,14 +969,26 @@ abstract class AppLocalizations {
   /// No description provided for @shareSearchLink.
   ///
   /// In de, this message translates to:
-  /// **'Link zur Suche teilen'**
+  /// **'Filterlink teilen'**
   String get shareSearchLink;
+
+  /// No description provided for @shareSearchLinkInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Link öffnet in der App diese Suche mit allen Filtern. Er enthält keine Aufnahmen. Empfänger brauchen die App und sehen nur Aufnahmen, für die sie berechtigt sind.'**
+  String get shareSearchLinkInfo;
 
   /// No description provided for @sharePlayLink.
   ///
   /// In de, this message translates to:
-  /// **'Link zur Wiedergabe teilen'**
+  /// **'App-Link teilen'**
   String get sharePlayLink;
+
+  /// No description provided for @sharePlayLinkInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Link öffnet in der App diese Aufnahme an der aktuellen Stelle. Die Aufnahme selbst wird nicht verschickt. Empfänger brauchen die App und die Berechtigung für diese Aufnahme.'**
+  String get sharePlayLinkInfo;
 
   /// No description provided for @shareDownloadLink.
   ///
@@ -1155,13 +1167,13 @@ abstract class AppLocalizations {
   /// No description provided for @faqShareLinks.
   ///
   /// In de, this message translates to:
-  /// **'Wie teile ich eine Suche oder die aktuelle Wiedergabe?'**
+  /// **'Wie teile ich einen Filterlink oder die aktuelle Wiedergabe?'**
   String get faqShareLinks;
 
   /// No description provided for @faqShareLinksDescription.
   ///
   /// In de, this message translates to:
-  /// **'Tippe in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.'**
+  /// **'Tippe in der Aufnahmenliste oben rechts auf das Kettensymbol, um einen Filterlink zu teilen. Er öffnet in der App die aktuelle Suche mit allen Filtern und enthält keine Aufnahmen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Kettensymbol einen App-Link zur laufenden Aufnahme an der aktuellen Stelle. Auch dabei wird die Aufnahme selbst nicht verschickt. Wer einen Link öffnet, braucht die App, eingerichtet für denselben Server. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.'**
   String get faqShareLinksDescription;
 
   /// No description provided for @faqShareDownload.
