@@ -8,6 +8,7 @@ import 'package:mml_app/components/common/profile_tile.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/playback_resume.dart';
+import 'package:mml_app/services/privacy_consent.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/transcript.dart';
 import 'package:mml_app/services/share_link.dart';
@@ -147,6 +148,7 @@ class MainViewModel extends ChangeNotifier
     WidgetsBinding.instance.addObserver(this);
     unawaited(refreshLivestreams());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkOrResume());
+    unawaited(PrivacyConsentService.getInstance().send());
     ShareService.getInstance().refresh();
     TranscriptService.getInstance().refresh();
     return true;
@@ -195,6 +197,7 @@ class MainViewModel extends ChangeNotifier
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(refreshLivestreams());
+      unawaited(PrivacyConsentService.getInstance().send());
     } else if (state == AppLifecycleState.paused) {
       _retry?.cancel();
       _retry = null;

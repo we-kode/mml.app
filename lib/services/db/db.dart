@@ -132,7 +132,7 @@ class DBService {
       await txn.delete(tFavoriteOutbox);
       await txn.delete(tFavoritePending);
       await txn.rawUpdate('''
-        UPDATE $tFavoriteSync SET confirmedEnabled = enabled, changedAt = 0, uploadPending = 1,
+        UPDATE $tFavoriteSync SET confirmedEnabled = 1, changedAt = 0, uploadPending = 1,
           uploadListId = NULL, uploadRecordId = NULL, transferRevision = 0
       ''');
     });

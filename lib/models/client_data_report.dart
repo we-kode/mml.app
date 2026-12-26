@@ -1,3 +1,5 @@
+import 'package:mml_app/models/privacy_choices.dart';
+
 /// Copy of the personal data, which the server stores about the client.
 class ClientDataReport {
   /// Data stored by the identity service or null, if it could not be loaded.
@@ -32,6 +34,21 @@ class ClientDataReport {
 
   /// Last time the client contacted the server.
   DateTime? get lastActivity => _date(identity?['lastTokenRefreshDate']);
+
+  /// Latest answer to the privacy consent or null, if the server has none.
+  PrivacyChoices? get consent => _consent == null
+      ? null
+      : PrivacyChoices(
+          onlineStatus: _consent!['onlineStatus'] == true,
+          favoriteBackup: _consent!['favoriteBackup'] == true,
+          settingsBackup: _consent!['settingsBackup'] == true,
+          statistics: _consent!['statistics'] == true,
+        );
+
+  /// Time of the latest answer to the privacy consent.
+  DateTime? get consentDate => _date(_consent?['answeredAt']);
+
+  Map? get _consent => (identity?['consents'] as List?)?.firstOrNull as Map?;
 
   /// Number of the favorite lists backed up on the server.
   int get favoriteLists => _list('favorites').length;

@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/client_registration.dart';
 import 'package:mml_app/services/client.dart';
+import 'package:mml_app/services/privacy_consent.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/util/rsa.dart';
 import 'package:mml_app/view_models/main.dart';
+import 'package:mml_app/view_models/privacy_consent.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:mml_app/types/storage_key.dart';
 
@@ -160,9 +162,13 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
     await generateKeys();
   }
 
-  /// Redirects the route with main route after successful registration.
+  /// Opens the app after a successful registration. Asks for the privacy
+  /// consent first, as long as the user did not answer it.
   Future afterRegistration() async {
-    await RouterService.getInstance().pushReplacementNamed(MainViewModel.route);
+    final answered = await PrivacyConsentService.getInstance().isAnswered();
+    await RouterService.getInstance().pushReplacementNamed(
+      answered ? MainViewModel.route : PrivacyConsentViewModel.route,
+    );
   }
 
   /// Sets the registration state of the process to the passed [state].

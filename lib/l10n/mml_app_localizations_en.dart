@@ -1085,4 +1085,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introStart => 'Get started';
+
+  @override
+  String get shareStatistics => 'Share listening statistics';
+
+  @override
+  String get shareStatisticsHint =>
+      'Played records and listening time. The server stores anonymous counters only.';
+
+  @override
+  String get consentTitle => 'Your data';
+
+  @override
+  String get consentHint =>
+      'The app shares some things with the server only if you agree. You can change it in the settings at any time.';
+
+  @override
+  String get consentRequired => 'The server always stores this';
+
+  @override
+  String get consentRequiredHint =>
+      'Name, device, registration and last activity. How many devices listen at which time is counted anonymously.';
+
+  @override
+  String get consentCustomizeHint =>
+      'Only what you choose is turned on. Without a backup, favorites and settings an admin moved from your old device are deleted on the server.';
+
+  @override
+  String get consentAgree => 'Agree';
+
+  @override
+  String get consentCustomize => 'Customize';
+
+  @override
+  String get consentDone => 'Done';
+
+  @override
+  String get clientDataConsent => 'Privacy consent';
+
+  @override
+  String get clientDataConsentNone => 'Nothing shared';
 }

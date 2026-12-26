@@ -72,6 +72,7 @@ void main() {
         'crypto',
         'hiddenGroups',
         'clientName',
+        'privacyConsent',
       ]),
     );
   });

@@ -1095,4 +1095,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get introStart => 'Начать';
+
+  @override
+  String get shareStatistics => 'Делиться статистикой прослушиваний';
+
+  @override
+  String get shareStatisticsHint =>
+      'Прослушанные записи и время прослушивания. Сервер хранит только анонимные счётчики.';
+
+  @override
+  String get consentTitle => 'Ваши данные';
+
+  @override
+  String get consentHint =>
+      'Кое-чем приложение делится с сервером только с вашего согласия. Это можно изменить в настройках в любое время.';
+
+  @override
+  String get consentRequired => 'Это сервер хранит всегда';
+
+  @override
+  String get consentRequiredHint =>
+      'Имя, устройство, регистрация и последняя активность. Сколько устройств слушают в какое время, он считает анонимно.';
+
+  @override
+  String get consentCustomizeHint =>
+      'Включается только то, что вы выберете. Без резервной копии избранное и настройки, перенесённые админом с вашего старого устройства, удаляются на сервере.';
+
+  @override
+  String get consentAgree => 'Согласиться';
+
+  @override
+  String get consentCustomize => 'Настроить';
+
+  @override
+  String get consentDone => 'Готово';
+
+  @override
+  String get clientDataConsent => 'Согласие на обработку данных';
+
+  @override
+  String get clientDataConsentNone => 'Ничего не передаётся';
 }

@@ -22,6 +22,7 @@ import 'package:mml_app/view_models/settings/log.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mml_app/view_models/playlists/overview.dart';
 import 'package:mml_app/view_models/records/overview.dart';
+import 'package:mml_app/view_models/privacy_consent.dart';
 import 'package:mml_app/view_models/register.dart';
 import 'package:mml_app/view_models/server_connection.dart';
 import 'package:mml_app/view_models/settings/settings.dart';
@@ -35,6 +36,7 @@ import 'package:mml_app/views/livestreams/overview.dart';
 import 'package:mml_app/views/main.dart';
 import 'package:mml_app/views/playlists/overview.dart';
 import 'package:mml_app/views/records/overview.dart';
+import 'package:mml_app/views/privacy_consent.dart';
 import 'package:mml_app/views/register.dart';
 import 'package:mml_app/views/server_connection.dart';
 import 'package:mml_app/views/settings/settings.dart';
@@ -67,6 +69,7 @@ class RouterService {
     return {
       IntroViewModel.route: (context) => const IntroScreen(),
       RegisterViewModel.route: (context) => const RegisterScreen(),
+      PrivacyConsentViewModel.route: (context) => const PrivacyConsentScreen(),
       MainViewModel.route: (context) => const MainScreen(),
     };
   }

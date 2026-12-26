@@ -6,6 +6,7 @@ import 'package:mml_app/models/color_palette.dart';
 import 'package:mml_app/types/settings_category.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/local_settings.dart';
+import 'package:mml_app/services/online_status.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,19 @@ void main() {
     expect(appearance.themeMode, ThemeMode.light);
     expect(appearance.palette, ColorPalette.values.last);
     expect(appearance.language, language);
+  });
+
+  test('keeps the online status chosen on this device', () async {
+    await OnlineStatusService.getInstance().setEnabled(false);
+
+    await local.apply(
+      {
+        'privacy': {'showOnlineStatus': true},
+      },
+      const [SettingsCategory.privacy],
+    );
+
+    expect(await OnlineStatusService.getInstance().isEnabled(), isFalse);
   });
 
   test('keeps the settings for invalid or not chosen values', () async {

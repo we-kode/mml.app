@@ -2051,6 +2051,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Loslegen'**
   String get introStart;
+
+  /// No description provided for @shareStatistics.
+  ///
+  /// In de, this message translates to:
+  /// **'Hörstatistik teilen'**
+  String get shareStatistics;
+
+  /// No description provided for @shareStatisticsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehörte Aufnahmen und Hördauer. Der Server speichert nur anonyme Zähler.'**
+  String get shareStatisticsHint;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Daten'**
+  String get consentTitle;
+
+  /// No description provided for @consentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Manches teilt die App erst mit dem Server, wenn du zustimmst. Du kannst es jederzeit in den Einstellungen ändern.'**
+  String get consentHint;
+
+  /// No description provided for @consentRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Das speichert der Server immer'**
+  String get consentRequired;
+
+  /// No description provided for @consentRequiredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Gerät, Registrierung und letzte Aktivität. Wie viele Geräte wann hören, zählt er anonym.'**
+  String get consentRequiredHint;
+
+  /// No description provided for @consentCustomizeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingeschaltet wird nur, was du auswählst. Ohne Sicherung werden Favoriten und Einstellungen, die ein Admin von deinem alten Gerät übernommen hat, auf dem Server gelöscht.'**
+  String get consentCustomizeHint;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In de, this message translates to:
+  /// **'Zustimmen'**
+  String get consentAgree;
+
+  /// No description provided for @consentCustomize.
+  ///
+  /// In de, this message translates to:
+  /// **'Anpassen'**
+  String get consentCustomize;
+
+  /// No description provided for @consentDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get consentDone;
+
+  /// No description provided for @clientDataConsent.
+  ///
+  /// In de, this message translates to:
+  /// **'Zustimmung zum Datenschutz'**
+  String get clientDataConsent;
+
+  /// No description provided for @clientDataConsentNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts geteilt'**
+  String get clientDataConsentNone;
 }
 
 class _AppLocalizationsDelegate

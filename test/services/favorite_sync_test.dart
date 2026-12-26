@@ -263,14 +263,30 @@ void main() {
   late _Db db;
   late _Server server;
   late FavoriteSyncService service;
+  late bool answered;
 
   setUp(() {
     db = _Db();
     server = _Server();
-    service = FavoriteSyncService.withDependencies(db, server);
+    answered = true;
+    service = FavoriteSyncService.withDependencies(
+      db,
+      server,
+      () async => answered,
+    );
   });
 
   int uploaded(String list) => server.lists[list]?.records.length ?? 0;
+
+  test('sends nothing, until the privacy consent is answered', () async {
+    db.add('a', 'A', 3);
+    db.enabled = false;
+    answered = false;
+
+    await service.sync();
+
+    expect(server.requests, isEmpty);
+  });
 
   group('upload of all favorites', () {
     test('sends large lists in blocks and finishes the upload', () async {

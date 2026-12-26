@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/local_record.dart';
@@ -6,8 +7,10 @@ import 'package:mml_app/models/play_report.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/playback_statistics.dart';
+import 'package:mml_app/services/secure_storage.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late DateTime now;
   late List<List<PlayReport>> sent;
   late Object? error;
@@ -19,13 +22,18 @@ void main() {
   void advance(int seconds) => now = now.add(Duration(seconds: seconds));
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({'shareStatistics': 'true'});
     now = DateTime.utc(2026, 12, 3, 12);
     sent = [];
     error = null;
-    service = PlaybackStatisticsService.test((plays) async {
-      if (error != null) throw error!;
-      sent.add(plays);
-    }, () => now);
+    service = PlaybackStatisticsService.test(
+      (plays) async {
+        if (error != null) throw error!;
+        sent.add(plays);
+      },
+      () => now,
+      SecureStorageService.getInstance(),
+    );
   });
 
   test('reports the listened time without pauses', () async {
@@ -43,6 +51,21 @@ void main() {
     expect(play.listenedSeconds, 45);
     expect(play.completed, isTrue);
     expect(play.toJson()['startedAt'], '2026-12-03T12:00:00.000Z');
+  });
+
+  test('reports nothing without the consent of the user', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    expect(await service.isEnabled(), isFalse);
+    service.start(record());
+    service.setPlaying(true);
+    advance(60);
+    await service.finish();
+    expect(service.pending, isEmpty);
+
+    await service.setEnabled(true);
+    await service.flush();
+
+    expect(sent, isEmpty);
   });
 
   test('ignores short plays and records of offline playlists', () async {

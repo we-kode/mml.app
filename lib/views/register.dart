@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/common/check_animation.dart';
 import 'package:mml_app/components/common/error_animation.dart';
+import 'package:mml_app/components/common/privacy_policy_link.dart';
 import 'package:mml_app/components/intro/key_generation_animation.dart';
 import 'package:mml_app/components/intro/qr_scanner.dart';
 import 'package:mml_app/components/intro/setup_step.dart';
@@ -100,7 +101,9 @@ class RegisterScreen extends StatelessWidget {
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: vm.validateLastName,
             ),
-            const SizedBox(height: WkdSpace.s6),
+            const SizedBox(height: WkdSpace.s2),
+            const PrivacyPolicyLink(),
+            const SizedBox(height: WkdSpace.s4),
             // below the fields, so the keyboard never covers it
             FilledButton(
               onPressed: vm.canSaveName ? vm.saveName : null,
