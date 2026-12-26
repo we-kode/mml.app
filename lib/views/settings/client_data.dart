@@ -123,6 +123,21 @@ class ClientDataScreen extends StatelessWidget {
                   : report.groups.join(', '),
             ),
           ),
+          if (report.consent case final consent?)
+            ListTile(
+              leading: const Icon(Symbols.verified_user),
+              title: Text(locales.clientDataConsent),
+              subtitle: Text(
+                [
+                  format(report.consentDate),
+                  if (consent.onlineStatus) locales.showOnlineStatus,
+                  if (consent.favoriteBackup) locales.favoriteBackup,
+                  if (consent.settingsBackup) locales.settingsBackup,
+                  if (consent.statistics) locales.shareStatistics,
+                  if (!consent.sharesAny) locales.clientDataConsentNone,
+                ].join('\n'),
+              ),
+            ),
         ],
         if (report.media != null) ...[
           _section(context, locales.clientDataBackups),

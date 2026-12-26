@@ -37,6 +37,23 @@ class _Server extends Fake implements ApiService {
 }
 
 void main() {
+  test('reads the latest answer to the privacy consent', () {
+    expect(ClientDataReport(identity: const {}).consent, isNull);
+
+    final report = ClientDataReport(
+      identity: const {
+        'consents': [
+          {'statistics': true, 'answeredAt': '2026-12-26T10:00:00Z'},
+          {'onlineStatus': true},
+        ],
+      },
+    );
+
+    expect(report.consent!.statistics, isTrue);
+    expect(report.consent!.onlineStatus, isFalse);
+    expect(report.consentDate!.toUtc(), DateTime.utc(2026, 12, 26, 10));
+  });
+
   const identity = {
     'displayName': 'Jane Doe',
     'deviceIdentifier': 'Pixel',

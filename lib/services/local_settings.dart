@@ -171,10 +171,8 @@ class LocalSettingsService {
           await ImageCacheManager().updateLimits(maxCacheTime: days as int);
         }
       case SettingsCategory.privacy:
-        final online = _bool(value['showOnlineStatus']);
-        if (online != null) {
-          await OnlineStatusService.getInstance().setEnabled(online);
-        }
+        // the online status needs the consent given on this device, so it is
+        // not taken over from another one
         final banner = _bool(value['showAnnouncementBanner']);
         if (banner != null) {
           await AnnouncementService.getInstance().setShowBanner(banner);

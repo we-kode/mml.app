@@ -94,7 +94,13 @@ enum StorageKey {
   playlistGrid('playlistGrid'),
 
   /// Name of the user given at the registration.
-  clientName('clientName', token: true);
+  clientName('clientName', token: true),
+
+  /// Answer of the user to the privacy consent as json object.
+  privacyConsent('privacyConsent', token: true),
+
+  /// Whether finished plays are reported to the anonymous statistics.
+  shareStatistics('shareStatistics');
 
   /// Name, under which the value is stored.
   final String key;

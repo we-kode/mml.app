@@ -7,12 +7,14 @@ import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/play_report.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that measures the plays of streamed records and reports them to the
 /// anonymous statistics of the server. Records of offline playlists and
 /// livestreams are not reported, the server counts the listeners of
-/// livestreams itself.
+/// livestreams itself. Nothing is reported without the consent of the user.
 class PlaybackStatisticsService {
   /// Shortest listened time, which counts as a play.
   static const Duration minListened = Duration(seconds: 10);
@@ -22,10 +24,15 @@ class PlaybackStatisticsService {
 
   /// Instance of the playback statistics service.
   static final PlaybackStatisticsService _instance =
-      PlaybackStatisticsService._(_sendToServer, DateTime.now);
+      PlaybackStatisticsService._(
+        _sendToServer,
+        DateTime.now,
+        SecureStorageService.getInstance(),
+      );
 
   final Future<void> Function(List<PlayReport> plays) _send;
   final DateTime Function() _now;
+  final SecureStorageService _store;
 
   /// Finished plays not sent yet and how often sending them failed.
   final List<(PlayReport, int)> _pending = [];
@@ -37,17 +44,24 @@ class PlaybackStatisticsService {
   DateTime? _playingSince;
   Duration _listened = Duration.zero;
 
-  PlaybackStatisticsService._(this._send, this._now);
+  PlaybackStatisticsService._(this._send, this._now, this._store);
 
   /// Creates a service, which sends the plays with [send] and reads the time
-  /// from [now].
+  /// from [now] and the consent from the store.
   @visibleForTesting
-  PlaybackStatisticsService.test(this._send, this._now);
+  PlaybackStatisticsService.test(this._send, this._now, this._store);
 
   /// Returns the singleton instance of the [PlaybackStatisticsService].
   static PlaybackStatisticsService getInstance() {
     return _instance;
   }
+
+  /// Whether finished plays are reported. Disabled, until the user agrees.
+  Future<bool> isEnabled() => _store.getFlag(StorageKey.shareStatistics);
+
+  /// Sets whether finished plays are reported.
+  Future<void> setEnabled(bool enabled) =>
+      _store.setFlag(StorageKey.shareStatistics, enabled);
 
   /// Plays not sent yet.
   @visibleForTesting
@@ -112,9 +126,9 @@ class PlaybackStatisticsService {
     await flush();
   }
 
-  /// Sends the pending plays. Plays, which could not be sent twice, are
-  /// dropped. If the server does not support statistics, nothing is sent
-  /// anymore until the app is restarted.
+  /// Sends the pending plays or drops them without the consent. Plays, which
+  /// could not be sent twice, are dropped. If the server does not support
+  /// statistics, nothing is sent anymore until the app is restarted.
   Future<void> flush() async {
     if (!_supported || _sending || _pending.isEmpty) {
       return;
@@ -123,6 +137,11 @@ class PlaybackStatisticsService {
     _sending = true;
     final batch = _pending.take(maxBatch).toList();
     try {
+      if (!await isEnabled()) {
+        _pending.clear();
+        return;
+      }
+
       await _send([for (final (play, _) in batch) play]);
       _pending.removeRange(0, batch.length);
     } on DioException catch (e) {

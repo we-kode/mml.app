@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/constants/app_config.dart';
 import 'package:mml_app/models/announcement.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
@@ -12,6 +13,8 @@ import 'package:mml_app/services/favorite_sync.dart';
 import 'package:mml_app/services/settings_sync.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_resume.dart';
+import 'package:mml_app/services/playback_statistics.dart';
+import 'package:mml_app/services/privacy_consent.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:mml_app/manager/image_cache_manager.dart';
 import 'package:mml_app/models/record_view_settings.dart';
@@ -19,6 +22,7 @@ import 'package:mml_app/types/settings_category.dart';
 import 'package:mml_app/services/announcements.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
+import 'package:mml_app/services/links.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
@@ -31,7 +35,6 @@ import 'package:mml_app/view_models/settings/faq.dart';
 import 'package:mml_app/view_models/settings/licenses_overview.dart';
 import 'package:mml_app/view_models/server_connection.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the settings screen.
@@ -62,15 +65,6 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   /// Cache manager for the app images.
   final ImageCacheManager cacheManager = ImageCacheManager();
 
-  /// Link of the privacy policy.
-  final String privacyLink = "";
-
-  /// Link of the legal information.
-  final String legalInfoLink = "";
-
-  /// E-Mail address for support requests.
-  final String supportEMail = "";
-
   /// version of the running app.
   late String version;
 
@@ -88,6 +82,9 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   /// Whether admins see the online status of the client.
   late bool showOnlineStatus;
+
+  /// Whether finished plays are reported to the anonymous statistics.
+  late bool shareStatistics;
 
   /// Whether the favorites are stored on the server.
   late bool favoriteBackup;
@@ -154,6 +151,8 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
           .showBanner();
       resumePlayback = await PlaybackResumeService.getInstance().isEnabled();
       showOnlineStatus = await OnlineStatusService.getInstance().isEnabled();
+      shareStatistics = await PlaybackStatisticsService.getInstance()
+          .isEnabled();
       favoriteBackup = await FavoriteSyncService.getInstance().isEnabled();
       final settingsSyncState = await _settingsSync.loadState();
       settingsBackup = settingsSyncState.enabled;
@@ -367,26 +366,11 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   /// Opens the legal information in an in-app browser view.
   Future<void> showLegalInformation() =>
-      _launch(Uri.parse(legalInfoLink), LaunchMode.inAppBrowserView);
+      LinkService.getInstance().openPage(AppConfig.legalInfoUrl);
 
   /// Opens the privacy policy in an in-app browser view.
   Future<void> showPrivacyPolicy() =>
-      _launch(Uri.parse(privacyLink), LaunchMode.inAppBrowserView);
-
-  Future<void> _launch(
-    Uri uri, [
-    LaunchMode mode = LaunchMode.platformDefault,
-  ]) async {
-    var launched = false;
-    try {
-      launched = await launchUrl(uri, mode: mode);
-    } catch (_) {
-      launched = false;
-    }
-    if (!launched) {
-      _messengerService.showMessage(_messengerService.linkNotOpened);
-    }
-  }
+      LinkService.getInstance().openPage(AppConfig.privacyUrl);
 
   /// Redirects to the screen with the data the server stores about the client.
   void showClientData() {
@@ -428,17 +412,17 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
 
   /// Opens mail program to send feedback.
   Future<void> sendFeedback() async {
-    if (supportEMail.isEmpty) {
+    if (AppConfig.supportEMail.isEmpty) {
       return;
     }
     final Uri uri = Uri(
       scheme: 'mailto',
-      path: supportEMail,
+      path: AppConfig.supportEMail,
       query: _encodeQueryParameters(<String, String>{
         'subject': locales.appTitle,
       }),
     );
-    await _launch(uri);
+    await LinkService.getInstance().open(uri);
   }
 
   String? _encodeQueryParameters(Map<String, String> params) {
@@ -459,6 +443,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateSettingsBackup(bool value) async {
     settingsBackup = value;
     await _settingsSync.setEnabled(value);
+    await PrivacyConsentService.getInstance().changed();
     notifyListeners();
   }
 
@@ -476,6 +461,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateFavoriteBackup(bool value) async {
     favoriteBackup = value;
     await FavoriteSyncService.getInstance().setEnabled(value);
+    await PrivacyConsentService.getInstance().changed();
     notifyListeners();
   }
 
@@ -490,7 +476,16 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   Future<void> updateShowOnlineStatus(bool value) async {
     showOnlineStatus = value;
     await OnlineStatusService.getInstance().setEnabled(value);
+    await PrivacyConsentService.getInstance().changed();
     _changed();
+  }
+
+  /// Sets whether finished plays are reported to the anonymous statistics.
+  Future<void> updateShareStatistics(bool value) async {
+    shareStatistics = value;
+    await PlaybackStatisticsService.getInstance().setEnabled(value);
+    await PrivacyConsentService.getInstance().changed();
+    notifyListeners();
   }
 
   /// Sets whether the announcements are shown in the banner.

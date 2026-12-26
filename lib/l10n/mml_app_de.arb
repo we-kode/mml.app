@@ -452,5 +452,17 @@
   "@introPage": {"placeholders": {"page": {"type": "int"}, "count": {"type": "int"}}},
   "introTitleWelcome": "Willkommen",
   "introTextWelcome": "Hier findest du die Aufnahmen, die für dich freigegeben sind, und hörst sie, wann und wo du willst.",
-  "introStart": "Loslegen"
+  "introStart": "Loslegen",
+  "shareStatistics": "Hörstatistik teilen",
+  "shareStatisticsHint": "Gehörte Aufnahmen und Hördauer. Der Server speichert nur anonyme Zähler.",
+  "consentTitle": "Deine Daten",
+  "consentHint": "Manches teilt die App erst mit dem Server, wenn du zustimmst. Du kannst es jederzeit in den Einstellungen ändern.",
+  "consentRequired": "Das speichert der Server immer",
+  "consentRequiredHint": "Name, Gerät, Registrierung und letzte Aktivität. Wie viele Geräte wann hören, zählt er anonym.",
+  "consentCustomizeHint": "Eingeschaltet wird nur, was du auswählst. Ohne Sicherung werden Favoriten und Einstellungen, die ein Admin von deinem alten Gerät übernommen hat, auf dem Server gelöscht.",
+  "consentAgree": "Zustimmen",
+  "consentCustomize": "Anpassen",
+  "consentDone": "Fertig",
+  "clientDataConsent": "Zustimmung zum Datenschutz",
+  "clientDataConsentNone": "Nichts geteilt"
 }

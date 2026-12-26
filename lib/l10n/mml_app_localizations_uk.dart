@@ -1087,4 +1087,44 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get introStart => 'Почати';
+
+  @override
+  String get shareStatistics => 'Ділитися статистикою прослуховувань';
+
+  @override
+  String get shareStatisticsHint =>
+      'Прослухані записи та час прослуховування. Сервер зберігає лише анонімні лічильники.';
+
+  @override
+  String get consentTitle => 'Ваші дані';
+
+  @override
+  String get consentHint =>
+      'Дечим застосунок ділиться із сервером лише за вашою згодою. Це можна змінити в налаштуваннях у будь-який час.';
+
+  @override
+  String get consentRequired => 'Це сервер зберігає завжди';
+
+  @override
+  String get consentRequiredHint =>
+      'Ім\'я, пристрій, реєстрація та остання активність. Скільки пристроїв слухають у який час, він рахує анонімно.';
+
+  @override
+  String get consentCustomizeHint =>
+      'Вмикається лише те, що ви виберете. Без резервної копії обране та налаштування, які адмін переніс із вашого старого пристрою, видаляються на сервері.';
+
+  @override
+  String get consentAgree => 'Погодитися';
+
+  @override
+  String get consentCustomize => 'Налаштувати';
+
+  @override
+  String get consentDone => 'Готово';
+
+  @override
+  String get clientDataConsent => 'Згода на обробку даних';
+
+  @override
+  String get clientDataConsentNone => 'Нічого не передається';
 }

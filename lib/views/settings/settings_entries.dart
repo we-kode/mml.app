@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/constants/app_config.dart';
 import 'package:mml_app/extensions/app_language.dart';
 import 'package:mml_app/extensions/color_palette.dart';
 import 'package:mml_app/extensions/record_grouping.dart';
@@ -285,6 +286,13 @@ List<SettingsEntry> settingsEntries(
         hint: locales.showOnlineStatusHint,
       ),
       toggle(
+        Symbols.bar_chart,
+        locales.shareStatistics,
+        vm.shareStatistics,
+        vm.updateShareStatistics,
+        hint: locales.shareStatisticsHint,
+      ),
+      toggle(
         Symbols.bookmark_star,
         locales.favoriteBackup,
         vm.favoriteBackup,
@@ -321,7 +329,7 @@ List<SettingsEntry> settingsEntries(
         hint: locales.clientDataInfo,
         trailing: const Icon(Symbols.chevron_right),
       ),
-      if (vm.privacyLink.isNotEmpty)
+      if (AppConfig.privacyUrl.isNotEmpty)
         action(
           Symbols.verified_user,
           locales.privacyPolicy,
@@ -378,9 +386,9 @@ List<SettingsEntry> settingsEntries(
         vm.showFAQ,
         trailing: const Icon(Symbols.chevron_right),
       ),
-      if (vm.supportEMail.isNotEmpty)
+      if (AppConfig.supportEMail.isNotEmpty)
         action(Symbols.feedback, locales.sendFeedback, vm.sendFeedback),
-      if (vm.legalInfoLink.isNotEmpty)
+      if (AppConfig.legalInfoUrl.isNotEmpty)
         action(
           Symbols.privacy_tip,
           locales.legalInformation,

@@ -9,6 +9,7 @@ import 'package:mml_app/types/settings_sync_state.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/local_settings.dart';
+import 'package:mml_app/services/privacy_consent.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/storage_key.dart';
 
@@ -40,6 +41,7 @@ class SettingsSyncService {
   final ApiService _api;
   final SecureStorageService _store;
   final LocalSettingsService _local;
+  final Future<bool> Function() _consentAnswered;
 
   bool _running = false;
   bool _again = false;
@@ -52,19 +54,24 @@ class SettingsSyncService {
     ApiService? api,
     SecureStorageService? store,
     LocalSettingsService? local,
+    Future<bool> Function()? consentAnswered,
   ]) : _api = api ?? ApiService.getInstance(),
        _store = store ?? SecureStorageService.getInstance(),
-       _local = local ?? LocalSettingsService.getInstance();
+       _local = local ?? LocalSettingsService.getInstance(),
+       _consentAnswered =
+           consentAnswered ??
+           (() => PrivacyConsentService.getInstance().isAnswered());
 
   /// Creates a service, that accesses the server with [api], stores its state in [store] and reads and applies the settings with
-  /// [local].
+  /// [local]. [consentAnswered] returns, whether the user answered the privacy consent.
   @visibleForTesting
   factory SettingsSyncService.withDependencies(
     ApiService api,
     SecureStorageService store,
     LocalSettingsService local,
+    Future<bool> Function() consentAnswered,
   ) {
-    return SettingsSyncService._(api, store, local);
+    return SettingsSyncService._(api, store, local, consentAnswered);
   }
 
   /// Returns the singleton instance of the [SettingsSyncService].
@@ -144,7 +151,21 @@ class SettingsSyncService {
   }
 
   Future<void> _sync() async {
+    if (!await _consentAnswered()) {
+      return;
+    }
+
     final state = await loadState();
+    final clientId = await _store.get(StorageKey.clientId);
+    if (clientId != state.clientId) {
+      // the state of a former registration does not apply to this client, which may already have transferred settings on the server.
+      state
+        ..clientId = clientId
+        ..confirmedEnabled = true
+        ..transferRevision = 0;
+      await _save(state);
+    }
+
     if (state.enabled != state.confirmedEnabled) {
       final wait = state.changedAt.add(settingDelay).difference(DateTime.now());
       if (wait > Duration.zero) {
@@ -162,15 +183,6 @@ class SettingsSyncService {
 
     if (!state.enabled) {
       return;
-    }
-
-    final clientId = await _store.get(StorageKey.clientId);
-    if (clientId != state.clientId) {
-      // revisions of a former registration do not apply to this client.
-      state
-        ..clientId = clientId
-        ..transferRevision = 0;
-      await _save(state);
     }
 
     final server = (await _api.request(_path, options: _options('GET'))).data;

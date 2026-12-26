@@ -324,5 +324,17 @@
   "introPage": "Page {page} of {count}",
   "introTitleWelcome": "Welcome",
   "introTextWelcome": "Here you find the recordings shared with you and listen to them whenever and wherever you like.",
-  "introStart": "Get started"
+  "introStart": "Get started",
+  "shareStatistics": "Share listening statistics",
+  "shareStatisticsHint": "Played records and listening time. The server stores anonymous counters only.",
+  "consentTitle": "Your data",
+  "consentHint": "The app shares some things with the server only if you agree. You can change it in the settings at any time.",
+  "consentRequired": "The server always stores this",
+  "consentRequiredHint": "Name, device, registration and last activity. How many devices listen at which time is counted anonymously.",
+  "consentCustomizeHint": "Only what you choose is turned on. Without a backup, favorites and settings an admin moved from your old device are deleted on the server.",
+  "consentAgree": "Agree",
+  "consentCustomize": "Customize",
+  "consentDone": "Done",
+  "clientDataConsent": "Privacy consent",
+  "clientDataConsentNone": "Nothing shared"
 }

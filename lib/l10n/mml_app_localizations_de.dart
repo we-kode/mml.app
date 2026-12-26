@@ -1094,4 +1094,44 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introStart => 'Loslegen';
+
+  @override
+  String get shareStatistics => 'Hörstatistik teilen';
+
+  @override
+  String get shareStatisticsHint =>
+      'Gehörte Aufnahmen und Hördauer. Der Server speichert nur anonyme Zähler.';
+
+  @override
+  String get consentTitle => 'Deine Daten';
+
+  @override
+  String get consentHint =>
+      'Manches teilt die App erst mit dem Server, wenn du zustimmst. Du kannst es jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get consentRequired => 'Das speichert der Server immer';
+
+  @override
+  String get consentRequiredHint =>
+      'Name, Gerät, Registrierung und letzte Aktivität. Wie viele Geräte wann hören, zählt er anonym.';
+
+  @override
+  String get consentCustomizeHint =>
+      'Eingeschaltet wird nur, was du auswählst. Ohne Sicherung werden Favoriten und Einstellungen, die ein Admin von deinem alten Gerät übernommen hat, auf dem Server gelöscht.';
+
+  @override
+  String get consentAgree => 'Zustimmen';
+
+  @override
+  String get consentCustomize => 'Anpassen';
+
+  @override
+  String get consentDone => 'Fertig';
+
+  @override
+  String get clientDataConsent => 'Zustimmung zum Datenschutz';
+
+  @override
+  String get clientDataConsentNone => 'Nichts geteilt';
 }

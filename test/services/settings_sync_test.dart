@@ -108,6 +108,7 @@ void main() {
   late _Server server;
   late _Local local;
   late SettingsSyncService service;
+  late bool answered;
   final store = SecureStorageService.getInstance();
 
   setUp(() async {
@@ -116,7 +117,21 @@ void main() {
     });
     server = _Server();
     local = _Local();
-    service = SettingsSyncService.withDependencies(server, store, local);
+    answered = true;
+    service = SettingsSyncService.withDependencies(
+      server,
+      store,
+      local,
+      () async => answered,
+    );
+  });
+
+  test('sends nothing, until the privacy consent is answered', () async {
+    answered = false;
+
+    await service.sync();
+
+    expect(server.requests, isEmpty);
   });
 
   test('uploads all categories by default', () async {
@@ -228,6 +243,23 @@ void main() {
     expect(server.payload, isNull);
     expect(server.count('DELETE'), 1);
     expect((await service.loadState()).confirmedEnabled, isFalse);
+  });
+
+  test('deletes transferred settings of a new registration, if the backup is '
+      'off since the former one', () async {
+    await store.setJson(StorageKey.settingsSync, {
+      'enabled': false,
+      'confirmedEnabled': false,
+      'clientId': 'old',
+    });
+    server
+      ..transferRevision = 1
+      ..payload = {'version': 1, 'categories': [], 'values': {}};
+
+    await service.sync();
+
+    expect(server.payload, isNull);
+    expect(server.count('GET'), 0);
   });
 
   test('waits before applying a changed backup setting', () async {

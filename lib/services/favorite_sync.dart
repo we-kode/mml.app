@@ -8,6 +8,7 @@ import 'package:mml_app/models/favorite_change_type.dart';
 import 'package:mml_app/models/pending_favorite.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/db/favorite_db.dart';
+import 'package:mml_app/services/privacy_consent.dart';
 import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that mirrors the local favorites on the server and receives favorites transferred to this client.
@@ -40,6 +41,9 @@ class FavoriteSyncService {
   /// Service to access the server.
   final ApiService _api;
 
+  /// Returns, whether the user answered the privacy consent.
+  final Future<bool> Function() _consentAnswered;
+
   /// Notifies, when favorites transferred to this client were received from the server.
   final StreamController<void> received = StreamController<void>.broadcast();
 
@@ -51,17 +55,25 @@ class FavoriteSyncService {
   StreamSubscription<void>? _changes;
 
   /// Private constructor of the service.
-  FavoriteSyncService._([FavoriteDBService? db, ApiService? api])
-    : _db = db ?? FavoriteDBService.getInstance(),
-      _api = api ?? ApiService.getInstance();
+  FavoriteSyncService._([
+    FavoriteDBService? db,
+    ApiService? api,
+    Future<bool> Function()? consentAnswered,
+  ]) : _db = db ?? FavoriteDBService.getInstance(),
+       _api = api ?? ApiService.getInstance(),
+       _consentAnswered =
+           consentAnswered ??
+           (() => PrivacyConsentService.getInstance().isAnswered());
 
-  /// Creates a service, that uses the database [db] and accesses the server with [api].
+  /// Creates a service, that uses the database [db] and accesses the server with [api]. [consentAnswered] returns, whether the user
+  /// answered the privacy consent.
   @visibleForTesting
   factory FavoriteSyncService.withDependencies(
     FavoriteDBService db,
     ApiService api,
+    Future<bool> Function() consentAnswered,
   ) {
-    return FavoriteSyncService._(db, api);
+    return FavoriteSyncService._(db, api, consentAnswered);
   }
 
   /// Returns the singleton instance of the [FavoriteSyncService].
@@ -116,6 +128,10 @@ class FavoriteSyncService {
   }
 
   Future _sync() async {
+    if (!await _consentAnswered()) {
+      return;
+    }
+
     var state = await _db.loadFavoriteSync();
     if (state.enabled != state.confirmedEnabled) {
       final wait = state.changedAt.add(settingDelay).difference(DateTime.now());
