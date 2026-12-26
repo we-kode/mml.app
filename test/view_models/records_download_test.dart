@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
+import 'package:mml_app/services/waveform.dart';
 import 'package:mml_app/view_models/records/download.dart';
 
 /// Files, which are already on the device for [existing] records, which the server refuses for [refused] records and whose
@@ -51,6 +52,14 @@ class _Files extends Fake implements FileService {
   }
 }
 
+/// Waveform service, which records the saved peaks.
+class _Waveform extends Fake implements WaveformService {
+  final List<String> saved = [];
+
+  @override
+  Future<void> save(Record record) async => saved.add(record.recordId!);
+}
+
 /// Database, which records the added records.
 class _Db extends Fake implements PlaylistDBService {
   final List<String> added = [];
@@ -69,19 +78,30 @@ void main() {
   test('adds all downloaded records to the playlists silently', () async {
     final db = _Db();
     final files = _Files();
-    final vm = RecordsDownloadDialogViewModel(files: files, db: db);
+    final waveform = _Waveform();
+    final vm = RecordsDownloadDialogViewModel(
+      files: files,
+      db: db,
+      waveform: waveform,
+    );
 
     final result = await vm.download(records('ab'), [1], '?');
 
     expect(result.completed, isTrue);
     expect(db.added, ['a', 'b']);
     expect(files.silent, [true, true]);
+    // the waveform is saved for offline playback
+    expect(waveform.saved, ['a', 'b']);
   });
 
   test('adds records, which are already on the device', () async {
     final db = _Db();
     final files = _Files(existing: {'a'});
-    final vm = RecordsDownloadDialogViewModel(files: files, db: db);
+    final vm = RecordsDownloadDialogViewModel(
+      files: files,
+      db: db,
+      waveform: _Waveform(),
+    );
 
     expect((await vm.download(records('ab'), [1], '?')).completed, isTrue);
     expect(files.downloaded, ['b']);
@@ -93,7 +113,11 @@ void main() {
     () async {
       final db = _Db();
       final files = _Files(refused: {'b'});
-      final vm = RecordsDownloadDialogViewModel(files: files, db: db);
+      final vm = RecordsDownloadDialogViewModel(
+        files: files,
+        db: db,
+        waveform: _Waveform(),
+      );
 
       final result = await vm.download(records('abc'), [1], '?');
 
@@ -106,7 +130,11 @@ void main() {
   test('stops, if the server can not be reached anymore', () async {
     final db = _Db();
     final files = _Files(refused: {'a'}, broken: {'b'});
-    final vm = RecordsDownloadDialogViewModel(files: files, db: db);
+    final vm = RecordsDownloadDialogViewModel(
+      files: files,
+      db: db,
+      waveform: _Waveform(),
+    );
 
     final result = await vm.download(records('abcd'), [1], '?');
 
@@ -119,7 +147,11 @@ void main() {
   test('stops after the current record, when cancelled', () async {
     final db = _Db();
     final files = _Files();
-    final vm = RecordsDownloadDialogViewModel(files: files, db: db);
+    final vm = RecordsDownloadDialogViewModel(
+      files: files,
+      db: db,
+      waveform: _Waveform(),
+    );
     files.onDownload = vm.cancel;
 
     final result = await vm.download(records('abc'), [1], '?');

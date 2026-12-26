@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +29,7 @@ import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_statistics.dart';
 import 'package:mml_app/services/player/mml_media_item_service.dart';
 import 'package:mml_app/services/player/mml_audio_source.dart';
+import 'package:mml_app/services/player/play_queue.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/live/live_playback.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
@@ -37,6 +37,7 @@ import 'package:mml_app/services/record.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/live_playback_state.dart';
 import 'package:mml_app/util/assets.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Audio handler that interacts with the player background service and the
 /// notification bar.
@@ -54,6 +55,9 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
   /// [ApiService] used to send requests to the server.
   final ApiService _apiService = ApiService.getInstance();
 
+  /// Determines the records played before and after the current one.
+  final PlayQueue _queue = PlayQueue();
+
   /// [ClientService] used to refresh the token if necessary.
   final ClientService _clientService = ClientService.getInstance();
 
@@ -62,10 +66,10 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       PlaybackStatisticsService.getInstance();
 
   /// [ID3TagFilter] set by the user.
-  ID3TagFilter? _tagFilter;
+  ID3TagFilter? tagFilter;
 
   /// Filter set by the user.
-  String? _filter;
+  String? filter;
 
   /// Currently played record.
   Record? currentRecord;
@@ -175,12 +179,6 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   /// Repeat mode that is currently set.
   PlayerRepeatMode get repeat => _repeat;
-
-  /// Sets the given [filter].
-  set filter(String? filter) => _filter = filter;
-
-  /// Sets the given [filter].
-  set tagFilter(ID3TagFilter? filter) => _tagFilter = filter;
 
   /// Sets the given [shuffle] mode.
   set shuffle(bool shuffle) {
@@ -827,45 +825,36 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
     }
   }
 
+  /// Returns up to [count] records, that follow the current record in the
+  /// order they are played, see [PlayQueue.upcoming].
+  Future<List<Record>> upcoming({int count = 10}) async {
+    final current = currentRecord;
+    return current == null
+        ? []
+        : _queue.upcoming(
+            current,
+            count: count,
+            repeat: repeat == PlayerRepeatMode.all,
+            shuffle: _shuffle,
+            filter: filter,
+            tagFilter: tagFilter,
+          );
+  }
+
   /// Returns next or previous record in range depending on [direction] to be played.
   Future<Record?> getRecord(String direction) async {
-    if (currentRecord is LocalRecord) {
-      var record = await PlaylistDBService.getInstance().next(
-        currentRecord!.recordId!,
-        (currentRecord! as LocalRecord).playlist.id!,
-        repeat: repeat == PlayerRepeatMode.all,
-        reverse: direction == 'previous',
-        shuffle: shuffle,
-      );
-      _isLoading = record != null;
-      return record;
+    final record = await _queue.next(
+      currentRecord!,
+      reverse: direction == 'previous',
+      repeat: repeat == PlayerRepeatMode.all,
+      shuffle: _shuffle,
+      filter: filter,
+      tagFilter: tagFilter,
+    );
+    if (record == null) {
+      _isLoading = false;
     }
-
-    var params = <String, dynamic>{};
-    params['repeat'] = repeat == PlayerRepeatMode.all;
-    params['shuffle'] = _shuffle;
-
-    if (_filter != null) {
-      params['filter'] = _filter;
-    }
-
-    try {
-      var response = await _apiService.request(
-        '/media/stream/$direction/${currentRecord!.recordId!}',
-        queryParameters: params,
-        data: _tagFilter != null ? _tagFilter!.toJson() : {},
-        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
-      );
-
-      if (response.data != null) {
-        return Record.fromJson(response.data);
-      }
-    } catch (e) {
-      // Catch all errors and stop playing afterwards.
-    }
-
-    _isLoading = false;
-    return null;
+    return record;
   }
 
   /// Sets the source format of the player depending on the record type to be played.
@@ -906,7 +895,7 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       }
 
       final cryptKey = await SecureStorageService.getInstance().get(
-        SecureStorageService.cryptoKey,
+        StorageKey.crypto,
       );
       if (session != _session) {
         return false;

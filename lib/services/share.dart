@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_app/models/record_folder.dart';
@@ -9,6 +7,8 @@ import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/models/share_settings.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that handles the sharing of download links for records.
 class ShareService {
@@ -76,7 +76,7 @@ class ShareService {
         options: Options(method: 'GET', extra: _silent),
       );
 
-      await _store.setJson(SecureStorageService.shareStateStorageKey, {
+      await _store.setJson(StorageKey.shareState, {
         _canShareKey: capability.data == true,
         _userChoosesOptionsKey: ShareSettings.fromJson(settings.data)
             .userSettingsAllowed,
@@ -84,9 +84,9 @@ class ShareService {
       });
       supported.value = true;
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         supported.value = false;
-        await _store.setJson(SecureStorageService.shareStateStorageKey, {});
+        await _store.setJson(StorageKey.shareState, {});
       }
     } catch (_) {
       // Keep the cached values, errors are handled by the api service.
@@ -113,19 +113,15 @@ class ShareService {
 
   /// Remembers whether the user has active share links.
   Future<void> rememberLinks(bool hasLinks) async {
-    final state = await _store.getJson(
-      SecureStorageService.shareStateStorageKey,
-    );
-    await _store.setJson(SecureStorageService.shareStateStorageKey, {
+    final state = await _store.getJson(StorageKey.shareState);
+    await _store.setJson(StorageKey.shareState, {
       ...state,
       _hasLinksKey: hasLinks,
     });
   }
 
   Future<bool> _state(String key) async {
-    final state = await _store.getJson(
-      SecureStorageService.shareStateStorageKey,
-    );
+    final state = await _store.getJson(StorageKey.shareState);
     return state[key] == true;
   }
 
@@ -151,9 +147,7 @@ class ShareService {
 
   /// Loads the options used as defaults for new share links.
   Future<ShareOptions> loadDefaults() async {
-    final defaults = await _store.getJson(
-      SecureStorageService.shareDefaultsStorageKey,
-    );
+    final defaults = await _store.getJson(StorageKey.shareDefaults);
     final hours = defaults[_validForHoursKey];
 
     return ShareOptions(
@@ -169,15 +163,13 @@ class ShareService {
 
   /// Whether share links are created with the defaults without asking.
   Future<bool> useDefaults() async {
-    final defaults = await _store.getJson(
-      SecureStorageService.shareDefaultsStorageKey,
-    );
+    final defaults = await _store.getJson(StorageKey.shareDefaults);
     return defaults[_useDefaultsKey] == true;
   }
 
   /// Saves the [options] as defaults and whether they are used without asking.
   Future<void> saveDefaults(ShareOptions options, bool useDefaults) async {
-    await _store.setJson(SecureStorageService.shareDefaultsStorageKey, {
+    await _store.setJson(StorageKey.shareDefaults, {
       _validForHoursKey: options.validForHours,
       _singleUseKey: options.singleUse,
       _allowListeningKey: options.allowListening,
@@ -223,9 +215,7 @@ class ShareService {
       options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
     await rememberLinks(true);
-    final serverName = await _store.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    final serverName = await _store.get(StorageKey.serverName);
 
     return Uri.parse(
       'https://$serverName/media/s/download/${response.data['token']}',

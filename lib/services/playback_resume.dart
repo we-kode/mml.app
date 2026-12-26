@@ -7,6 +7,7 @@ import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/record.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that remembers the last played record and its position, so the
 /// playback can be continued after the app was restarted.
@@ -55,19 +56,14 @@ class PlaybackResumeService {
   /// Whether the playback is continued after the app was restarted. Disabled by
   /// default.
   Future<bool> isEnabled() async {
-    return _enabled ??=
-        await _store.get(SecureStorageService.resumePlaybackStorageKey) ==
-        'true';
+    return _enabled ??= await _store.getFlag(StorageKey.resumePlayback);
   }
 
   /// Enables or disables the continuation. Disabling forgets the stored
   /// position.
   Future<void> setEnabled(bool enabled) async {
     _enabled = enabled;
-    await _store.set(
-      SecureStorageService.resumePlaybackStorageKey,
-      enabled.toString(),
-    );
+    await _store.setFlag(StorageKey.resumePlayback, enabled);
     if (!enabled) {
       await clear();
     }
@@ -117,7 +113,7 @@ class PlaybackResumeService {
 
     _storedId = record.recordId;
     _storedPosition = position.round();
-    await _store.setJson(SecureStorageService.lastPlaybackStorageKey, {
+    await _store.setJson(StorageKey.lastPlayback, {
       _recordIdKey: _storedId,
       _positionKey: _storedPosition,
       if (record is LocalRecord) _playlistIdKey: record.playlist.id,
@@ -130,9 +126,7 @@ class PlaybackResumeService {
     }
 
     _storedLoaded = true;
-    final stored = await _store.getJson(
-      SecureStorageService.lastPlaybackStorageKey,
-    );
+    final stored = await _store.getJson(StorageKey.lastPlayback);
     _storedId = stored[_recordIdKey] as String?;
     _storedPosition = stored[_positionKey] as int?;
   }
@@ -143,7 +137,7 @@ class PlaybackResumeService {
     _storedId = null;
     _storedPosition = null;
     _storedLoaded = true;
-    await _store.setJson(SecureStorageService.lastPlaybackStorageKey, null);
+    await _store.setJson(StorageKey.lastPlayback, null);
   }
 
   /// Loads the last played record and prepares the player at the stored
@@ -156,9 +150,7 @@ class PlaybackResumeService {
         return;
       }
 
-      final stored = await _store.getJson(
-        SecureStorageService.lastPlaybackStorageKey,
-      );
+      final stored = await _store.getJson(StorageKey.lastPlayback);
       final id = stored[_recordIdKey];
       final position = stored[_positionKey];
       if (id is! String || position is! int) {

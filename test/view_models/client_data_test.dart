@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/client_data.dart';
-import 'package:mml_app/view_models/client_data.dart';
+import 'package:mml_app/view_models/settings/client_data.dart';
 
 /// Server, which answers every request with an empty object.
 class _Server extends Fake implements ApiService {

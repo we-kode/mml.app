@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
-import 'package:mml_app/view_models/settings.dart';
+import 'package:mml_app/view_models/settings/settings.dart';
 import 'package:mml_app/view_models/main.dart';
 
 void main() {

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/view_models/licenses_overview.dart';
+import 'package:mml_app/view_models/settings/licenses_overview.dart';
 
 void main() {
   setUp(LicenseRegistry.reset);

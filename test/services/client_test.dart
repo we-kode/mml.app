@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Adapter, which answers requests to known urls and fails for all others.
 class _Adapter implements HttpClientAdapter {
@@ -55,32 +56,20 @@ void main() {
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.serverNameStorageKey: oldServer,
-      SecureStorageService.appKeyStorageKey: 'appKey',
-      SecureStorageService.clientIdStorageKey: 'clientId',
-      SecureStorageService.clientSecretStorageKey: 'clientSecret',
-      SecureStorageService.rsaPrivateStorageKey: 'private',
-      SecureStorageService.accessTokenStorageKey: 'oldToken',
+      StorageKey.serverName.key: oldServer,
+      StorageKey.appKey.key: 'appKey',
+      StorageKey.clientId.key: 'clientId',
+      StorageKey.clientSecret.key: 'clientSecret',
+      StorageKey.rsaPrivate.key: 'private',
+      StorageKey.accessToken.key: 'oldToken',
     });
   });
 
   Future<void> expectKept() async {
-    expect(
-      await storage.get(SecureStorageService.serverNameStorageKey),
-      oldServer,
-    );
-    expect(
-      await storage.get(SecureStorageService.accessTokenStorageKey),
-      'oldToken',
-    );
-    expect(
-      await storage.get(SecureStorageService.clientIdStorageKey),
-      'clientId',
-    );
-    expect(
-      await storage.get(SecureStorageService.clientSecretStorageKey),
-      'clientSecret',
-    );
+    expect(await storage.get(StorageKey.serverName), oldServer);
+    expect(await storage.get(StorageKey.accessToken), 'oldToken');
+    expect(await storage.get(StorageKey.clientId), 'clientId');
+    expect(await storage.get(StorageKey.clientSecret), 'clientSecret');
   }
 
   test('concurrent token refreshes share one request', () async {
@@ -137,14 +126,8 @@ void main() {
 
       await ClientService.withMoveAdapter(adapter, sign).moveServer(newServer);
 
-      expect(
-        await storage.get(SecureStorageService.serverNameStorageKey),
-        newServer,
-      );
-      expect(
-        await storage.get(SecureStorageService.accessTokenStorageKey),
-        'newToken',
-      );
+      expect(await storage.get(StorageKey.serverName), newServer);
+      expect(await storage.get(StorageKey.accessToken), 'newToken');
       expect(adapter.requests.first.headers['App-Key'], 'appKey');
       expect(adapter.requests.first.data['code_challenge'], 'signature');
       expect(adapter.requests.last.headers['Authorization'], 'Bearer newToken');

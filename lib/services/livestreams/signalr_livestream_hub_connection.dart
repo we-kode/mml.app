@@ -3,6 +3,7 @@ import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Connection to the livestream hub of the server with SignalR, authenticated
 /// with the current access token.
@@ -27,13 +28,9 @@ class SignalRLivestreamHubConnection implements LivestreamHubConnection {
     void Function(String id, LivestreamLevel level) onLevel,
   ) async {
     final store = SecureStorageService.getInstance();
-    final serverName = await store.get(
-      SecureStorageService.serverNameStorageKey,
-    );
-    final appKey = await store.get(SecureStorageService.appKeyStorageKey);
-    final accessToken = await store.get(
-      SecureStorageService.accessTokenStorageKey,
-    );
+    final serverName = await store.get(StorageKey.serverName);
+    final appKey = await store.get(StorageKey.appKey);
+    final accessToken = await store.get(StorageKey.accessToken);
     final connection =
         (HubConnectionBuilder()
               ..url = 'https://$serverName/hub/livestream'

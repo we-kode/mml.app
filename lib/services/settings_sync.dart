@@ -10,6 +10,7 @@ import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/local_settings.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that backs up the chosen categories of the personal settings on the server and applies settings transferred to this client.
 ///
@@ -80,14 +81,11 @@ class SettingsSyncService {
   }
 
   /// Loads the state of the backup.
-  Future<SettingsSyncState> loadState() async => SettingsSyncState.fromJson(
-    await _store.getJson(SecureStorageService.settingsSyncStorageKey),
-  );
+  Future<SettingsSyncState> loadState() async =>
+      SettingsSyncState.fromJson(await _store.getJson(StorageKey.settingsSync));
 
-  Future<void> _save(SettingsSyncState state) => _store.setJson(
-    SecureStorageService.settingsSyncStorageKey,
-    state.toJson(),
-  );
+  Future<void> _save(SettingsSyncState state) =>
+      _store.setJson(StorageKey.settingsSync, state.toJson());
 
   /// Saves whether the settings are stored on the server. The server is updated, after the setting stayed unchanged for
   /// [settingDelay].
@@ -166,7 +164,7 @@ class SettingsSyncService {
       return;
     }
 
-    final clientId = await _store.get(SecureStorageService.clientIdStorageKey);
+    final clientId = await _store.get(StorageKey.clientId);
     if (clientId != state.clientId) {
       // revisions of a former registration do not apply to this client.
       state

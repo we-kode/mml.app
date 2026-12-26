@@ -227,6 +227,18 @@ class PlaylistDBService {
     });
   }
 
+  /// Returns the ids of the playlists, which contain the record [recordId].
+  Future<List<int>> playlistIdsOf(String recordId) async {
+    final db = await _database;
+    final rows = await db.query(
+      DBService.tRecordsPlaylists,
+      columns: ['playlistId'],
+      where: 'recordId = ?',
+      whereArgs: [recordId],
+    );
+    return [for (final row in rows) row['playlistId'] as int];
+  }
+
   /// Checks if one record is in any playlist.
   Future<bool> isInPlaylist(String recordId) async {
     final db = await _database;
@@ -237,6 +249,32 @@ class PlaylistDBService {
     );
 
     return maps.isNotEmpty;
+  }
+
+  /// Returns the checksums of the saved records without a cover.
+  Future<List<String>> checksumsWithoutCover() async {
+    final db = await _database;
+    final rows = await db.query(
+      DBService.tRecords,
+      columns: ['checksum'],
+      where: "cover IS NULL OR cover = ''",
+    );
+    return [for (final row in rows) ?row['checksum'] as String?];
+  }
+
+  /// Saves the [covers] of the saved records with the checksums of the keys.
+  Future saveCovers(Map<String, String> covers) async {
+    final db = await _database;
+    final batch = db.batch();
+    covers.forEach(
+      (checksum, cover) => batch.update(
+        DBService.tRecords,
+        {'cover': cover},
+        where: 'checksum = ?',
+        whereArgs: [checksum],
+      ),
+    );
+    await batch.commit(noResult: true);
   }
 
   /// Removes record.

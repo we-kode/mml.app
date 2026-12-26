@@ -8,6 +8,7 @@ import 'package:mml_app/models/favorite_change_type.dart';
 import 'package:mml_app/models/pending_favorite.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/db/favorite_db.dart';
+import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that mirrors the local favorites on the server and receives favorites transferred to this client.
 ///
@@ -184,7 +185,7 @@ class FavoriteSyncService {
         )).data;
       } on DioException catch (e) {
         // the list was deleted on the server meanwhile.
-        if (e.response?.statusCode == HttpStatus.notFound) {
+        if (e.isNotFound) {
           return;
         }
         rethrow;

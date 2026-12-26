@@ -1,5 +1,10 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'share_link_info.g.dart';
+
 /// An active share link of the user. The secret token is not part of it, so the
 /// link itself can not be shown again.
+@JsonSerializable(createToJson: false)
 class ShareLinkInfo {
   /// Id of the link.
   final String id;
@@ -14,6 +19,7 @@ class ShareLinkInfo {
   final bool singleUse;
 
   /// Whether the recipients can listen to the records in the browser.
+  @JsonKey(defaultValue: false)
   final bool allowListening;
 
   /// Number of the records of the link.
@@ -30,12 +36,6 @@ class ShareLinkInfo {
   });
 
   /// Converts a json object/map to the model.
-  factory ShareLinkInfo.fromJson(Map<String, dynamic> json) => ShareLinkInfo(
-    id: json['id'] as String,
-    createdAt: DateTime.parse(json['createdAt'] as String),
-    expiresAt: DateTime.parse(json['expiresAt'] as String),
-    singleUse: json['singleUse'] as bool,
-    allowListening: json['allowListening'] as bool? ?? false,
-    recordCount: json['recordCount'] as int,
-  );
+  factory ShareLinkInfo.fromJson(Map<String, dynamic> json) =>
+      _$ShareLinkInfoFromJson(json);
 }

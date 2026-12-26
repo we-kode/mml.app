@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_export.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/playlist.dart';
 import 'package:mml_app/services/record.dart';
 
 /// Service handles import of .mml files.
@@ -53,9 +53,8 @@ class ImportService {
 
       savedPlaylists = jsonDecode(content);
       for (var entryKey in savedPlaylists.keys) {
-        var exportedRecords = List.from(
-          savedPlaylists[entryKey],
-        ).map((entry) => RecordExport.fromJson(entry));
+        var exportedRecords = List.from(savedPlaylists[entryKey])
+            .map((entry) => RecordExport.fromJson(entry));
         var checksums = exportedRecords.map((entry) => entry.checksum);
         var playlist = await _dbService.createOrUpdatePlaylist(entryKey);
         var records = await _recordService.getRecordsByChecksum(
@@ -73,7 +72,7 @@ class ImportService {
           return List.empty();
         }
 
-        final result = await PlaylistService.getInstance().download(
+        final result = await DownloadFlow.download(
           records,
           context,
           playlist: playlist,

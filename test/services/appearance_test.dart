@@ -76,9 +76,14 @@ void main() {
     final theme = service.theme(Brightness.light);
 
     expect(theme.inputDecorationTheme.border, isA<OutlineInputBorder>());
+    // dialogs lie on the high surface like in Material 3 and the admin app
     expect(
       theme.dialogTheme.backgroundColor,
-      lightColorScheme.surfaceContainerHighest,
+      lightColorScheme.surfaceContainerHigh,
+    );
+    expect(
+      theme.searchBarTheme.backgroundColor?.resolve({}),
+      lightColorScheme.surfaceContainerHigh,
     );
     expect(theme.cardTheme.color, lightColorScheme.surfaceContainer);
     expect(theme.colorScheme.shadow, lightColorScheme.shadow);

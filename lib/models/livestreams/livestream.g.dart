@@ -23,9 +23,13 @@ Livestream _$LivestreamFromJson(Map<String, dynamic> json) =>
           : DateTime.parse(json['date'] as String)
       ..duration = (json['duration'] as num?)?.toDouble()
       ..artist = json['artist'] as String?
+      ..artistId = json['artistId'] as String?
       ..genre = json['genre'] as String?
+      ..genreId = json['genreId'] as String?
       ..album = json['album'] as String?
       ..albumId = json['albumId'] as String?
       ..language = json['language'] as String?
+      ..languageId = json['languageId'] as String?
       ..checksum = json['checksum'] as String?
-      ..cover = json['cover'] as String?;
+      ..cover = json['cover'] as String?
+      ..hasTranscript = json['hasTranscript'] as bool? ?? false;

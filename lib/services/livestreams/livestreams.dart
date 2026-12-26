@@ -5,6 +5,7 @@ import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 class LivestreamService {
   /// Instance of the livestream service.
@@ -29,39 +30,19 @@ class LivestreamService {
 
   /// Loads a list of livestream items filtered by [filter] with given [offset].
   Future<ModelList> get(String? filter, int? offset, int? take) async {
-    var params = <String, String?>{};
-
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
     try {
       final excluded = await GroupVisibilityService.getInstance()
           .hiddenGroups();
-      var response = await _apiService.request(
+      return await _apiService.page(
         '/media/livestream/list',
-        queryParameters: {...params, 'excludedGroups': excluded},
-        options: Options(
-          method: 'POST',
-          listFormat: ListFormat.multi,
-          extra: {ApiService.retryKey: true},
-        ),
-      );
-
-      return ModelList(
-        List<Livestream>.from(
-          response.data['items'].map((item) => Livestream.fromJson(item)),
-        ),
-        offset ?? 0,
-        response.data["totalCount"],
+        Livestream.fromJson,
+        filter: filter,
+        offset: offset,
+        take: take,
+        method: 'POST',
+        query: {'excludedGroups': excluded},
+        retry: true,
+        listFormat: ListFormat.multi,
       );
     } catch (e) {
       return ModelList(List<Livestream>.empty(), offset ?? 0, 0);
@@ -87,9 +68,9 @@ class LivestreamService {
         ),
       );
       final available = (response.data['totalCount'] as int? ?? 0) > 0;
-      await SecureStorageService.getInstance().set(
-        SecureStorageService.showLivestreamsStorageKey,
-        available.toString(),
+      await SecureStorageService.getInstance().setFlag(
+        StorageKey.showLivestreams,
+        available,
       );
       return available;
     } catch (_) {
@@ -100,10 +81,9 @@ class LivestreamService {
   /// Returns whether the server offered livestreams the last time it was
   /// asked. False, if it was never asked.
   Future<bool> lastHasLivestreams() async {
-    return await SecureStorageService.getInstance().get(
-          SecureStorageService.showLivestreamsStorageKey,
-        ) ==
-        'true';
+    return SecureStorageService.getInstance().getFlag(
+      StorageKey.showLivestreams,
+    );
   }
 
   /// Returns the paths for listening in real time or null, if the server is
@@ -111,7 +91,7 @@ class LivestreamService {
   /// kept until another server is used. Network errors are thrown.
   Future<LivestreamCapabilities?> getCapabilities() async {
     final server = await SecureStorageService.getInstance().get(
-      SecureStorageService.serverNameStorageKey,
+      StorageKey.serverName,
     );
     if (_capabilitiesServer != null && _capabilitiesServer == server) {
       return _capabilities;

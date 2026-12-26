@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/dialogs/delete_dialog.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/download_result.dart';
 import 'package:mml_app/models/pending_favorite.dart';
@@ -13,6 +15,7 @@ import 'package:mml_app/services/record.dart';
 import 'package:mml_app/views/playlists/not_downloaded.dart';
 
 /// Observer, which synchronizes the favorites with the server on start and resume and offers to download transferred favorites.
+/// On start it also loads the missing covers of saved records.
 class FavoriteSyncObserver extends StatefulWidget {
   /// Initializes the observer.
   const FavoriteSyncObserver({super.key});
@@ -36,6 +39,7 @@ class FavoriteSyncObserverState extends State<FavoriteSyncObserver>
     _sync.start();
     _received = _sync.received.stream.listen((_) => _offerDownload());
     _synchronize();
+    PlaylistService.getInstance().loadMissingCovers().catchError((_) {});
   }
 
   @override
@@ -66,24 +70,14 @@ class FavoriteSyncObserverState extends State<FavoriteSyncObserver>
     _offering = true;
     final locales = AppLocalizations.of(context)!;
     try {
-      final download = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(locales.transferredFavorites),
-          content: Text(locales.downloadTransferredFavorites(pending.length)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(locales.later),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(locales.now),
-            ),
-          ],
-        ),
+      final download = await showConfirmDialog(
+        context,
+        title: locales.transferredFavorites,
+        message: locales.downloadTransferredFavorites(pending.length),
+        action: locales.now,
+        cancel: locales.later,
       );
-      if (download != true || !mounted) {
+      if (!download || !mounted) {
         return;
       }
 
@@ -146,7 +140,7 @@ class FavoriteSyncObserverState extends State<FavoriteSyncObserver>
           return (notAvailable: notAvailable, incomplete: true);
         }
 
-        result = await PlaylistService.getInstance().download(
+        result = await DownloadFlow.download(
           available,
           context,
           playlist: playlist,

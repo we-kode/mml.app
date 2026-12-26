@@ -3,8 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/services/share.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Api, which answers all requests with the same [status].
 class _Api extends Fake implements ApiService {
@@ -67,7 +67,7 @@ void main() {
 
     setUp(() {
       FlutterSecureStorage.setMockInitialValues({
-        SecureStorageService.shareStateStorageKey: rights,
+        StorageKey.shareState.key: rights,
       });
     });
 
@@ -126,7 +126,7 @@ void main() {
     'defaults stored before listening existed do not allow listening',
     () async {
       FlutterSecureStorage.setMockInitialValues({
-        SecureStorageService.shareDefaultsStorageKey:
+        StorageKey.shareDefaults.key:
             '{"validForHours":24,"singleUse":true,"useDefaults":true}',
       });
 
@@ -167,7 +167,7 @@ void main() {
 
   test('remembering links keeps the known rights', () async {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.shareStateStorageKey: '{"canShare":true}',
+      StorageKey.shareState.key: '{"canShare":true}',
     });
 
     await service.rememberLinks(true);
@@ -179,8 +179,8 @@ void main() {
 
   test('invalid stored values are ignored', () async {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.shareStateStorageKey: 'no json',
-      SecureStorageService.shareDefaultsStorageKey: '{"validForHours":5}',
+      StorageKey.shareState.key: 'no json',
+      StorageKey.shareDefaults.key: '{"validForHours":5}',
     });
 
     expect(await service.canShare(), isFalse);

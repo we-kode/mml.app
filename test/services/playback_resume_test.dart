@@ -6,6 +6,7 @@ import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +14,7 @@ void main() {
   final store = SecureStorageService.getInstance();
 
   Future<dynamic> stored(String key) async =>
-      (await store.getJson(SecureStorageService.lastPlaybackStorageKey))[key];
+      (await store.getJson(StorageKey.lastPlayback))[key];
 
   Record record({double duration = 600000}) =>
       Record(recordId: 'r1', title: 'Title', checksum: 'c', duration: duration);

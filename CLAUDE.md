@@ -7,7 +7,7 @@ Flutter client for Android and iOS. It authenticates a registered client, stream
 ## Code map
 
 - `lib/main.dart` initializes HTTP overrides, cache management, and `MMLApp`.
-- `lib/views`, `lib/components`, and `lib/view_models` implement the UI and presentation state.
+- `lib/views`, `lib/components`, and `lib/view_models` implement the UI and presentation state. Components are grouped by purpose (`player`, `live`, `lists`, `filter`, `dialogs`, `intro`, `common`); views and view models by area (e.g. `settings`, `records`). Enums live in `lib/types`.
 - `lib/services` owns backend, authentication, playback, and platform integrations.
 - `lib/models` contains API/domain models.
 - `lib/services/db` owns the local `sqflite` database: `DBService` opens and migrates it (`migrations/`), `PlaylistDBService`, `RecordViewSettingsDBService` and `FavoriteDBService` store offline playlists, view settings and the favorites sync.

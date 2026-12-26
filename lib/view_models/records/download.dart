@@ -6,6 +6,7 @@ import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/file.dart';
+import 'package:mml_app/services/waveform.dart';
 
 /// ViewModel of the uplaod dialog for records.
 class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
@@ -18,6 +19,9 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
   /// Service to save the records in the playlists.
   final PlaylistDBService _db;
 
+  /// Service to save the waveform of the records for offline playback.
+  final WaveformService _waveform;
+
   bool _cancelled = false;
 
   /// The progress of downloading the current record.
@@ -26,10 +30,15 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
   /// Name of the record which is current downloading.
   String downloadFileName = '';
 
-  /// Creates the view model, which uses the services [files] and [db] or the default services.
-  RecordsDownloadDialogViewModel({FileService? files, PlaylistDBService? db})
-    : _files = files ?? FileService.getInstance(),
-      _db = db ?? PlaylistDBService.getInstance();
+  /// Creates the view model, which uses the services [files], [db] and
+  /// [waveform] or the default services.
+  RecordsDownloadDialogViewModel({
+    FileService? files,
+    PlaylistDBService? db,
+    WaveformService? waveform,
+  }) : _files = files ?? FileService.getInstance(),
+       _db = db ?? PlaylistDBService.getInstance(),
+       _waveform = waveform ?? WaveformService.getInstance();
 
   /// Initializes the ViewModel and starts the downloading process.
   ///
@@ -122,6 +131,10 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
       }
 
       await _db.addRecord(record, playlists);
+      // the waveform is optional, the record plays without it
+      try {
+        await _waveform.save(record);
+      } catch (_) {}
     }
 
     return DownloadResult(failed: failed);

@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/components/progress_indicator.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -76,18 +74,22 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
     errors.remove(fieldName);
   }
 
+  /// Whether the playlist is being saved; the save button shows the progress.
+  bool saving = false;
+
   /// Saves (creates or updates) the playlist and closes the playlist dialog on success.
   void savePlaylist() async {
     var nav = Navigator.of(_context);
 
-    showProgressIndicator();
-
-    if (!playlistLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
+    if (saving ||
+        !playlistLoadedSuccessfully ||
+        !formKey.currentState!.validate()) {
       return;
     }
 
     formKey.currentState!.save();
+    saving = true;
+    notifyListeners();
 
     var shouldClose = false;
 
@@ -106,10 +108,11 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
         formKey.currentState!.validate();
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-
+      saving = false;
       if (shouldClose) {
         nav.pop(EditState.save);
+      } else if (_context.mounted) {
+        notifyListeners();
       }
     }
   }

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/share_check.dart';
+import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_base.dart';
@@ -16,7 +18,9 @@ import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/record.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/record_grouping.dart';
 import 'package:mml_app/view_models/records/share_selection.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the records screen.
 class RecordsViewModel extends ChangeNotifier with InitOnce {
@@ -34,6 +38,12 @@ class RecordsViewModel extends ChangeNotifier with InitOnce {
   bool isFolderView = false;
 
   late ID3TagFilter tagFilter;
+
+  /// Grouping of the list, which the user chooses in the settings.
+  RecordGrouping grouping = RecordGrouping.dateAndAlbum;
+
+  /// Whether the headers of the date and album groups show the album first.
+  bool groupAlbumFirst = false;
 
   /// settings for the records view.
   late RecordViewSettings recordViewSettings;
@@ -59,12 +69,18 @@ class RecordsViewModel extends ChangeNotifier with InitOnce {
       ShareService.getInstance().supported.addListener(_updateSearchShareable);
       ShareLinkService.getInstance().currentSearch = () =>
           ShareLink(filter: _textFilter?.textFilter, tagFilter: tagFilter);
-      isFolderView =
-          (await SecureStorageService.getInstance().get(
-            SecureStorageService.folderViewStorageKey,
-          ))?.toLowerCase() ==
-          'true';
+      isFolderView = await SecureStorageService.getInstance().getFlag(
+        StorageKey.folderView,
+      );
       tagFilter = await _dbService.loadID3Filter();
+      grouping = RecordGrouping.parse(
+        await SecureStorageService.getInstance().get(StorageKey.recordGrouping),
+      );
+      groupAlbumFirst = await SecureStorageService.getInstance().getFlag(
+        StorageKey.groupAlbumFirst,
+      );
+      // the list, next and previous follow the order of the grouping
+      tagFilter.sort = grouping.sort;
       if (isFolderView) {
         var startDate = tagFilter.startDate;
         var endDate = tagFilter.endDate;
@@ -132,11 +148,21 @@ class RecordsViewModel extends ChangeNotifier with InitOnce {
     _shareSelection.selectionChanged(selected, action);
   }
 
-  /// Shares a download link of the [selected] items. Returns whether the
-  /// selection should be reset.
-  Future<bool> share(List<ModelBase?> selected, BuildContext context) {
-    return _shareSelection.share(selected, context);
-  }
+  /// Shares a download link of the [selected] items, see
+  /// [RecordShareSelection.share]. Returns whether the selection should be
+  /// reset.
+  Future<bool> share(
+    List<ModelBase?> selected,
+    BuildContext context, {
+    required Future<bool> Function(ShareCheck check) confirmPartial,
+    required Future<(ShareOptions, bool)?> Function(ShareOptions options)
+    chooseOptions,
+  }) => _shareSelection.share(
+    selected,
+    context,
+    confirmPartial: confirmPartial,
+    chooseOptions: chooseOptions,
+  );
 
   /// Loads the records with the passing [filter] starting at [offset] and loading
   /// [take] data.
@@ -221,9 +247,6 @@ class RecordsViewModel extends ChangeNotifier with InitOnce {
   }
 
   Future<bool> isFilterPersistActive() async {
-    return (await SecureStorageService.getInstance().get(
-          SecureStorageService.saveFiltersStorageKey,
-        ))?.toLowerCase() ==
-        'true';
+    return SecureStorageService.getInstance().getFlag(StorageKey.saveFilters);
   }
 }

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
+import 'package:mml_app/components/common/profile_tile.dart';
+import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/services/livestreams/livestreams.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/share.dart';
@@ -13,7 +15,9 @@ import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
 import 'package:mml_app/view_models/playlists/overview.dart';
 import 'package:mml_app/view_models/records/overview.dart';
-import 'package:mml_app/view_models/settings.dart';
+import 'package:mml_app/view_models/settings/settings.dart';
+import 'package:mml_app/theme/wkd_space.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model for the main screen.
 class MainViewModel extends ChangeNotifier
@@ -41,16 +45,27 @@ class MainViewModel extends ChangeNotifier
   /// Returns, whether the server offered livestreams the last time.
   final Future<bool> Function() _lastLivestreams;
 
+  /// Returns the name of the registered user.
+  final Future<String?> Function() _loadName;
+
+  /// Initials of the registered user shown in the navigation.
+  String _initials = '';
+
   Timer? _retry;
 
   bool _disposed = false;
 
-  /// Initializes the view model. The livestream functions can be replaced
-  /// in tests.
+  /// Initializes the view model. The livestream functions and the loading
+  /// of the name can be replaced in tests.
   MainViewModel({
     Future<bool?> Function()? checkLivestreams,
     Future<bool> Function()? lastLivestreams,
-  }) : _checkLivestreams =
+    Future<String?> Function()? loadName,
+  }) : _loadName =
+           loadName ??
+           (() =>
+               SecureStorageService.getInstance().get(StorageKey.clientName)),
+       _checkLivestreams =
            checkLivestreams ?? LivestreamService.getInstance().hasLivestreams,
        _lastLivestreams =
            lastLivestreams ??
@@ -59,29 +74,54 @@ class MainViewModel extends ChangeNotifier
   /// Router service used for navigation in the app.
   final RouterService _routerService = RouterService.getInstance();
 
-  /// Items of the navigation bar in the current locale.
-  List<NavigationDestination> get navItems {
+  /// Items of the navigation bar in the current locale. Only the icons are
+  /// shown, the label is their tooltip.
+  List<NavigationDestination> get navItems => [
+    for (final (icon, selected, label) in _destinations)
+      NavigationDestination(
+        icon: icon,
+        selectedIcon: selected,
+        label: label,
+        tooltip: label,
+      ),
+  ];
+
+  /// Items of the navigation rail in the current locale.
+  List<NavigationRailDestination> get railItems => [
+    for (final (icon, selected, label) in _destinations)
+      NavigationRailDestination(
+        icon: Tooltip(message: label, child: icon),
+        selectedIcon: Tooltip(message: label, child: selected),
+        label: Text(label),
+      ),
+  ];
+
+  // icon, selected icon and label of each root route; the settings are
+  // reached with the avatar showing the initials of the user
+  List<(Widget, Widget, String)> get _destinations {
+    final avatar = CircleAvatar(
+      radius: WkdSpace.s4 * 0.875,
+      child: _initials.isEmpty
+          ? const Icon(Symbols.person, size: WkdSpace.s4, fill: 1)
+          : Text(_initials, style: const TextStyle(fontSize: WkdSpace.s3)),
+    );
     final items = {
-      RecordsViewModel.route: NavigationDestination(
-        icon: const Icon(Symbols.music_note),
-        selectedIcon: const Icon(Symbols.music_note, fill: 1),
-        label: locales.records,
+      RecordsViewModel.route: (
+        const Icon(Symbols.music_note),
+        const Icon(Symbols.music_note, fill: 1),
+        locales.records,
       ),
-      PlaylistViewModel.route: NavigationDestination(
-        icon: const Icon(Symbols.playlist_play),
-        selectedIcon: const Icon(Symbols.playlist_play, fill: 1),
-        label: locales.playlist,
+      PlaylistViewModel.route: (
+        const Icon(Symbols.playlist_play),
+        const Icon(Symbols.playlist_play, fill: 1),
+        locales.playlist,
       ),
-      LivestreamsViewModel.route: NavigationDestination(
-        icon: const Icon(Symbols.sensors),
-        selectedIcon: const Icon(Symbols.sensors, fill: 1),
-        label: locales.livestreams,
+      LivestreamsViewModel.route: (
+        const Icon(Symbols.sensors),
+        const Icon(Symbols.sensors, fill: 1),
+        locales.livestreams,
       ),
-      SettingsViewModel.route: NavigationDestination(
-        icon: const Icon(Symbols.settings),
-        selectedIcon: const Icon(Symbols.settings, fill: 1),
-        label: locales.settings,
-      ),
+      SettingsViewModel.route: (avatar, avatar, locales.profile),
     };
     return [for (final route in _routes) items[route]!];
   }
@@ -103,12 +143,25 @@ class MainViewModel extends ChangeNotifier
 
   Future<bool> _initialize(BuildContext context) async {
     _setLivestreams(await _lastLivestreams());
+    unawaited(_loadInitials());
     WidgetsBinding.instance.addObserver(this);
     unawaited(refreshLivestreams());
     WidgetsBinding.instance.addPostFrameCallback((_) => _openLinkOrResume());
     ShareService.getInstance().refresh();
     TranscriptService.getInstance().refresh();
     return true;
+  }
+
+  Future<void> _loadInitials() async {
+    try {
+      final initials = ProfileTile.initials(await _loadName() ?? '');
+      if (!_disposed && initials != _initials) {
+        _initials = initials;
+        notifyListeners();
+      }
+    } catch (_) {
+      // without the name the avatar shows the icon of a person
+    }
   }
 
   /// Asks the server, whether it offers livestreams, and updates the

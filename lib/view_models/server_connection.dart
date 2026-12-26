@@ -5,6 +5,7 @@ import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the server connection update screen.
 class ServerConnectionViewModel extends ChangeNotifier with InitOnce {
@@ -77,14 +78,8 @@ class ServerConnectionViewModel extends ChangeNotifier with InitOnce {
     }
 
     try {
-      await _storage.set(
-        SecureStorageService.appKeyStorageKey,
-        connectionSettings.apiKey,
-      );
-      await _storage.set(
-        SecureStorageService.serverNameStorageKey,
-        connectionSettings.serverName,
-      );
+      await _storage.set(StorageKey.appKey, connectionSettings.apiKey);
+      await _storage.set(StorageKey.serverName, connectionSettings.serverName);
       var isRegistered = await _clientService.isClientRegistered(
         handleErrors: false,
       );

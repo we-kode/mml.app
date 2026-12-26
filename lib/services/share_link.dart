@@ -9,6 +9,7 @@ import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that creates links to searches and records and opens the links the
 /// app receives.
@@ -135,9 +136,7 @@ class ShareLinkService {
     BuildContext context,
     Uri Function(String serverName) createUri,
   ) async {
-    final serverName = await _store.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    final serverName = await _store.get(StorageKey.serverName);
     if (serverName == null || !context.mounted) {
       return;
     }
@@ -155,9 +154,7 @@ class ShareLinkService {
 
   Future<void> _handle(ShareLink received) async {
     var link = received;
-    final serverName = await _store.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    final serverName = await _store.get(StorageKey.serverName);
     final messenger = MessengerService.getInstance();
     if (link.server != null &&
         link.server!.toLowerCase() != serverName?.toLowerCase()) {

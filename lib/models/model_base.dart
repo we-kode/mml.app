@@ -68,7 +68,7 @@ abstract class ModelBase {
   }
 
   /// Returns an icon which can be used as prefix in list.
-  Icon? getPrefixIcon(BuildContext context) {
+  Widget? getPrefixIcon(BuildContext context) {
     return null;
   }
 

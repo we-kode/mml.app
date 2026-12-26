@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +7,7 @@ import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/play_report.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that measures the plays of streamed records and reports them to the
 /// anonymous statistics of the server. Records of offline playlists and
@@ -126,7 +126,7 @@ class PlaybackStatisticsService {
       await _send([for (final (play, _) in batch) play]);
       _pending.removeRange(0, batch.length);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         _supported = false;
         _pending.clear();
       } else {
