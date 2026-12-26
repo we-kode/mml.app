@@ -4,16 +4,21 @@ import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
+import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Determines the records played before and after a record: from the server
 /// in the filtered list or from the playlist of an offline record.
 class PlayQueue {
   final ApiService _apiService;
+  final GroupVisibilityService _groupVisibility;
 
-  /// Creates the queue, which asks the server with the [apiService].
-  PlayQueue([ApiService? apiService])
-    : _apiService = apiService ?? ApiService.getInstance();
+  /// Creates the queue, which asks the server with the [apiService] and skips
+  /// the records hidden by the [groupVisibility].
+  PlayQueue([ApiService? apiService, GroupVisibilityService? groupVisibility])
+    : _apiService = apiService ?? ApiService.getInstance(),
+      _groupVisibility =
+          groupVisibility ?? GroupVisibilityService.getInstance();
 
   /// Returns the record played after the [current] one or, with [reverse],
   /// before it; null at the end without [repeat] or if the server cannot be
@@ -44,7 +49,7 @@ class PlayQueue {
           'shuffle': shuffle,
           'filter': ?filter,
         },
-        data: tagFilter?.toJson() ?? {},
+        data: await _groupVisibility.filterBody(tagFilter),
         options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
       );
       if (response.data != null) {
@@ -98,7 +103,7 @@ class PlayQueue {
       response = await _apiService.request(
         '/media/stream/upcoming/${current.recordId}',
         queryParameters: {'repeat': repeat, 'count': count, 'filter': ?filter},
-        data: tagFilter?.toJson() ?? {},
+        data: await _groupVisibility.filterBody(tagFilter),
         options: Options(
           method: 'POST',
           extra: {ApiService.silentErrorsKey: true, ApiService.retryKey: true},

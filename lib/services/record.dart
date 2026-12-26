@@ -15,6 +15,11 @@ class RecordService {
   /// Instance of the [ApiService] to access the server with.
   final ApiService _apiService = ApiService.getInstance();
 
+  /// Instance of the [GroupVisibilityService], whose hidden groups are left
+  /// out of the lists.
+  final GroupVisibilityService _groupVisibility =
+      GroupVisibilityService.getInstance();
+
   /// Private constructor of the service.
   RecordService._();
 
@@ -39,7 +44,7 @@ class RecordService {
       offset: offset,
       take: take,
       method: 'POST',
-      data: await _body(tagFilter),
+      data: await _groupVisibility.filterBody(tagFilter),
       retry: true,
     );
   }
@@ -102,13 +107,8 @@ class RecordService {
       offset: offset,
       take: take,
       method: 'POST',
-      data: await _body(subfilter),
+      data: await _groupVisibility.filterBody(subfilter),
       retry: true,
     );
   }
-
-  Future<Map<String, dynamic>> _body(ID3TagFilter? tagFilter) async => {
-    ...?tagFilter?.toJson(),
-    'excludedGroups': await GroupVisibilityService.getInstance().hiddenGroups(),
-  };
 }

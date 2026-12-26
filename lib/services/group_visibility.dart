@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/client_group.dart';
+import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/types/storage_key.dart';
 import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that loads the groups of the client and stores the groups, whose
-/// records and livestreams are hidden in the lists.
+/// records and livestreams are hidden in the lists and skipped by the player.
 class GroupVisibilityService {
   static final GroupVisibilityService _instance = GroupVisibilityService._();
 
@@ -70,6 +71,13 @@ class GroupVisibilityService {
     final value = await _store.get(StorageKey.hiddenGroups) ?? '';
     return value.split(',').where((id) => id.isNotEmpty).toList();
   }
+
+  /// Returns the body of a request for records matching the [tagFilter]
+  /// without the hidden groups.
+  Future<Map<String, dynamic>> filterBody(ID3TagFilter? tagFilter) async => {
+    ...?tagFilter?.toJson(),
+    'excludedGroups': await hiddenGroups(),
+  };
 
   /// Stores the ids of the hidden groups.
   Future<void> setHiddenGroups(List<String> ids) {

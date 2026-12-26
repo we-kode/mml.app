@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/services/player/play_queue.dart';
 
 class _Server extends Fake implements ApiService {
@@ -35,6 +36,14 @@ class _Server extends Fake implements ApiService {
   }
 }
 
+class _Groups extends Fake implements GroupVisibilityService {
+  @override
+  Future<Map<String, dynamic>> filterBody(ID3TagFilter? tagFilter) async => {
+    ...?tagFilter?.toJson(),
+    'excludedGroups': ['g1'],
+  };
+}
+
 void main() {
   final current = Record(recordId: 'r1', checksum: '');
   late _Server server;
@@ -42,7 +51,7 @@ void main() {
 
   setUp(() {
     server = _Server();
-    queue = PlayQueue(server);
+    queue = PlayQueue(server, _Groups());
   });
 
   test(
@@ -65,6 +74,7 @@ void main() {
       expect(path, '/media/stream/previous/r1');
       expect(query, {'repeat': true, 'shuffle': false, 'filter': 'choir'});
       expect((data as Map)['sort'], 1);
+      expect(data['excludedGroups'], ['g1']);
     },
   );
 
@@ -84,6 +94,9 @@ void main() {
     final next = await queue.upcoming(current, repeat: false, shuffle: false);
     expect(next.single.recordId, 'r2');
     expect(server.requests.single.$1, '/media/stream/upcoming/r1');
+    expect(server.requests.single.$3, {
+      'excludedGroups': ['g1'],
+    });
 
     server.answer = 404;
     expect(await queue.upcoming(current, repeat: false, shuffle: false), []);
