@@ -8,6 +8,7 @@ import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/local_settings.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/services/settings_sync.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Fake settings of the device, whose values are plain maps by category.
 class _Local extends Fake implements LocalSettingsService {
@@ -111,7 +112,7 @@ void main() {
 
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.clientIdStorageKey: 'client',
+      StorageKey.clientId.key: 'client',
     });
     server = _Server();
     local = _Local();
@@ -192,7 +193,7 @@ void main() {
   });
 
   test('ignores revisions of a former registration', () async {
-    await store.setJson(SecureStorageService.settingsSyncStorageKey, {
+    await store.setJson(StorageKey.settingsSync, {
       'transferRevision': 1,
       'clientId': 'old',
     });
@@ -214,7 +215,7 @@ void main() {
 
   test('turning the backup off deletes the settings on the server', () async {
     await service.sync();
-    await store.setJson(SecureStorageService.settingsSyncStorageKey, {
+    await store.setJson(StorageKey.settingsSync, {
       ...(await service.loadState()).toJson(),
       'enabled': false,
       'changedAt': DateTime.now()

@@ -22,6 +22,7 @@ import 'package:mml_app/types/live_failure.dart';
 import 'package:mml_app/types/live_playback_state.dart';
 import 'package:mml_app/types/live_way.dart';
 import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Plays livestreams in real time with WebRTC and falls back to HLS without
 /// telling the listener. After WebRTC failed in a type of network, HLS is
@@ -85,9 +86,7 @@ class LivePlaybackService {
         (LiveWay.hls, false) => HlsLiveBackend(),
       },
       () => ApiService.getInstance().getHeaders(),
-      () => SecureStorageService.getInstance().get(
-        SecureStorageService.serverNameStorageKey,
-      ),
+      () => SecureStorageService.getInstance().get(StorageKey.serverName),
       () => ClientService.getInstance().refreshToken(),
       LivestreamHubService.getInstance(),
       NetworkService.getInstance(),

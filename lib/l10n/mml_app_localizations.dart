@@ -129,7 +129,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineError.
   ///
   /// In de, this message translates to:
-  /// **'Stellen Sie die Internetverbindung her und versuchen Sie es erneut'**
+  /// **'Stell die Internetverbindung her und versuch es erneut.'**
   String get offlineError;
 
   /// No description provided for @unexpectedError.
@@ -141,7 +141,7 @@ abstract class AppLocalizations {
   /// No description provided for @forbidden.
   ///
   /// In de, this message translates to:
-  /// **'Sie haben nicht die notwendigen Rechte, die Aktion auszuführen!'**
+  /// **'Du hast nicht die notwendigen Rechte, die Aktion auszuführen.'**
   String get forbidden;
 
   /// No description provided for @done.
@@ -165,13 +165,13 @@ abstract class AppLocalizations {
   /// No description provided for @registrationScan.
   ///
   /// In de, this message translates to:
-  /// **'Scannen Sie den QR-Code in der Administration, um Ihr Gerät zu registrieren.'**
+  /// **'Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.'**
   String get registrationScan;
 
   /// No description provided for @registrationError.
   ///
   /// In de, this message translates to:
-  /// **'Ein Fehler ist beim Registrieren aufgetreten. Versuchen Sie es erneut!'**
+  /// **'Beim Registrieren ist ein Fehler aufgetreten. Versuch es erneut.'**
   String get registrationError;
 
   /// No description provided for @registrationSuccess.
@@ -189,7 +189,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationEnterName.
   ///
   /// In de, this message translates to:
-  /// **'Geben Sie Ihren Namen ein, um sich zu registrieren.'**
+  /// **'Gib deinen Namen ein, um dich zu registrieren.'**
   String get registrationEnterName;
 
   /// No description provided for @registrationRSA.
@@ -201,7 +201,7 @@ abstract class AppLocalizations {
   /// No description provided for @reRegister.
   ///
   /// In de, this message translates to:
-  /// **'Ihre Registrierung ist nicht mehr gültig. Registrieren Sie Ihr Gerät erneut!'**
+  /// **'Deine Registrierung ist nicht mehr gültig. Registriere dein Gerät erneut.'**
   String get reRegister;
 
   /// No description provided for @records.
@@ -219,7 +219,7 @@ abstract class AppLocalizations {
   /// No description provided for @playlist.
   ///
   /// In de, this message translates to:
-  /// **'Gespeicherte Titel'**
+  /// **'Gespeichert'**
   String get playlist;
 
   /// No description provided for @next.
@@ -243,19 +243,19 @@ abstract class AppLocalizations {
   /// No description provided for @invalidFirstName.
   ///
   /// In de, this message translates to:
-  /// **'Bitte geben Sie einen Vornamen an!'**
+  /// **'Bitte gib einen Vornamen an.'**
   String get invalidFirstName;
 
   /// No description provided for @invalidLastName.
   ///
   /// In de, this message translates to:
-  /// **'Bitte geben Sie einen Nachnamen an!'**
+  /// **'Bitte gib einen Nachnamen an.'**
   String get invalidLastName;
 
   /// No description provided for @notReachable.
   ///
   /// In de, this message translates to:
-  /// **'Der Server ist nicht erreichbar! Bitte prüfen Sie Ihre Netzwerkverbindung!'**
+  /// **'Der Server ist nicht erreichbar. Bitte prüf deine Netzwerkverbindung.'**
   String get notReachable;
 
   /// No description provided for @changeServerConnection.
@@ -303,13 +303,13 @@ abstract class AppLocalizations {
   /// No description provided for @updateConnectionSettingsScan.
   ///
   /// In de, this message translates to:
-  /// **'Scannen Sie den QR-Code in der Administration, um die Einstellungen zu ändern.'**
+  /// **'Scanne den QR-Code in der Administration, um die Einstellungen zu ändern.'**
   String get updateConnectionSettingsScan;
 
   /// No description provided for @updateConnectionSettingsError.
   ///
   /// In de, this message translates to:
-  /// **'Ein Fehler ist bei der Änderung aufgetreten. Versuchen Sie es erneut!'**
+  /// **'Bei der Änderung ist ein Fehler aufgetreten. Versuch es erneut.'**
   String get updateConnectionSettingsError;
 
   /// No description provided for @updateConnectionSettingsSuccess.
@@ -333,19 +333,19 @@ abstract class AppLocalizations {
   /// No description provided for @introTextRegister.
   ///
   /// In de, this message translates to:
-  /// **'Scannen Sie den QR-Code in der Administration, um Ihr Gerät zu registrieren.'**
+  /// **'Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.'**
   String get introTextRegister;
 
   /// No description provided for @introTitleRecords.
   ///
   /// In de, this message translates to:
-  /// **'Hören'**
+  /// **'Entdecken und hören'**
   String get introTitleRecords;
 
   /// No description provided for @introTextRecords.
   ///
   /// In de, this message translates to:
-  /// **'Greifen Sie auf verfügbare Audio-Aufnahmen zu, filtern Sie diese nach Belieben und hören Sie diese an.'**
+  /// **'Such und filtere die Aufnahmen und hör sie direkt im Player.'**
   String get introTextRecords;
 
   /// No description provided for @introTitlePlaylist.
@@ -357,7 +357,7 @@ abstract class AppLocalizations {
   /// No description provided for @introTextPlaylist.
   ///
   /// In de, this message translates to:
-  /// **'Fügen Sie Ihre Lieblingsaufnahmen zu offline Playlists hinzu und hören Sie diese auch wenn gerade kein Internet da ist.'**
+  /// **'Markiere Favoriten mit einem Stern und speichere Aufnahmen in Playlists, um sie auch ohne Internet zu hören.'**
   String get introTextPlaylist;
 
   /// No description provided for @unknown.
@@ -420,6 +420,12 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get filter;
 
+  /// Tooltip of the button in a group header, which filters the list by the group
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dieser Gruppe filtern'**
+  String get filterByGroup;
+
   /// No description provided for @add.
   ///
   /// In de, this message translates to:
@@ -435,19 +441,31 @@ abstract class AppLocalizations {
   /// No description provided for @editPlaylist.
   ///
   /// In de, this message translates to:
-  /// **'Wiedergabeliste bearbeiten'**
+  /// **'Liste bearbeiten'**
   String get editPlaylist;
+
+  /// No description provided for @playlistName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get playlistName;
+
+  /// No description provided for @importPlaylist.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste importieren'**
+  String get importPlaylist;
 
   /// No description provided for @addPlaylist.
   ///
   /// In de, this message translates to:
-  /// **'Wiedergabeliste hinzufügen'**
+  /// **'Neue Liste'**
   String get addPlaylist;
 
   /// No description provided for @invalidDisplayName.
   ///
   /// In de, this message translates to:
-  /// **'Bitte geben Sie einen Namen an!'**
+  /// **'Bitte gib einen Namen an.'**
   String get invalidDisplayName;
 
   /// No description provided for @playlistUniqueConstraintFailed.
@@ -471,7 +489,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteConfirmation.
   ///
   /// In de, this message translates to:
-  /// **'Möchten Sie tatsächlich die gewählten Datensätze löschen?'**
+  /// **'Möchtest du die gewählten Datensätze wirklich löschen?'**
   String get deleteConfirmation;
 
   /// No description provided for @download.
@@ -483,13 +501,13 @@ abstract class AppLocalizations {
   /// No description provided for @fileNotFound.
   ///
   /// In de, this message translates to:
-  /// **'Datei konnte nicht gefunden werden. Fügen Sie die Aufnahme erneut zu einer Playlist hinzu.'**
+  /// **'Die Datei wurde nicht gefunden. Füge die Aufnahme erneut zu einer Playlist hinzu.'**
   String get fileNotFound;
 
   /// No description provided for @downloadError.
   ///
   /// In de, this message translates to:
-  /// **'Download fehlgeschlagen. Überprüfen Sie ihre Verbindung und Speicherplatz und versuchen Sie es erneut.'**
+  /// **'Download fehlgeschlagen. Prüf deine Verbindung und den Speicherplatz und versuch es erneut.'**
   String get downloadError;
 
   /// No description provided for @back.
@@ -513,7 +531,7 @@ abstract class AppLocalizations {
   /// No description provided for @notReachableRecord.
   ///
   /// In de, this message translates to:
-  /// **'Die Aufnahme konnte nicht geladen werden! Versuchen Sie es später noch einmal.'**
+  /// **'Die Aufnahme konnte nicht geladen werden. Versuch es später noch einmal.'**
   String get notReachableRecord;
 
   /// No description provided for @faq.
@@ -639,7 +657,7 @@ abstract class AppLocalizations {
   /// No description provided for @notDownloadedRecords.
   ///
   /// In de, this message translates to:
-  /// **'Folgende Aufnahmen sind nicht mehr verfügbar oder Sie haben kein Recht es herunterzuladen.'**
+  /// **'Folgende Aufnahmen sind nicht mehr verfügbar oder du darfst sie nicht herunterladen.'**
   String get notDownloadedRecords;
 
   /// No description provided for @overview.
@@ -693,7 +711,7 @@ abstract class AppLocalizations {
   /// No description provided for @livestreamUnreachableHint.
   ///
   /// In de, this message translates to:
-  /// **'Ihr Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuchen Sie es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisieren Sie auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.'**
+  /// **'Dein Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuch es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisiere auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.'**
   String get livestreamUnreachableHint;
 
   /// No description provided for @faqLivestreamNetwork.
@@ -725,6 +743,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Offline'**
   String get livestreamOffline;
+
+  /// No description provided for @livestreamAudio.
+  ///
+  /// In de, this message translates to:
+  /// **'Audio'**
+  String get livestreamAudio;
+
+  /// No description provided for @livestreamVideo.
+  ///
+  /// In de, this message translates to:
+  /// **'Video'**
+  String get livestreamVideo;
 
   /// No description provided for @livestreamOfflineHint.
   ///
@@ -807,7 +837,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorAuthenticationExpired.
   ///
   /// In de, this message translates to:
-  /// **'Registrieren Sie sich in {appTitle}'**
+  /// **'Registriere dich in {appTitle}'**
   String errorAuthenticationExpired(String appTitle);
 
   /// No description provided for @cacheSettings.
@@ -1029,8 +1059,20 @@ abstract class AppLocalizations {
   /// No description provided for @shareSettings.
   ///
   /// In de, this message translates to:
-  /// **'Download-Links'**
+  /// **'Share-Links'**
   String get shareSettings;
+
+  /// No description provided for @shareSettingsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültigkeit und Grenzen geteilter Links'**
+  String get shareSettingsHint;
+
+  /// No description provided for @shareMyLinksInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Von dir erstellte Links ansehen und löschen'**
+  String get shareMyLinksInfo;
 
   /// No description provided for @shareMyLinks.
   ///
@@ -1071,7 +1113,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareSettingsInfo.
   ///
   /// In de, this message translates to:
-  /// **'Diese Einstellungen gelten für Download-Links, die Sie erstellen. Sie greifen nur, wenn Sie Aufnahmen teilen dürfen und der Administrator die Auswahl erlaubt.'**
+  /// **'Diese Einstellungen gelten für Download-Links, die du erstellst. Sie greifen nur, wenn du Aufnahmen teilen darfst und der Administrator die Auswahl erlaubt.'**
   String get shareSettingsInfo;
 
   /// No description provided for @shareAskBeforeSharing.
@@ -1083,7 +1125,7 @@ abstract class AppLocalizations {
   /// No description provided for @sharePartial.
   ///
   /// In de, this message translates to:
-  /// **'Sie dürfen nur {shareable} von {total} ausgewählten Aufnahmen teilen. Es werden nur diese geteilt.'**
+  /// **'Du darfst nur {shareable} von {total} ausgewählten Aufnahmen teilen. Es werden nur diese geteilt.'**
   String sharePartial(int shareable, int total);
 
   /// No description provided for @shareLinkOtherServer.
@@ -1104,6 +1146,12 @@ abstract class AppLocalizations {
   /// **'Wiedergabe fortsetzen'**
   String get resumePlayback;
 
+  /// No description provided for @resumePlaybackHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim nächsten Start der App liegt die zuletzt gehörte Aufnahme an derselben Stelle bereit.'**
+  String get resumePlaybackHint;
+
   /// No description provided for @faqShareLinks.
   ///
   /// In de, this message translates to:
@@ -1113,7 +1161,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqShareLinksDescription.
   ///
   /// In de, this message translates to:
-  /// **'Tippen Sie in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.'**
+  /// **'Tippe in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.'**
   String get faqShareLinksDescription;
 
   /// No description provided for @faqShareDownload.
@@ -1125,7 +1173,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqShareDownloadDescription.
   ///
   /// In de, this message translates to:
-  /// **'Halten Sie in der Aufnahmenliste eine Aufnahme oder einen Ordner gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Symbol zum Teilen eines Download-Links. Wer den Link öffnet, lädt die Aufnahmen im Browser herunter, auch ohne die App: eine Aufnahme als Audiodatei, mehrere als ZIP-Archiv, jeweils mit dem Titel als Dateiname. Ein Link kann höchstens 100 Aufnahmen enthalten. Das Symbol erscheint nur, wenn Sie die ausgewählten Aufnahmen teilen dürfen. Dürfen Sie nur einen Teil teilen, werden Sie darauf hingewiesen und nur dieser Teil wird geteilt. Ob Gültigkeit und Einmal-Link in den Einstellungen unter „Download-Links“ gewählt werden können, bestimmt der Administrator. Ihre aktiven Download-Links sehen und löschen Sie in den Einstellungen unter „Meine aktiven Links“. Ein gelöschter Link funktioniert sofort nicht mehr.'**
+  /// **'Halte in der Aufnahmenliste eine Aufnahme oder einen Ordner gedrückt und wähle weitere aus. Tippe dann oben rechts auf das Symbol zum Teilen eines Download-Links. Wer den Link öffnet, lädt die Aufnahmen im Browser herunter, auch ohne die App: eine Aufnahme als Audiodatei, mehrere als ZIP-Archiv, jeweils mit dem Titel als Dateiname. Ein Link kann höchstens 100 Aufnahmen enthalten. Das Symbol erscheint nur, wenn du die ausgewählten Aufnahmen teilen darfst. Darfst du nur einen Teil teilen, wirst du darauf hingewiesen und nur dieser Teil wird geteilt. Ob Gültigkeit und Einmal-Link in den Einstellungen unter „Download-Links“ gewählt werden können, bestimmt der Administrator. Deine aktiven Download-Links siehst und löschst du in den Einstellungen unter „Meine aktiven Links“. Ein gelöschter Link funktioniert sofort nicht mehr.'**
   String get faqShareDownloadDescription;
 
   /// No description provided for @faqResumePlayback.
@@ -1137,13 +1185,13 @@ abstract class AppLocalizations {
   /// No description provided for @faqResumePlaybackDescription.
   ///
   /// In de, this message translates to:
-  /// **'Aktivieren Sie in den Einstellungen „Wiedergabe fortsetzen“. Beim nächsten Öffnen der App wird die zuletzt gehörte Aufnahme an der Stelle bereitgestellt, an der Sie aufgehört haben. Starten Sie sie mit der Wiedergabetaste. Die Funktion ist standardmäßig ausgeschaltet.'**
+  /// **'Schalte in den Einstellungen „Wiedergabe fortsetzen“ ein. Beim nächsten Öffnen der App wird die zuletzt gehörte Aufnahme an der Stelle bereitgestellt, an der du aufgehört hast. Starte sie mit der Wiedergabetaste. Die Funktion ist standardmäßig ausgeschaltet.'**
   String get faqResumePlaybackDescription;
 
   /// No description provided for @shareTooMany.
   ///
   /// In de, this message translates to:
-  /// **'Ein Link kann höchstens {limit} Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.'**
+  /// **'Ein Link kann höchstens {limit} Aufnahmen enthalten. Wähle weniger Aufnahmen oder einen kleineren Ordner aus und erstelle bei Bedarf mehrere Links.'**
   String shareTooMany(int limit);
 
   /// No description provided for @favoriteBackup.
@@ -1151,6 +1199,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Favoriten auf Server sichern'**
   String get favoriteBackup;
+
+  /// No description provided for @favoriteBackupHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Favoriten für ein neues Gerät speichern. Ausschalten löscht sie dort.'**
+  String get favoriteBackupHint;
 
   /// No description provided for @showOnlineStatus.
   ///
@@ -1257,7 +1311,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqShareFavoritesDescription.
   ///
   /// In de, this message translates to:
-  /// **'Halten Sie in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die Sie z. B. per Messenger oder E-Mail versenden. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.'**
+  /// **'Halte in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wähle weitere aus. Tippe dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die du z. B. per Messenger oder E-Mail versendest. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.'**
   String get faqShareFavoritesDescription;
 
   /// No description provided for @faqFavoriteBackup.
@@ -1269,7 +1323,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqFavoriteBackupDescription.
   ///
   /// In de, this message translates to:
-  /// **'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden Ihre Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.'**
+  /// **'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden deine Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.'**
   String get faqFavoriteBackupDescription;
 
   /// No description provided for @downloadPartlyFailed.
@@ -1407,8 +1461,14 @@ abstract class AppLocalizations {
   /// No description provided for @clientDataHint.
   ///
   /// In de, this message translates to:
-  /// **'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhalten Sie eine vollständige Kopie als JSON-Datei.'**
+  /// **'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhältst du eine vollständige Kopie als JSON-Datei.'**
   String get clientDataHint;
+
+  /// No description provided for @clientDataInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansehen und exportieren, was der Server über dieses Gerät speichert'**
+  String get clientDataInfo;
 
   /// No description provided for @clientDataIncomplete.
   ///
@@ -1419,13 +1479,13 @@ abstract class AppLocalizations {
   /// No description provided for @clientDataNotLoaded.
   ///
   /// In de, this message translates to:
-  /// **'Die Daten konnten nicht geladen werden. Bitte prüfen Sie die Verbindung zum Server.'**
+  /// **'Die Daten konnten nicht geladen werden. Bitte prüf die Verbindung zum Server.'**
   String get clientDataNotLoaded;
 
   /// No description provided for @clientDataTooManyRequests.
   ///
   /// In de, this message translates to:
-  /// **'Sie haben Ihre Daten zu oft angefragt. Bitte versuchen Sie es in einigen Minuten erneut.'**
+  /// **'Du hast deine Daten zu oft angefragt. Bitte versuch es in einigen Minuten erneut.'**
   String get clientDataTooManyRequests;
 
   /// No description provided for @clientDataRegistration.
@@ -1583,6 +1643,414 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Keine Gruppe'**
   String get clientDataNoGroups;
+
+  /// No description provided for @playerUpNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Nächstes'**
+  String get playerUpNext;
+
+  /// No description provided for @playerUpNextShuffle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei Zufallswiedergabe ist nicht vorhersagbar, was als Nächstes kommt.'**
+  String get playerUpNextShuffle;
+
+  /// No description provided for @playerNoUpcoming.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach kommt keine Aufnahme mehr.'**
+  String get playerNoUpcoming;
+
+  /// No description provided for @playerTranscript.
+  ///
+  /// In de, this message translates to:
+  /// **'Text'**
+  String get playerTranscript;
+
+  /// No description provided for @playerSimilar.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche'**
+  String get playerSimilar;
+
+  /// No description provided for @playerMinimize.
+  ///
+  /// In de, this message translates to:
+  /// **'Player verkleinern'**
+  String get playerMinimize;
+
+  /// No description provided for @playerOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Player öffnen'**
+  String get playerOpen;
+
+  /// No description provided for @playerStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergabe beenden'**
+  String get playerStop;
+
+  /// No description provided for @playerPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get playerPlay;
+
+  /// No description provided for @playerPause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pausieren'**
+  String get playerPause;
+
+  /// No description provided for @playerNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Aufnahme'**
+  String get playerNext;
+
+  /// No description provided for @playerPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorherige Aufnahme'**
+  String get playerPrevious;
+
+  /// No description provided for @playerRewind.
+  ///
+  /// In de, this message translates to:
+  /// **'10 Sekunden zurück'**
+  String get playerRewind;
+
+  /// No description provided for @playerForward.
+  ///
+  /// In de, this message translates to:
+  /// **'10 Sekunden vor'**
+  String get playerForward;
+
+  /// No description provided for @playerSpeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschwindigkeit'**
+  String get playerSpeed;
+
+  /// No description provided for @playerSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahme speichern'**
+  String get playerSave;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Konnte nicht geladen werden.'**
+  String get loadFailed;
+
+  /// No description provided for @profile.
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get profile;
+
+  /// No description provided for @search.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche löschen'**
+  String get clearSearch;
+
+  /// No description provided for @removeAllFilters.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Filter entfernen'**
+  String get removeAllFilters;
+
+  /// No description provided for @groupingDateAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum + Album'**
+  String get groupingDateAlbum;
+
+  /// No description provided for @groupingDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get groupingDate;
+
+  /// No description provided for @groupingMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Monat'**
+  String get groupingMonth;
+
+  /// No description provided for @groupingYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get groupingYear;
+
+  /// No description provided for @groupingAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Album'**
+  String get groupingAlbum;
+
+  /// No description provided for @groupingArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpret'**
+  String get groupingArtist;
+
+  /// No description provided for @groupingGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Genre'**
+  String get groupingGenre;
+
+  /// No description provided for @groupingLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get groupingLanguage;
+
+  /// No description provided for @groupingNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine'**
+  String get groupingNone;
+
+  /// No description provided for @withoutAlbum.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Album'**
+  String get withoutAlbum;
+
+  /// No description provided for @withoutArtist.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Interpret'**
+  String get withoutArtist;
+
+  /// No description provided for @withoutGenre.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Genre'**
+  String get withoutGenre;
+
+  /// No description provided for @withoutLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Sprache'**
+  String get withoutLanguage;
+
+  /// No description provided for @grouping.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppieren'**
+  String get grouping;
+
+  /// Toggle: date and album group headers show the album above the date
+  ///
+  /// In de, this message translates to:
+  /// **'Album vor dem Datum zeigen'**
+  String get groupAlbumFirst;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung & Sprache'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionAppearanceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Design, Farben und Sprache'**
+  String get settingsSectionAppearanceHint;
+
+  /// No description provided for @settingsSectionRecordsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeige, Gruppierung und Filter der Liste'**
+  String get settingsSectionRecordsHint;
+
+  /// No description provided for @settingsSectionPlayback.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiedergabe'**
+  String get settingsSectionPlayback;
+
+  /// No description provided for @settingsSectionPlaybackHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Player und Fortsetzen'**
+  String get settingsSectionPlaybackHint;
+
+  /// No description provided for @settingsSectionSharing.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get settingsSectionSharing;
+
+  /// No description provided for @settingsSectionSharingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Links und Optionen zum Teilen'**
+  String get settingsSectionSharingHint;
+
+  /// No description provided for @settingsSectionAnnouncementsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitteilungen des Servers'**
+  String get settingsSectionAnnouncementsHint;
+
+  /// No description provided for @settingsSectionPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenschutz & Sicherung'**
+  String get settingsSectionPrivacy;
+
+  /// No description provided for @settingsSectionPrivacyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Online-Status, Sicherung und gespeicherte Daten'**
+  String get settingsSectionPrivacyHint;
+
+  /// No description provided for @settingsSectionStorage.
+  ///
+  /// In de, this message translates to:
+  /// **'Speicherverwaltung'**
+  String get settingsSectionStorage;
+
+  /// No description provided for @settingsSectionStorageHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenspeicher der Cover'**
+  String get settingsSectionStorageHint;
+
+  /// No description provided for @settingsSectionConnection.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung'**
+  String get settingsSectionConnection;
+
+  /// No description provided for @settingsSectionConnectionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Server wechseln oder Registrierung entfernen'**
+  String get settingsSectionConnectionHint;
+
+  /// No description provided for @settingsSectionInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Hilfe & Info'**
+  String get settingsSectionInfo;
+
+  /// No description provided for @settingsSectionInfoHint.
+  ///
+  /// In de, this message translates to:
+  /// **'FAQ, Rechtliches, Lizenzen und Version'**
+  String get settingsSectionInfoHint;
+
+  /// No description provided for @settingsNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Einstellung gefunden.'**
+  String get settingsNoResults;
+
+  /// No description provided for @miniPlayerStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Mini-Player starten'**
+  String get miniPlayerStart;
+
+  /// No description provided for @miniPlayerStartHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonst öffnet eine Aufnahme den Vollbild-Player.'**
+  String get miniPlayerStartHint;
+
+  /// No description provided for @plainSeekBar.
+  ///
+  /// In de, this message translates to:
+  /// **'Einfache Fortschrittsleiste'**
+  String get plainSeekBar;
+
+  /// No description provided for @plainSeekBarHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Statt der Waveform, sobald der Server sie liefert.'**
+  String get plainSeekBarHint;
+
+  /// No description provided for @profileUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Gerät'**
+  String get profileUnknown;
+
+  /// No description provided for @playlistPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get playlistPlay;
+
+  /// No description provided for @playlistShuffle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zufällig'**
+  String get playlistShuffle;
+
+  /// No description provided for @showAsGrid.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Raster anzeigen'**
+  String get showAsGrid;
+
+  /// No description provided for @showAsList.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Liste anzeigen'**
+  String get showAsList;
+
+  /// No description provided for @playlistRecordCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Aufnahme} other{{count} Aufnahmen}}'**
+  String playlistRecordCount(int count);
+
+  /// No description provided for @introBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get introBack;
+
+  /// No description provided for @introPage.
+  ///
+  /// In de, this message translates to:
+  /// **'Seite {page} von {count}'**
+  String introPage(int page, int count);
+
+  /// No description provided for @introTitleWelcome.
+  ///
+  /// In de, this message translates to:
+  /// **'Willkommen'**
+  String get introTitleWelcome;
+
+  /// No description provided for @introTextWelcome.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier findest du die Aufnahmen, die für dich freigegeben sind, und hörst sie, wann und wo du willst.'**
+  String get introTextWelcome;
+
+  /// No description provided for @introStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Loslegen'**
+  String get introStart;
 }
 
 class _AppLocalizationsDelegate

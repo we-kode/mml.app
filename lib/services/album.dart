@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/models/album.dart';
 import 'package:mml_app/services/api.dart';
@@ -20,19 +19,12 @@ class AlbumService {
   }
 
   /// Returns a list of albums with the amount of [take] starting from the [offset].
-  Future<ModelList> getAlbums(String? filter, int? offset, int? take) async {
-    var response = await _apiService.request(
-      '/media/album/albums',
-      queryParameters: {"filter": filter, "skip": offset, "take": take},
-      options: Options(method: 'GET'),
-    );
-
-    return ModelList(
-      List<Album>.from(
-        response.data['items'].map((item) => Album.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
-    );
-  }
+  Future<ModelList> getAlbums(String? filter, int? offset, int? take) =>
+      _apiService.page(
+        '/media/album/albums',
+        Album.fromJson,
+        filter: filter,
+        offset: offset,
+        take: take,
+      );
 }

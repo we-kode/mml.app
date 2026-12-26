@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/appearance.dart';
 import 'package:mml_app/services/client.dart';
 import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that handles requests to the server by adding all necessary headers
 /// and handles errors with interceptors, that can occur during requests.
@@ -80,6 +83,46 @@ class ApiService {
     );
   }
 
+  /// Loads the page of the list at [path] with up to [take] items starting at
+  /// [offset], which match the [filter], each read with [fromJson]. The
+  /// [query] is sent too, a [data] body with other methods than GET.
+  Future<ModelList> page<T extends ModelBase>(
+    String path,
+    T Function(Map<String, dynamic> json) fromJson, {
+    String? filter,
+    int? offset,
+    int? take,
+    String method = 'GET',
+    Object? data,
+    Map<String, dynamic> query = const {},
+    bool retry = false,
+    ListFormat? listFormat,
+  }) async {
+    final response = await request(
+      path,
+      queryParameters: {
+        'filter': ?filter,
+        if (offset != null) 'skip': offset.toString(),
+        if (take != null) 'take': take.toString(),
+        ...query,
+      },
+      data: data,
+      options: Options(
+        method: method,
+        listFormat: listFormat,
+        extra: {if (retry) retryKey: true},
+      ),
+    );
+    return ModelList(
+      [
+        for (final item in response.data['items'])
+          fromJson(item as Map<String, dynamic>),
+      ],
+      offset ?? 0,
+      response.data['totalCount'],
+    );
+  }
+
   /// Initializes the [dio] instance with interceptors for the default handling.
   ///
   /// Adds interceptors for error handling if [addErrorHandling] is set to true.
@@ -103,15 +146,13 @@ class ApiService {
         AppearanceService.getInstance().language.locale?.languageCode ??
         Intl.shortLocale(Platform.localeName);
 
-    var accessToken = await _store.get(
-      SecureStorageService.accessTokenStorageKey,
-    );
+    var accessToken = await _store.get(StorageKey.accessToken);
 
     if (accessToken != null) {
       headers['Authorization'] = "Bearer $accessToken";
     }
 
-    var appKey = await _store.get(SecureStorageService.appKeyStorageKey);
+    var appKey = await _store.get(StorageKey.appKey);
 
     if (appKey != null) {
       headers['App-Key'] = appKey;
@@ -122,9 +163,7 @@ class ApiService {
 
   /// Returns the base url of the server to send requests to.
   Future<String> getBaseUrl() async {
-    var serverName = await _store.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    var serverName = await _store.get(StorageKey.serverName);
 
     return 'https://$serverName/api/';
   }
@@ -156,13 +195,9 @@ class ApiService {
             if (statusCode == HttpStatus.unauthorized) {
               RequestOptions requestOptions = e.requestOptions;
 
-              var hasClientId = await _store.has(
-                SecureStorageService.clientIdStorageKey,
-              );
+              var hasClientId = await _store.has(StorageKey.clientId);
 
-              var hasClientSecret = await _store.has(
-                SecureStorageService.clientSecretStorageKey,
-              );
+              var hasClientSecret = await _store.has(StorageKey.clientSecret);
 
               if (!hasClientId || !hasClientSecret) {
                 return handler.reject(e);
@@ -170,9 +205,7 @@ class ApiService {
 
               await ClientService.getInstance().refreshToken();
 
-              var hasAccessToken = await _store.has(
-                SecureStorageService.accessTokenStorageKey,
-              );
+              var hasAccessToken = await _store.has(StorageKey.accessToken);
 
               if (!hasAccessToken) {
                 return handler.reject(e);

@@ -1,15 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
 import 'package:intl/intl_standalone.dart';
-import 'package:introduction_screen/introduction_screen.dart';
-import 'package:mml_app/components/intro_playlist_animation.dart';
-import 'package:mml_app/components/intro_records_animation.dart';
-import 'package:mml_app/components/intro_register_animation.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/view_models/register.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model for the intro screen.
 class IntroViewModel extends ChangeNotifier with InitOnce {
@@ -31,11 +28,7 @@ class IntroViewModel extends ChangeNotifier with InitOnce {
 
       _initApp(context);
 
-      var skipTutorial = await _storage.get(
-        SecureStorageService.skipIntroStorageKey,
-      );
-
-      if (skipTutorial == true.toString()) {
+      if (await _storage.getFlag(StorageKey.skipIntro)) {
         _nextScreen();
         return false;
       }
@@ -46,10 +39,7 @@ class IntroViewModel extends ChangeNotifier with InitOnce {
 
   /// Manages the user skip or done click event.
   void finish() async {
-    await _storage.set(
-      SecureStorageService.skipIntroStorageKey,
-      true.toString(),
-    );
+    await _storage.setFlag(StorageKey.skipIntro, true);
 
     await _nextScreen();
   }
@@ -61,38 +51,13 @@ class IntroViewModel extends ChangeNotifier with InitOnce {
     );
   }
 
-  /// Returns intro pages.
-  List<PageViewModel> get pages {
-    return [
-      PageViewModel(
-        title: locales.introTitleRegister,
-        body: locales.introTextRegister,
-        image: const SizedBox(
-          height: 256,
-          width: 256,
-          child: IntroRegisterAnimation(),
-        ),
-      ),
-      PageViewModel(
-        title: locales.introTitleRecords,
-        body: locales.introTextRecords,
-        image: const SizedBox(
-          height: 256,
-          width: 256,
-          child: IntroRecordsAnimation(),
-        ),
-      ),
-      PageViewModel(
-        title: locales.introTitlePlaylist,
-        body: locales.introTextPlaylist,
-        image: const SizedBox(
-          height: 256,
-          width: 256,
-          child: IntroPlaylistAnimation(),
-        ),
-      ),
-    ];
-  }
+  /// Returns the title and the text of each intro page.
+  List<(String, String)> get pages => [
+    (locales.introTitleWelcome, locales.introTextWelcome),
+    (locales.introTitleRegister, locales.introTextRegister),
+    (locales.introTitleRecords, locales.introTextRecords),
+    (locales.introTitlePlaylist, locales.introTextPlaylist),
+  ];
 
   /// Inits the app. All initializing processes run here.
   Future _initApp(BuildContext context) async {

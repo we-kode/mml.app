@@ -12,7 +12,9 @@ import 'package:mml_app/services/group_visibility.dart';
 import 'package:mml_app/services/online_status.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/record_grouping.dart';
 import 'package:mml_app/services/share.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that reads the personal settings of the device by category and applies settings received from the server.
 class LocalSettingsService {
@@ -63,24 +65,24 @@ class LocalSettingsService {
           ...(await RecordViewSettingsDBService.getInstance()
                   .loadRecordViewSettings())
               .toJson(),
-          'folderView': await _flag(SecureStorageService.folderViewStorageKey),
+          'folderView': await _flag(StorageKey.folderView),
+          'playlistGrid': await _flag(StorageKey.playlistGrid),
+          'grouping': RecordGrouping.parse(
+            await _store.get(StorageKey.recordGrouping),
+          ).name,
+          'groupAlbumFirst': await _flag(StorageKey.groupAlbumFirst),
           'hiddenGroups': await GroupVisibilityService.getInstance()
               .hiddenGroups(),
         };
       case SettingsCategory.playback:
         return {
-          'saveFilters': await _flag(
-            SecureStorageService.saveFiltersStorageKey,
-          ),
+          'saveFilters': await _flag(StorageKey.saveFilters),
           'resumePlayback': await PlaybackResumeService.getInstance()
               .isEnabled(),
+          'miniPlayerStart': await _flag(StorageKey.miniPlayerStart),
+          'plainSeekBar': await _flag(StorageKey.plainSeekBar),
           'cacheDays':
-              int.tryParse(
-                await _store.get(
-                      SecureStorageService.cacheDurationStorageKey,
-                    ) ??
-                    '',
-              ) ??
+              int.tryParse(await _store.get(StorageKey.cacheDuration) ?? '') ??
               ImageCacheManager.durationChoices.last,
         };
       case SettingsCategory.privacy:
@@ -138,10 +140,14 @@ class LocalSettingsService {
             cover: _bool(value['cover']) ?? current.cover,
           ),
         );
-        await _setFlag(
-          SecureStorageService.folderViewStorageKey,
-          value['folderView'],
-        );
+        await _setFlag(StorageKey.folderView, value['folderView']);
+        await _setFlag(StorageKey.playlistGrid, value['playlistGrid']);
+        final grouping = value['grouping'];
+        if (grouping is String &&
+            RecordGrouping.values.any((g) => g.name == grouping)) {
+          await _store.set(StorageKey.recordGrouping, grouping);
+        }
+        await _setFlag(StorageKey.groupAlbumFirst, value['groupAlbumFirst']);
         final hidden = value['hiddenGroups'];
         if (hidden is List) {
           await GroupVisibilityService.getInstance().setHiddenGroups(
@@ -152,20 +158,16 @@ class LocalSettingsService {
         if (_bool(value['saveFilters']) == false) {
           await RecordViewSettingsDBService.getInstance().clearID3Filter();
         }
-        await _setFlag(
-          SecureStorageService.saveFiltersStorageKey,
-          value['saveFilters'],
-        );
+        await _setFlag(StorageKey.saveFilters, value['saveFilters']);
         final resume = _bool(value['resumePlayback']);
         if (resume != null) {
           await PlaybackResumeService.getInstance().setEnabled(resume);
         }
+        await _setFlag(StorageKey.miniPlayerStart, value['miniPlayerStart']);
+        await _setFlag(StorageKey.plainSeekBar, value['plainSeekBar']);
         final days = value['cacheDays'];
         if (ImageCacheManager.durationChoices.contains(days) &&
-            '$days' !=
-                await _store.get(
-                  SecureStorageService.cacheDurationStorageKey,
-                )) {
+            '$days' != await _store.get(StorageKey.cacheDuration)) {
           await ImageCacheManager().updateLimits(maxCacheTime: days as int);
         }
       case SettingsCategory.privacy:
@@ -197,9 +199,9 @@ class LocalSettingsService {
 
   bool? _bool(Object? value) => value is bool ? value : null;
 
-  Future<bool> _flag(String key) async => await _store.get(key) == 'true';
+  Future<bool> _flag(StorageKey key) => _store.getFlag(key);
 
-  Future<void> _setFlag(String key, Object? value) async {
+  Future<void> _setFlag(StorageKey key, Object? value) async {
     final flag = _bool(value);
     if (flag != null) {
       await _store.set(key, flag.toString());

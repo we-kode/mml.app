@@ -1,5 +1,5 @@
 import 'package:mml_app/arguments/navigation_arguments.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/models/playlist.dart';
 
 /// [NavigationArguments] for the Playlist overview.

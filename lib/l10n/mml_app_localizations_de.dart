@@ -25,7 +25,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get offlineError =>
-      'Stellen Sie die Internetverbindung her und versuchen Sie es erneut';
+      'Stell die Internetverbindung her und versuch es erneut.';
 
   @override
   String unexpectedError(String message) {
@@ -34,7 +34,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get forbidden =>
-      'Sie haben nicht die notwendigen Rechte, die Aktion auszuführen!';
+      'Du hast nicht die notwendigen Rechte, die Aktion auszuführen.';
 
   @override
   String get done => 'Fertig';
@@ -47,11 +47,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get registrationScan =>
-      'Scannen Sie den QR-Code in der Administration, um Ihr Gerät zu registrieren.';
+      'Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.';
 
   @override
   String get registrationError =>
-      'Ein Fehler ist beim Registrieren aufgetreten. Versuchen Sie es erneut!';
+      'Beim Registrieren ist ein Fehler aufgetreten. Versuch es erneut.';
 
   @override
   String get registrationSuccess => 'Gerät wurde erfolgreich registriert!';
@@ -61,7 +61,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get registrationEnterName =>
-      'Geben Sie Ihren Namen ein, um sich zu registrieren.';
+      'Gib deinen Namen ein, um dich zu registrieren.';
 
   @override
   String get registrationRSA =>
@@ -69,7 +69,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reRegister =>
-      'Ihre Registrierung ist nicht mehr gültig. Registrieren Sie Ihr Gerät erneut!';
+      'Deine Registrierung ist nicht mehr gültig. Registriere dein Gerät erneut.';
 
   @override
   String get records => 'Aufnahmen';
@@ -78,7 +78,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
-  String get playlist => 'Gespeicherte Titel';
+  String get playlist => 'Gespeichert';
 
   @override
   String get next => 'Weiter';
@@ -90,14 +90,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lastName => 'Nachname';
 
   @override
-  String get invalidFirstName => 'Bitte geben Sie einen Vornamen an!';
+  String get invalidFirstName => 'Bitte gib einen Vornamen an.';
 
   @override
-  String get invalidLastName => 'Bitte geben Sie einen Nachnamen an!';
+  String get invalidLastName => 'Bitte gib einen Nachnamen an.';
 
   @override
   String get notReachable =>
-      'Der Server ist nicht erreichbar! Bitte prüfen Sie Ihre Netzwerkverbindung!';
+      'Der Server ist nicht erreichbar. Bitte prüf deine Netzwerkverbindung.';
 
   @override
   String get changeServerConnection => 'Server-Verbindung ändern';
@@ -122,11 +122,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateConnectionSettingsScan =>
-      'Scannen Sie den QR-Code in der Administration, um die Einstellungen zu ändern.';
+      'Scanne den QR-Code in der Administration, um die Einstellungen zu ändern.';
 
   @override
   String get updateConnectionSettingsError =>
-      'Ein Fehler ist bei der Änderung aufgetreten. Versuchen Sie es erneut!';
+      'Bei der Änderung ist ein Fehler aufgetreten. Versuch es erneut.';
 
   @override
   String get updateConnectionSettingsSuccess =>
@@ -141,21 +141,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introTextRegister =>
-      'Scannen Sie den QR-Code in der Administration, um Ihr Gerät zu registrieren.';
+      'Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.';
 
   @override
-  String get introTitleRecords => 'Hören';
+  String get introTitleRecords => 'Entdecken und hören';
 
   @override
   String get introTextRecords =>
-      'Greifen Sie auf verfügbare Audio-Aufnahmen zu, filtern Sie diese nach Belieben und hören Sie diese an.';
+      'Such und filtere die Aufnahmen und hör sie direkt im Player.';
 
   @override
   String get introTitlePlaylist => 'Mitnehmen';
 
   @override
   String get introTextPlaylist =>
-      'Fügen Sie Ihre Lieblingsaufnahmen zu offline Playlists hinzu und hören Sie diese auch wenn gerade kein Internet da ist.';
+      'Markiere Favoriten mit einem Stern und speichere Aufnahmen in Playlists, um sie auch ohne Internet zu hören.';
 
   @override
   String get unknown => 'Unbekannt';
@@ -188,19 +188,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filter => 'Filter';
 
   @override
+  String get filterByGroup => 'Nach dieser Gruppe filtern';
+
+  @override
   String get add => 'Hinzufügen';
 
   @override
   String get notFound => 'Der aufgerufene Datensatz wurde nicht gefunden!';
 
   @override
-  String get editPlaylist => 'Wiedergabeliste bearbeiten';
+  String get editPlaylist => 'Liste bearbeiten';
 
   @override
-  String get addPlaylist => 'Wiedergabeliste hinzufügen';
+  String get playlistName => 'Name';
 
   @override
-  String get invalidDisplayName => 'Bitte geben Sie einen Namen an!';
+  String get importPlaylist => 'Liste importieren';
+
+  @override
+  String get addPlaylist => 'Neue Liste';
+
+  @override
+  String get invalidDisplayName => 'Bitte gib einen Namen an.';
 
   @override
   String get playlistUniqueConstraintFailed =>
@@ -214,18 +223,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteConfirmation =>
-      'Möchten Sie tatsächlich die gewählten Datensätze löschen?';
+      'Möchtest du die gewählten Datensätze wirklich löschen?';
 
   @override
   String get download => 'Download';
 
   @override
   String get fileNotFound =>
-      'Datei konnte nicht gefunden werden. Fügen Sie die Aufnahme erneut zu einer Playlist hinzu.';
+      'Die Datei wurde nicht gefunden. Füge die Aufnahme erneut zu einer Playlist hinzu.';
 
   @override
   String get downloadError =>
-      'Download fehlgeschlagen. Überprüfen Sie ihre Verbindung und Speicherplatz und versuchen Sie es erneut.';
+      'Download fehlgeschlagen. Prüf deine Verbindung und den Speicherplatz und versuch es erneut.';
 
   @override
   String get back => 'zurück';
@@ -238,7 +247,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notReachableRecord =>
-      'Die Aufnahme konnte nicht geladen werden! Versuchen Sie es später noch einmal.';
+      'Die Aufnahme konnte nicht geladen werden. Versuch es später noch einmal.';
 
   @override
   String get faq => 'Hilfe';
@@ -308,7 +317,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notDownloadedRecords =>
-      'Folgende Aufnahmen sind nicht mehr verfügbar oder Sie haben kein Recht es herunterzuladen.';
+      'Folgende Aufnahmen sind nicht mehr verfügbar oder du darfst sie nicht herunterladen.';
 
   @override
   String get overview => 'Übersicht';
@@ -336,7 +345,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get livestreamUnreachableHint =>
-      'Ihr Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuchen Sie es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisieren Sie auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.';
+      'Dein Netzwerk lässt die Echtzeit-Verbindung nicht durch, zum Beispiel wegen einer Firewall. Den Ersatzweg unterstützt das iPhone erst ab iOS 17. Das ist kein Fehler der App. Versuch es im Mobilfunknetz oder in einem anderen WLAN, oder aktualisiere auf iOS 17. Die Wiedergabe startet von selbst, sobald es geht.';
 
   @override
   String get faqLivestreamNetwork =>
@@ -353,6 +362,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get livestreamOffline => 'Offline';
+
+  @override
+  String get livestreamAudio => 'Audio';
+
+  @override
+  String get livestreamVideo => 'Video';
 
   @override
   String get livestreamOfflineHint => 'Der Livestream sendet gerade nicht.';
@@ -395,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String errorAuthenticationExpired(String appTitle) {
-    return 'Registrieren Sie sich in $appTitle';
+    return 'Registriere dich in $appTitle';
   }
 
   @override
@@ -512,7 +527,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Als Standard verwenden und nicht mehr fragen';
 
   @override
-  String get shareSettings => 'Download-Links';
+  String get shareSettings => 'Share-Links';
+
+  @override
+  String get shareSettingsHint => 'Gültigkeit und Grenzen geteilter Links';
+
+  @override
+  String get shareMyLinksInfo => 'Von dir erstellte Links ansehen und löschen';
 
   @override
   String get shareMyLinks => 'Meine aktiven Links';
@@ -547,14 +568,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareSettingsInfo =>
-      'Diese Einstellungen gelten für Download-Links, die Sie erstellen. Sie greifen nur, wenn Sie Aufnahmen teilen dürfen und der Administrator die Auswahl erlaubt.';
+      'Diese Einstellungen gelten für Download-Links, die du erstellst. Sie greifen nur, wenn du Aufnahmen teilen darfst und der Administrator die Auswahl erlaubt.';
 
   @override
   String get shareAskBeforeSharing => 'Vor dem Teilen nachfragen';
 
   @override
   String sharePartial(int shareable, int total) {
-    return 'Sie dürfen nur $shareable von $total ausgewählten Aufnahmen teilen. Es werden nur diese geteilt.';
+    return 'Du darfst nur $shareable von $total ausgewählten Aufnahmen teilen. Es werden nur diese geteilt.';
   }
 
   @override
@@ -569,19 +590,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resumePlayback => 'Wiedergabe fortsetzen';
 
   @override
+  String get resumePlaybackHint =>
+      'Beim nächsten Start der App liegt die zuletzt gehörte Aufnahme an derselben Stelle bereit.';
+
+  @override
   String get faqShareLinks =>
       'Wie teile ich eine Suche oder die aktuelle Wiedergabe?';
 
   @override
   String get faqShareLinksDescription =>
-      'Tippen Sie in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.';
+      'Tippe in der Aufnahmenliste oben rechts auf das Symbol für Links, um die aktuelle Suche mit allen Filtern zu teilen. Das Symbol erscheint nur, wenn ein Suchtext oder ein Filter gesetzt ist. Im Player teilt das Symbol die laufende Aufnahme an der aktuellen Position. Wer den Link öffnet, landet in der App mit derselben Suche beziehungsweise hört die Aufnahme an derselben Stelle. Dazu muss die App auf dem Gerät installiert und für denselben Server eingerichtet sein. Aufnahmen, für die jemand keine Berechtigung hat, werden nicht angezeigt oder abgespielt.';
 
   @override
   String get faqShareDownload => 'Wie teile ich Aufnahmen zum Herunterladen?';
 
   @override
   String get faqShareDownloadDescription =>
-      'Halten Sie in der Aufnahmenliste eine Aufnahme oder einen Ordner gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Symbol zum Teilen eines Download-Links. Wer den Link öffnet, lädt die Aufnahmen im Browser herunter, auch ohne die App: eine Aufnahme als Audiodatei, mehrere als ZIP-Archiv, jeweils mit dem Titel als Dateiname. Ein Link kann höchstens 100 Aufnahmen enthalten. Das Symbol erscheint nur, wenn Sie die ausgewählten Aufnahmen teilen dürfen. Dürfen Sie nur einen Teil teilen, werden Sie darauf hingewiesen und nur dieser Teil wird geteilt. Ob Gültigkeit und Einmal-Link in den Einstellungen unter „Download-Links“ gewählt werden können, bestimmt der Administrator. Ihre aktiven Download-Links sehen und löschen Sie in den Einstellungen unter „Meine aktiven Links“. Ein gelöschter Link funktioniert sofort nicht mehr.';
+      'Halte in der Aufnahmenliste eine Aufnahme oder einen Ordner gedrückt und wähle weitere aus. Tippe dann oben rechts auf das Symbol zum Teilen eines Download-Links. Wer den Link öffnet, lädt die Aufnahmen im Browser herunter, auch ohne die App: eine Aufnahme als Audiodatei, mehrere als ZIP-Archiv, jeweils mit dem Titel als Dateiname. Ein Link kann höchstens 100 Aufnahmen enthalten. Das Symbol erscheint nur, wenn du die ausgewählten Aufnahmen teilen darfst. Darfst du nur einen Teil teilen, wirst du darauf hingewiesen und nur dieser Teil wird geteilt. Ob Gültigkeit und Einmal-Link in den Einstellungen unter „Download-Links“ gewählt werden können, bestimmt der Administrator. Deine aktiven Download-Links siehst und löschst du in den Einstellungen unter „Meine aktiven Links“. Ein gelöschter Link funktioniert sofort nicht mehr.';
 
   @override
   String get faqResumePlayback =>
@@ -589,15 +614,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faqResumePlaybackDescription =>
-      'Aktivieren Sie in den Einstellungen „Wiedergabe fortsetzen“. Beim nächsten Öffnen der App wird die zuletzt gehörte Aufnahme an der Stelle bereitgestellt, an der Sie aufgehört haben. Starten Sie sie mit der Wiedergabetaste. Die Funktion ist standardmäßig ausgeschaltet.';
+      'Schalte in den Einstellungen „Wiedergabe fortsetzen“ ein. Beim nächsten Öffnen der App wird die zuletzt gehörte Aufnahme an der Stelle bereitgestellt, an der du aufgehört hast. Starte sie mit der Wiedergabetaste. Die Funktion ist standardmäßig ausgeschaltet.';
 
   @override
   String shareTooMany(int limit) {
-    return 'Ein Link kann höchstens $limit Aufnahmen enthalten. Wählen Sie weniger Aufnahmen oder einen kleineren Ordner aus und erstellen Sie bei Bedarf mehrere Links.';
+    return 'Ein Link kann höchstens $limit Aufnahmen enthalten. Wähle weniger Aufnahmen oder einen kleineren Ordner aus und erstelle bei Bedarf mehrere Links.';
   }
 
   @override
   String get favoriteBackup => 'Favoriten auf Server sichern';
+
+  @override
+  String get favoriteBackupHint =>
+      'Favoriten für ein neues Gerät speichern. Ausschalten löscht sie dort.';
 
   @override
   String get showOnlineStatus => 'Online-Status teilen';
@@ -658,7 +687,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faqShareFavoritesDescription =>
-      'Halten Sie in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wählen Sie weitere aus. Tippen Sie dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die Sie z. B. per Messenger oder E-Mail versenden. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.';
+      'Halte in „Gespeicherte Titel“ einen Ordner oder eine Aufnahme gedrückt und wähle weitere aus. Tippe dann oben rechts auf das Teilen-Symbol. Es entsteht eine .mml-Datei, die du z. B. per Messenger oder E-Mail versendest. Wer die Datei mit My Media Lib öffnet, importiert die Favoriten und lädt die Aufnahmen herunter, für die er berechtigt ist.';
 
   @override
   String get faqFavoriteBackup =>
@@ -666,7 +695,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faqFavoriteBackupDescription =>
-      'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden Ihre Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.';
+      'Ist in den Einstellungen „Favoriten auf Server sichern“ eingeschaltet, werden deine Favoriten auf dem Server gespeichert. Änderungen ohne Verbindung werden nachgeholt, sobald der Server wieder erreichbar ist. Bei der Registrierung eines neuen Geräts kann der Administrator die Favoriten des alten Geräts übernehmen. Das neue Gerät fragt danach, ob die Aufnahmen jetzt oder später heruntergeladen werden sollen. Ausschalten löscht die Favoriten auf dem Server, auf dem Gerät bleiben sie erhalten.';
 
   @override
   String downloadPartlyFailed(int failed, int total) {
@@ -738,7 +767,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clientDataHint =>
-      'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhalten Sie eine vollständige Kopie als JSON-Datei.';
+      'Diese Daten speichert der Server über dieses Gerät. Mit „Exportieren“ erhältst du eine vollständige Kopie als JSON-Datei.';
+
+  @override
+  String get clientDataInfo =>
+      'Ansehen und exportieren, was der Server über dieses Gerät speichert';
 
   @override
   String get clientDataIncomplete =>
@@ -746,11 +779,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clientDataNotLoaded =>
-      'Die Daten konnten nicht geladen werden. Bitte prüfen Sie die Verbindung zum Server.';
+      'Die Daten konnten nicht geladen werden. Bitte prüf die Verbindung zum Server.';
 
   @override
   String get clientDataTooManyRequests =>
-      'Sie haben Ihre Daten zu oft angefragt. Bitte versuchen Sie es in einigen Minuten erneut.';
+      'Du hast deine Daten zu oft angefragt. Bitte versuch es in einigen Minuten erneut.';
 
   @override
   String get clientDataRegistration => 'Registrierung';
@@ -839,4 +872,226 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clientDataNoGroups => 'Keine Gruppe';
+
+  @override
+  String get playerUpNext => 'Als Nächstes';
+
+  @override
+  String get playerUpNextShuffle =>
+      'Bei Zufallswiedergabe ist nicht vorhersagbar, was als Nächstes kommt.';
+
+  @override
+  String get playerNoUpcoming => 'Danach kommt keine Aufnahme mehr.';
+
+  @override
+  String get playerTranscript => 'Text';
+
+  @override
+  String get playerSimilar => 'Ähnliche';
+
+  @override
+  String get playerMinimize => 'Player verkleinern';
+
+  @override
+  String get playerOpen => 'Player öffnen';
+
+  @override
+  String get playerStop => 'Wiedergabe beenden';
+
+  @override
+  String get playerPlay => 'Abspielen';
+
+  @override
+  String get playerPause => 'Pausieren';
+
+  @override
+  String get playerNext => 'Nächste Aufnahme';
+
+  @override
+  String get playerPrevious => 'Vorherige Aufnahme';
+
+  @override
+  String get playerRewind => '10 Sekunden zurück';
+
+  @override
+  String get playerForward => '10 Sekunden vor';
+
+  @override
+  String get playerSpeed => 'Geschwindigkeit';
+
+  @override
+  String get playerSave => 'Aufnahme speichern';
+
+  @override
+  String get loadFailed => 'Konnte nicht geladen werden.';
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String get search => 'Suchen';
+
+  @override
+  String get clearSearch => 'Suche löschen';
+
+  @override
+  String get removeAllFilters => 'Alle Filter entfernen';
+
+  @override
+  String get groupingDateAlbum => 'Datum + Album';
+
+  @override
+  String get groupingDate => 'Datum';
+
+  @override
+  String get groupingMonth => 'Monat';
+
+  @override
+  String get groupingYear => 'Jahr';
+
+  @override
+  String get groupingAlbum => 'Album';
+
+  @override
+  String get groupingArtist => 'Interpret';
+
+  @override
+  String get groupingGenre => 'Genre';
+
+  @override
+  String get groupingLanguage => 'Sprache';
+
+  @override
+  String get groupingNone => 'Keine';
+
+  @override
+  String get withoutAlbum => 'Ohne Album';
+
+  @override
+  String get withoutArtist => 'Ohne Interpret';
+
+  @override
+  String get withoutGenre => 'Ohne Genre';
+
+  @override
+  String get withoutLanguage => 'Ohne Sprache';
+
+  @override
+  String get grouping => 'Gruppieren';
+
+  @override
+  String get groupAlbumFirst => 'Album vor dem Datum zeigen';
+
+  @override
+  String get settingsSectionAppearance => 'Darstellung & Sprache';
+
+  @override
+  String get settingsSectionAppearanceHint => 'Design, Farben und Sprache';
+
+  @override
+  String get settingsSectionRecordsHint =>
+      'Anzeige, Gruppierung und Filter der Liste';
+
+  @override
+  String get settingsSectionPlayback => 'Wiedergabe';
+
+  @override
+  String get settingsSectionPlaybackHint => 'Player und Fortsetzen';
+
+  @override
+  String get settingsSectionSharing => 'Teilen';
+
+  @override
+  String get settingsSectionSharingHint => 'Links und Optionen zum Teilen';
+
+  @override
+  String get settingsSectionAnnouncementsHint => 'Mitteilungen des Servers';
+
+  @override
+  String get settingsSectionPrivacy => 'Datenschutz & Sicherung';
+
+  @override
+  String get settingsSectionPrivacyHint =>
+      'Online-Status, Sicherung und gespeicherte Daten';
+
+  @override
+  String get settingsSectionStorage => 'Speicherverwaltung';
+
+  @override
+  String get settingsSectionStorageHint => 'Zwischenspeicher der Cover';
+
+  @override
+  String get settingsSectionConnection => 'Verbindung';
+
+  @override
+  String get settingsSectionConnectionHint =>
+      'Server wechseln oder Registrierung entfernen';
+
+  @override
+  String get settingsSectionInfo => 'Hilfe & Info';
+
+  @override
+  String get settingsSectionInfoHint =>
+      'FAQ, Rechtliches, Lizenzen und Version';
+
+  @override
+  String get settingsNoResults => 'Keine Einstellung gefunden.';
+
+  @override
+  String get miniPlayerStart => 'Im Mini-Player starten';
+
+  @override
+  String get miniPlayerStartHint =>
+      'Sonst öffnet eine Aufnahme den Vollbild-Player.';
+
+  @override
+  String get plainSeekBar => 'Einfache Fortschrittsleiste';
+
+  @override
+  String get plainSeekBarHint =>
+      'Statt der Waveform, sobald der Server sie liefert.';
+
+  @override
+  String get profileUnknown => 'Mein Gerät';
+
+  @override
+  String get playlistPlay => 'Abspielen';
+
+  @override
+  String get playlistShuffle => 'Zufällig';
+
+  @override
+  String get showAsGrid => 'Als Raster anzeigen';
+
+  @override
+  String get showAsList => 'Als Liste anzeigen';
+
+  @override
+  String playlistRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufnahmen',
+      one: '1 Aufnahme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get introBack => 'Zurück';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Seite $page von $count';
+  }
+
+  @override
+  String get introTitleWelcome => 'Willkommen';
+
+  @override
+  String get introTextWelcome =>
+      'Hier findest du die Aufnahmen, die für dich freigegeben sind, und hörst sie, wann und wo du willst.';
+
+  @override
+  String get introStart => 'Loslegen';
 }

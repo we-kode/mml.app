@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/view_models/settings.dart';
+import 'package:mml_app/lib_color_schemes.g.dart';
+import 'package:mml_app/theme/wkd_theme.dart';
+import 'package:mml_app/view_models/settings/settings.dart';
 
 void main() {
   testWidgets(
@@ -9,12 +11,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(
-            useMaterial3: true,
-            inputDecorationTheme: const InputDecorationTheme(
-              border: OutlineInputBorder(),
-            ),
-          ),
+          theme: wkdTheme(lightColorScheme, lightStatusColors),
           home: Scaffold(
             body: Column(
               mainAxisSize: MainAxisSize.min,
@@ -31,7 +28,9 @@ void main() {
                 DropdownMenu<int>(
                   key: const Key('dropdown'),
                   width: SettingsViewModel.dropdownWidth,
-                  inputDecorationTheme: SettingsViewModel.dropdownDecoration,
+                  inputDecorationTheme: SettingsViewModel.dropdownDecoration(
+                    wkdTheme(lightColorScheme, lightStatusColors),
+                  ),
                   leadingIcon: const Icon(Icons.circle),
                   initialSelection: 0,
                   dropdownMenuEntries: const [

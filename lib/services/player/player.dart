@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mml_app/components/player_sheet.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
@@ -16,6 +15,9 @@ import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/playback_resume.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/components/player/full_player.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that handles all actions for playing records.
 class PlayerService with WidgetsBindingObserver {
@@ -26,9 +28,9 @@ class PlayerService with WidgetsBindingObserver {
   /// notification bar.
   late MMLAudioHandler _audioHandler;
 
-  /// Controller of the current showed bottom sheet, used to close the bottom
-  /// sheet when necessary.
-  PersistentBottomSheetController? _controller;
+  /// Whether the player is shown, from the first played record until it is
+  /// closed.
+  final ValueNotifier<bool> isOpen = ValueNotifier(false);
 
   /// State if the seek bar is dragged by the user.
   bool _isSeeking = false;
@@ -89,20 +91,21 @@ class PlayerService with WidgetsBindingObserver {
     playerState?.update();
   }
 
-  /// Stops the music and closes the player bottom sheet.
+  /// Stops the music and closes the player.
   Future closePlayer({bool stopAudioHandler = true}) async {
     _rememberPosition(force: true);
     if (stopAudioHandler) {
       await _audioHandler.stop();
     }
 
-    _controller?.close();
+    isOpen.value = false;
     await _reset();
   }
 
-  /// Plays the given [record] starting at [startAt] and opens the bottom
-  /// [PlayerSheet] if not already done. The record is only prepared and paused,
-  /// if [autoPlay] is false.
+  /// Plays the given [record] starting at [startAt] and opens the player if
+  /// not already done. The record is only prepared and paused,
+  /// if [autoPlay] is false. A player already shown keeps its size, so the
+  /// mini player stays small while records are chosen in the list.
   Future play(
     Record record,
     String? filter,
@@ -133,13 +136,18 @@ class PlayerService with WidgetsBindingObserver {
 
     playerState ??= PlayerState(_audioHandler);
 
-    _controller ??= showBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        return const PlayerSheet();
-      },
-      enableDrag: false,
-    );
+    final wasOpen = isOpen.value;
+    isOpen.value = true;
+    // a record the user starts opens the full player, unless a player is shown
+    // already or the mini player is chosen in the settings
+    if (autoPlay &&
+        !wasOpen &&
+        !await SecureStorageService.getInstance().getFlag(
+          StorageKey.miniPlayerStart,
+        ) &&
+        context.mounted) {
+      FullPlayer.open(context);
+    }
 
     await _audioHandler.playRecord(
       record,
@@ -148,6 +156,11 @@ class PlayerService with WidgetsBindingObserver {
     );
     initializeListeners();
   }
+
+  /// Plays the [record] from the records played next, so the playback
+  /// continues in the same filtered list.
+  Future playUpcoming(Record record) =>
+      play(record, _audioHandler.filter, _audioHandler.tagFilter);
 
   /// Pauses the playback.
   void pause() {
@@ -167,6 +180,11 @@ class PlayerService with WidgetsBindingObserver {
     await _audioHandler.skipToNext();
     playerState?.update();
   }
+
+  /// Returns up to [count] records, that follow the current record in the
+  /// order they are played, empty while shuffle is on.
+  Future<List<Record>> upcoming({int count = 10}) =>
+      _audioHandler.upcoming(count: count);
 
   /// Plays the previous record in the filtered record list.
   Future playPrevious() async {
@@ -276,7 +294,6 @@ class PlayerService with WidgetsBindingObserver {
     playerState?.update();
     onRecordChanged.add(playerState?.currentRecord);
     playerState = null;
-    _controller = null;
   }
 
   /// Activates the state, that the seek bar is actually be dragged by the user.

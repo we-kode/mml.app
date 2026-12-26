@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/wkd_status_colors.dart';
+import 'package:mml_app/theme/wkd_status_colors.dart';
 
 /// Light color scheme of the WeKoDe design system.
 const lightColorScheme = ColorScheme(
@@ -140,13 +140,7 @@ const cocoaSeed = Color(0xFF6D4C41);
 const lottieBlue = Color(0xFF245FA6);
 
 /// See [lottieBlue].
-const lottieAccent = Color(0xFF1A66B3);
-
-/// See [lottieBlue].
 const lottieGreen = Color(0xFF3B6A00);
-
-/// See [lottieBlue].
-const lottieDarkGreen = Color(0xFF336600);
 
 /// See [lottieBlue].
 const lottieRed = Color(0xFFBA1A1A);
@@ -155,22 +149,10 @@ const lottieRed = Color(0xFFBA1A1A);
 const lottieWhite = Color(0xFFFFFFFF);
 
 /// See [lottieBlue].
-const lottieBlack = Color(0xFF000000);
-
-/// See [lottieBlue].
 const lottieOutline = Color(0xFF74777F);
 
 /// See [lottieBlue].
 const lottieGrey = Color(0xFF94998F);
 
 /// See [lottieBlue].
-const lottieMediumGrey = Color(0xFF808080);
-
-/// See [lottieBlue].
-const lottieSilver = Color(0xFFCCCCCC);
-
-/// See [lottieBlue].
 const lottieLightGrey = Color(0xFFE1E0E0);
-
-/// See [lottieBlue].
-const lottiePaleGrey = Color(0xFFE6E6E6);

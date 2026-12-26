@@ -11,8 +11,8 @@ import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/arguments/playlists.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
-import 'package:mml_app/components/progress_indicator.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
+import 'package:mml_app/components/common/progress_indicator.dart';
 import 'package:mml_app/models/action_export.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/local_record.dart';
@@ -28,9 +28,12 @@ import 'package:mml_app/services/favorite_sync.dart';
 import 'package:mml_app/services/file.dart';
 import 'package:mml_app/services/import.dart';
 import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/services/settings_sync.dart';
 import 'package:mml_app/services/router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the playlist view.
 class PlaylistViewModel extends ChangeNotifier with InitOnce {
@@ -52,6 +55,9 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
   /// settings for the records view.
   late RecordViewSettings recordViewSettings;
 
+  /// Whether the playlists are shown as grid instead of a list.
+  bool grid = false;
+
   /// Initializes the view model. Repeated calls return the first result.
   Future<bool> init(BuildContext context, int? playlistId) =>
       initOnce(context, () => _initialize(context, playlistId));
@@ -65,6 +71,9 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
       _context = context;
       playlist = playlistId;
       recordViewSettings = await _settingsDBService.loadRecordViewSettings();
+      grid = await SecureStorageService.getInstance().getFlag(
+        StorageKey.playlistGrid,
+      );
       // receives favorites transferred to this client meanwhile.
       unawaited(FavoriteSyncService.getInstance().sync());
       return true;
@@ -85,27 +94,27 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
   }
 
   /// Removes the [offlineRecords] from local database and deletes cached file, if record is not available anymore.
-  Future deleteRecords(List<ModelBase?> offlineRecords) async {
-    showProgressIndicator();
-    for (var record in offlineRecords) {
-      if (record is LocalRecord) {
-        await _removeRecord(record);
-      } else if (record is Playlist) {
-        await deletePlaylist(record.id!);
-      }
-    }
-    RouterService.getInstance().navigatorKey.currentState!.pop();
-  }
+  Future deleteRecords(List<ModelBase?> offlineRecords) =>
+      withProgress(() async {
+        for (var record in offlineRecords) {
+          if (record is LocalRecord) {
+            await _removeRecord(record);
+          } else if (record is Playlist) {
+            await _deletePlaylist(record.id!);
+          }
+        }
+      });
 
   /// Deletes playlist with [playlistId].
-  Future deletePlaylist(int playlistId) async {
-    showProgressIndicator();
+  Future deletePlaylist(int playlistId) =>
+      withProgress(() => _deletePlaylist(playlistId));
+
+  Future<void> _deletePlaylist(int playlistId) async {
     var records = await _dbService.getRecords(playlistId);
     for (var record in records) {
       await _removeRecord(record);
     }
     await _dbService.removePlaylist(playlistId);
-    RouterService.getInstance().navigatorKey.currentState!.pop();
   }
 
   /// Removes one record from playlist.
@@ -203,6 +212,50 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
     PlayerService.getInstance().play(record as LocalRecord, filter, subfilter);
   }
 
+  /// Shows the playlists as [value] grid or list and remembers the view.
+  Future<void> setGrid(bool value) async {
+    grid = value;
+    notifyListeners();
+    await SecureStorageService.getInstance().setFlag(
+      StorageKey.playlistGrid,
+      value,
+    );
+    SettingsSyncService.getInstance().changed();
+  }
+
+  /// Loads all playlists matching the [filter].
+  Future<List<Playlist>> playlists(String? filter) async => [
+    ...(await _dbService.getPlaylists(filter, 0, -1)).whereType<Playlist>(),
+  ];
+
+  /// Loads the records of the playlist with the [playlistId] with the view
+  /// settings, so their covers are shown.
+  Future<List<LocalRecord>> records(int playlistId) async {
+    final records = await _dbService.getRecords(playlistId);
+    for (final record in records) {
+      record.viewSettings = recordViewSettings;
+    }
+    return records;
+  }
+
+  /// Plays the shown playlist or the one with the [playlistId] from its
+  /// first record or, with [shuffle], in random order.
+  Future<void> playAll({int? playlistId, bool shuffle = false}) async {
+    final records = await this.records(playlistId ?? playlist!);
+    if (records.isEmpty) {
+      return;
+    }
+
+    final player = PlayerService.getInstance();
+    await player.play(
+      shuffle ? (records..shuffle()).first : records.first,
+      null,
+      null,
+    );
+    // the audio handler exists only after the first playback
+    player.shuffle = shuffle;
+  }
+
   /// navigates to folder of [playlist].
   void navigate(Playlist playlist) async {
     var routerService = RouterService.getInstance();
@@ -211,6 +264,7 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce {
       arguments: PlaylistArguments(
         appBar: FilterAppBar(
           title: playlist.name!,
+          enableFilter: true,
           listAction: SelectedItemsAction(
             const Icon(Symbols.delete),
             reload: true,

@@ -75,7 +75,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settings => 'Налаштування';
 
   @override
-  String get playlist => 'Збережені записи';
+  String get playlist => 'Збережене';
 
   @override
   String get next => 'Далі';
@@ -139,18 +139,18 @@ class AppLocalizationsUk extends AppLocalizations {
       'Відскануйте QR-код в адмініструванні, щоб зареєструвати пристрій.';
 
   @override
-  String get introTitleRecords => 'Слухати';
+  String get introTitleRecords => 'Знаходити і слухати';
 
   @override
   String get introTextRecords =>
-      'Отримуйте доступ до аудіозаписів, фільтруйте їх на свій смак і слухайте.';
+      'Шукайте й фільтруйте записи та слухайте їх просто в плеєрі.';
 
   @override
   String get introTitlePlaylist => 'Брати з собою';
 
   @override
   String get introTextPlaylist =>
-      'Додавайте улюблені записи до офлайн-плейлистів і слухайте їх навіть без інтернету.';
+      'Позначайте улюблене зірочкою та зберігайте записи в плейлисти, щоб слухати їх без інтернету.';
 
   @override
   String get unknown => 'Невідомо';
@@ -183,16 +183,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get filter => 'Фільтр';
 
   @override
+  String get filterByGroup => 'Фільтрувати за цією групою';
+
+  @override
   String get add => 'Додати';
 
   @override
   String get notFound => 'Запитаний запис не знайдено!';
 
   @override
-  String get editPlaylist => 'Редагувати плейлист';
+  String get editPlaylist => 'Редагувати список';
 
   @override
-  String get addPlaylist => 'Додати плейлист';
+  String get playlistName => 'Назва';
+
+  @override
+  String get importPlaylist => 'Імпортувати список';
+
+  @override
+  String get addPlaylist => 'Новий список';
 
   @override
   String get invalidDisplayName => 'Введіть назву!';
@@ -345,6 +354,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get livestreamOffline => 'Офлайн';
+
+  @override
+  String get livestreamAudio => 'Аудіо';
+
+  @override
+  String get livestreamVideo => 'Відео';
 
   @override
   String get livestreamOfflineHint => 'Трансляція зараз не ведеться.';
@@ -504,7 +519,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Використовувати за замовчуванням і більше не питати';
 
   @override
-  String get shareSettings => 'Посилання для завантаження';
+  String get shareSettings => 'Посилання для поширення';
+
+  @override
+  String get shareSettingsHint => 'Термін дії та обмеження посилань';
+
+  @override
+  String get shareMyLinksInfo => 'Перегляд і видалення ваших посилань';
 
   @override
   String get shareMyLinks => 'Мої активні посилання';
@@ -562,6 +583,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get resumePlayback => 'Продовжувати відтворення';
 
   @override
+  String get resumePlaybackHint =>
+      'Під час наступного запуску застосунку останній прослуханий запис буде готовий з того самого місця.';
+
+  @override
   String get faqShareLinks =>
       'Як поділитися пошуком або поточним відтворенням?';
 
@@ -591,6 +616,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get favoriteBackup => 'Резервна копія обраного на сервері';
+
+  @override
+  String get favoriteBackupHint =>
+      'Зберігати обране для нового пристрою. Вимкнення видаляє його там.';
 
   @override
   String get showOnlineStatus => 'Ділитися статусом у мережі';
@@ -733,6 +762,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ці дані сервер зберігає про цей пристрій. За допомогою «Експорт» ви отримаєте повну копію у вигляді файлу JSON.';
 
   @override
+  String get clientDataInfo =>
+      'Переглянути та експортувати дані, які сервер зберігає про цей пристрій';
+
+  @override
   String get clientDataIncomplete =>
       'Частину даних не вдалося завантажити. Експорт містить лише завантажені дані.';
 
@@ -831,4 +864,227 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get clientDataNoGroups => 'Немає групи';
+
+  @override
+  String get playerUpNext => 'Далі';
+
+  @override
+  String get playerUpNextShuffle =>
+      'Під час випадкового відтворення не можна передбачити, що буде далі.';
+
+  @override
+  String get playerNoUpcoming => 'Далі записів немає.';
+
+  @override
+  String get playerTranscript => 'Текст';
+
+  @override
+  String get playerSimilar => 'Схожі';
+
+  @override
+  String get playerMinimize => 'Згорнути плеєр';
+
+  @override
+  String get playerOpen => 'Відкрити плеєр';
+
+  @override
+  String get playerStop => 'Зупинити відтворення';
+
+  @override
+  String get playerPlay => 'Відтворити';
+
+  @override
+  String get playerPause => 'Пауза';
+
+  @override
+  String get playerNext => 'Наступний запис';
+
+  @override
+  String get playerPrevious => 'Попередній запис';
+
+  @override
+  String get playerRewind => 'Назад на 10 секунд';
+
+  @override
+  String get playerForward => 'Вперед на 10 секунд';
+
+  @override
+  String get playerSpeed => 'Швидкість';
+
+  @override
+  String get playerSave => 'Зберегти запис';
+
+  @override
+  String get loadFailed => 'Не вдалося завантажити.';
+
+  @override
+  String get profile => 'Профіль';
+
+  @override
+  String get search => 'Пошук';
+
+  @override
+  String get clearSearch => 'Очистити пошук';
+
+  @override
+  String get removeAllFilters => 'Видалити всі фільтри';
+
+  @override
+  String get groupingDateAlbum => 'Дата + альбом';
+
+  @override
+  String get groupingDate => 'Дата';
+
+  @override
+  String get groupingMonth => 'Місяць';
+
+  @override
+  String get groupingYear => 'Рік';
+
+  @override
+  String get groupingAlbum => 'Альбом';
+
+  @override
+  String get groupingArtist => 'Виконавець';
+
+  @override
+  String get groupingGenre => 'Жанр';
+
+  @override
+  String get groupingLanguage => 'Мова';
+
+  @override
+  String get groupingNone => 'Немає';
+
+  @override
+  String get withoutAlbum => 'Без альбому';
+
+  @override
+  String get withoutArtist => 'Без виконавця';
+
+  @override
+  String get withoutGenre => 'Без жанру';
+
+  @override
+  String get withoutLanguage => 'Без мови';
+
+  @override
+  String get grouping => 'Групування';
+
+  @override
+  String get groupAlbumFirst => 'Показувати альбом перед датою';
+
+  @override
+  String get settingsSectionAppearance => 'Вигляд і мова';
+
+  @override
+  String get settingsSectionAppearanceHint => 'Тема, кольори та мова';
+
+  @override
+  String get settingsSectionRecordsHint =>
+      'Відображення, групування та фільтри списку';
+
+  @override
+  String get settingsSectionPlayback => 'Відтворення';
+
+  @override
+  String get settingsSectionPlaybackHint => 'Плеєр і продовження';
+
+  @override
+  String get settingsSectionSharing => 'Поширення';
+
+  @override
+  String get settingsSectionSharingHint => 'Посилання та параметри';
+
+  @override
+  String get settingsSectionAnnouncementsHint => 'Повідомлення сервера';
+
+  @override
+  String get settingsSectionPrivacy => 'Конфіденційність і резервне копіювання';
+
+  @override
+  String get settingsSectionPrivacyHint =>
+      'Статус у мережі, резервна копія та збережені дані';
+
+  @override
+  String get settingsSectionStorage => 'Керування пам’яттю';
+
+  @override
+  String get settingsSectionStorageHint => 'Кеш обкладинок';
+
+  @override
+  String get settingsSectionConnection => 'Підключення';
+
+  @override
+  String get settingsSectionConnectionHint =>
+      'Змінити сервер або видалити реєстрацію';
+
+  @override
+  String get settingsSectionInfo => 'Довідка та інформація';
+
+  @override
+  String get settingsSectionInfoHint =>
+      'FAQ, правова інформація, ліцензії та версія';
+
+  @override
+  String get settingsNoResults => 'Налаштування не знайдено.';
+
+  @override
+  String get miniPlayerStart => 'Запускати в мініплеєрі';
+
+  @override
+  String get miniPlayerStartHint =>
+      'Інакше запис відкриває повноекранний плеєр.';
+
+  @override
+  String get plainSeekBar => 'Проста смуга прогресу';
+
+  @override
+  String get plainSeekBarHint =>
+      'Замість форми хвилі, щойно сервер її надасть.';
+
+  @override
+  String get profileUnknown => 'Мій пристрій';
+
+  @override
+  String get playlistPlay => 'Відтворити';
+
+  @override
+  String get playlistShuffle => 'Перемішати';
+
+  @override
+  String get showAsGrid => 'Показати сіткою';
+
+  @override
+  String get showAsList => 'Показати списком';
+
+  @override
+  String playlistRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записів',
+      few: '$count записи',
+      one: '$count запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get introBack => 'Назад';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Сторінка $page з $count';
+  }
+
+  @override
+  String get introTitleWelcome => 'Ласкаво просимо';
+
+  @override
+  String get introTextWelcome =>
+      'Тут ви знайдете записи, доступні вам, і зможете слухати їх коли й де завгодно.';
+
+  @override
+  String get introStart => 'Почати';
 }

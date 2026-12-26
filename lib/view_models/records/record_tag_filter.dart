@@ -9,6 +9,7 @@ import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/genre.dart';
 import 'package:mml_app/services/language.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model for the records tag filter.
 class RecordTagFilterViewModel extends ChangeNotifier {
@@ -43,10 +44,7 @@ class RecordTagFilterViewModel extends ChangeNotifier {
       await _saveInverted();
     }
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        false.toString(),
-      );
+      await _storage.setFlag(StorageKey.folderView, false);
     }
     notifyListeners();
   }
@@ -55,10 +53,7 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   void clearAll() async {
     tagFilter.clearAll();
     await _dbService.clearID3Filter();
-    await _storage.set(
-      SecureStorageService.folderViewStorageKey,
-      false.toString(),
-    );
+    await _storage.setFlag(StorageKey.folderView, false);
     notifyListeners();
   }
 
@@ -72,13 +67,8 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     tagFilter.setInverted(identifier, inverted);
     tagFilter[identifier] = selectedValues;
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        (selectedValues as bool).toString(),
-      );
-    } else if ((await _storage.get(SecureStorageService.saveFiltersStorageKey))
-            ?.toLowerCase() ==
-        'true') {
+      await _storage.setFlag(StorageKey.folderView, selectedValues as bool);
+    } else if (await _storage.getFlag(StorageKey.saveFilters)) {
       if (identifier == ID3TagFilters.date) {
         await _dbService.saveID3Filter(
           identifier,
@@ -101,9 +91,7 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   }
 
   Future<void> _saveInverted() async {
-    if ((await _storage.get(SecureStorageService.saveFiltersStorageKey))
-            ?.toLowerCase() ==
-        'true') {
+    if (await _storage.getFlag(StorageKey.saveFilters)) {
       await _dbService.saveID3Filter(
         ID3TagFilters.inverted,
         jsonEncode(tagFilter.inverted),

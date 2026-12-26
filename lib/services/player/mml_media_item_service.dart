@@ -20,6 +20,7 @@ import 'package:mml_app/services/record.dart';
 import 'package:mml_app/models/model_list.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 class MMLMediaItemService {
   /// Instance of the [MMLMediaItemService].
@@ -170,7 +171,7 @@ class MMLMediaItemService {
 
   Future<void> _checkRegistration() async {
     if (!(await SecureStorageService.getInstance().has(
-      SecureStorageService.accessTokenStorageKey,
+      StorageKey.accessToken,
     ))) {
       throw PlatformException(
         code: MMLMediaConstants.errorCodeAuthenticationExpired,

@@ -36,7 +36,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(CalendarDatePicker2WithActionButtons), findsOneWidget);
+      expect(find.byType(CalendarDatePicker2), findsOneWidget);
+      // framed like the other filters: full screen with close and apply
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byTooltip('Abbrechen'), findsOneWidget);
+      final apply = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Anwenden'),
+      );
+      expect(apply.onPressed, isNull);
     });
   }
 }

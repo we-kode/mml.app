@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/transcript_sheet.dart';
+import 'package:mml_app/components/player/transcript_sheet.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/api.dart';

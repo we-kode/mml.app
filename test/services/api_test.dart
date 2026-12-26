@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Adapter, which fails the first [failures] requests with errors of [type].
 class _Adapter implements HttpClientAdapter {
@@ -42,7 +42,7 @@ void main() {
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({
-      SecureStorageService.serverNameStorageKey: 'example.com',
+      StorageKey.serverName.key: 'example.com',
     });
   });
 

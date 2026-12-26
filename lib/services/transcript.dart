@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/transcript.dart';
 import 'package:mml_app/services/api.dart';
+import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that loads the texts of records and similar records, which servers
 /// with AI processing offer.
@@ -49,7 +48,7 @@ class TranscriptService {
       );
       supported.value = true;
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         supported.value = false;
       }
     } catch (_) {
@@ -67,7 +66,7 @@ class TranscriptService {
       );
       return Transcript.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         return null;
       }
       rethrow;

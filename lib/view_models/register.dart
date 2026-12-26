@@ -11,6 +11,7 @@ import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/util/rsa.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// View model for the register screen.
 class RegisterViewModel extends ChangeNotifier with InitOnce {
@@ -47,11 +48,32 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
   /// Key of the user register form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  /// Users first name who wants to register a device.
-  String? firstName;
+  String? _firstName;
 
-  /// Users last name who wants to register a device.
-  String? lastName;
+  String? _lastName;
+
+  /// Users first name who wants to register a device, without spaces at the
+  /// start and the end, which keyboards sometimes add.
+  String? get firstName => _firstName;
+
+  set firstName(String? name) {
+    _firstName = name?.trim();
+    notifyListeners();
+  }
+
+  /// Users last name who wants to register a device, without spaces at the
+  /// start and the end, which keyboards sometimes add.
+  String? get lastName => _lastName;
+
+  set lastName(String? name) {
+    _lastName = name?.trim();
+    notifyListeners();
+  }
+
+  /// Whether the first and the last name are entered, so the registration
+  /// can go on.
+  bool get canSaveName =>
+      (firstName ?? '').isNotEmpty && (lastName ?? '').isNotEmpty;
 
   /// The identifier of the device.
   late String deviceIdentifier;
@@ -64,7 +86,7 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
   Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      if (await _storage.has(SecureStorageService.accessTokenStorageKey)) {
+      if (await _storage.has(StorageKey.accessToken)) {
         unawaited(verifyRegistration());
         Future.microtask(() async {
           await afterRegistration();
@@ -116,14 +138,8 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
     try {
       final keyPair = await Rsa.generate();
 
-      await _storage.set(
-        SecureStorageService.rsaPrivateStorageKey,
-        keyPair.privateKey,
-      );
-      await _storage.set(
-        SecureStorageService.rsaPublicStorageKey,
-        keyPair.publicKey,
-      );
+      await _storage.set(StorageKey.rsaPrivate, keyPair.privateKey);
+      await _storage.set(StorageKey.rsaPublic, keyPair.publicKey);
 
       await _storage.ensureCryptoKey();
 
@@ -135,7 +151,7 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
   /// Continues the registration after an error with the failed step.
   Future retry() async {
-    if (await _storage.has(SecureStorageService.rsaPrivateStorageKey)) {
+    if (await _storage.has(StorageKey.rsaPrivate)) {
       state = RegistrationState.scan;
       return;
     }
@@ -189,7 +205,7 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
     try {
       await _clientService.register(
         clientRegistration,
-        "${firstName!.trim()} ${lastName!.trim()}",
+        "$firstName $lastName",
         deviceIdentifier,
       );
       state = RegistrationState.success;

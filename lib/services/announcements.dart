@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/announcement.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Loads the announcements of the admins and stores which ones the user
 /// dismissed.
@@ -59,16 +60,12 @@ class AnnouncementService {
 
   /// Whether the announcements are shown in the banner.
   Future<bool> showBanner() async {
-    return await _store.get(SecureStorageService.showAnnouncementsStorageKey) !=
-        'false';
+    return await _store.getFlag(StorageKey.showAnnouncements, fallback: true);
   }
 
   /// Sets whether the announcements are shown in the banner.
   Future<void> setShowBanner(bool value) async {
-    await _store.set(
-      SecureStorageService.showAnnouncementsStorageKey,
-      value.toString(),
-    );
+    await _store.setFlag(StorageKey.showAnnouncements, value);
     await _updateVisible();
   }
 
@@ -127,9 +124,7 @@ class AnnouncementService {
   }
 
   Future<List<String>> _dismissed() async {
-    var value = await _store.get(
-      SecureStorageService.dismissedAnnouncementsStorageKey,
-    );
+    var value = await _store.get(StorageKey.dismissedAnnouncements);
     if (value == null) {
       return [];
     }
@@ -142,9 +137,6 @@ class AnnouncementService {
   }
 
   Future<void> _saveDismissed(List<String> dismissed) async {
-    await _store.set(
-      SecureStorageService.dismissedAnnouncementsStorageKey,
-      jsonEncode(dismissed),
-    );
+    await _store.set(StorageKey.dismissedAnnouncements, jsonEncode(dismissed));
   }
 }

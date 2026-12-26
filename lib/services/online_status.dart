@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/extensions/dio_exception.dart';
 
 /// Service that tells the server, whether the client is online and whether it
 /// is listening, while the app is in the foreground or playing. What is played
@@ -47,19 +48,17 @@ class OnlineStatusService {
 
   /// Whether the online status is shown to admins. Enabled by default.
   Future<bool> isEnabled() async {
-    return _enabled ??=
-        await _store.get(SecureStorageService.showOnlineStatusStorageKey) !=
-        'false';
+    return _enabled ??= await _store.getFlag(
+      StorageKey.showOnlineStatus,
+      fallback: true,
+    );
   }
 
   /// Shows or hides the online status. Hiding ends the status on the server
   /// at once.
   Future<void> setEnabled(bool enabled) async {
     _enabled = enabled;
-    await _store.set(
-      SecureStorageService.showOnlineStatusStorageKey,
-      enabled.toString(),
-    );
+    await _store.setFlag(StorageKey.showOnlineStatus, enabled);
     await _update();
   }
 
@@ -100,7 +99,7 @@ class OnlineStatusService {
     try {
       await _send(listening);
     } on DioException catch (e) {
-      if (e.response?.statusCode == HttpStatus.notFound) {
+      if (e.isNotFound) {
         _supported = false;
         _timer?.cancel();
         _timer = null;

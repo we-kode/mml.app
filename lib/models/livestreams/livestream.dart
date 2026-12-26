@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_app/components/live/live_badge.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/wkd_status_colors.dart';
+import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/theme/wkd_size.dart';
 
 part 'livestream.g.dart';
 
@@ -36,25 +38,39 @@ class Livestream extends Record {
 
   @override
   String? getSubtitle(BuildContext context) {
-    return null;
+    final locales = AppLocalizations.of(context)!;
+    return hasVideo ? locales.livestreamVideo : locales.livestreamAudio;
+  }
+
+  // a ring like the loudness rings of the player, in the primary color while
+  // the livestream sends
+  @override
+  Widget? getPrefixIcon(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: WkdSize.control,
+      height: WkdSize.control,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: state.isLive ? colors.primary : colors.outline,
+          width: WkdSpace.s1 * 0.75,
+        ),
+      ),
+      child: Icon(
+        hasVideo ? Symbols.videocam : Symbols.sensors,
+        size: WkdSize.iconSmall,
+        color: state.isLive ? colors.primary : colors.onSurfaceVariant,
+      ),
+    );
   }
 
   @override
-  Widget? getTitleSuffix(BuildContext context) {
-    final locales = AppLocalizations.of(context)!;
-    final label = state.isLive
-        ? locales.livestreamLive
-        : locales.livestreamOffline;
-    return Tooltip(
-      message: label,
-      child: Icon(
-        Symbols.sensors,
-        semanticLabel: label,
-        color: state.isLive
-            ? Theme.of(context).extension<WkdStatusColors>()!.success
-            : Theme.of(context).colorScheme.error,
-      ),
-    );
+  Widget? getTitleSuffix(BuildContext context) => LiveBadge(live: state.isLive);
+
+  @override
+  String? getMetadata(BuildContext context) {
+    return null;
   }
 
   @override

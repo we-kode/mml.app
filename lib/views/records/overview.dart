@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/async_list_view.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
+import 'package:mml_app/views/records/share_dialogs.dart';
+import 'package:mml_app/views/records/download_flow.dart';
+import 'package:mml_app/components/lists/async_content.dart';
+import 'package:mml_app/components/lists/async_list_view.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/record.dart';
@@ -8,7 +11,7 @@ import 'package:mml_app/models/record_folder.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/subfilter.dart';
 import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/playlist.dart';
+import 'package:mml_app/types/record_grouping.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/views/records/record_tag_filter.dart';
 import 'package:provider/provider.dart';
@@ -29,16 +32,27 @@ class RecordsScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<RecordsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(context, textFilter: appBar?.filter),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
+        return AsyncContent<bool>(
+          load: () => vm.init(context, textFilter: appBar?.filter),
+          builder: (context, _) {
+            final grouping = vm.grouping;
             return AsyncListView(
               title: vm.locales.records,
               subfilter: RecordTagFilter(tagFilter: vm.tagFilter),
+              groupOf: grouping == RecordGrouping.dateAndAlbum
+                  ? null
+                  : (item) => item is Record
+                        ? item.getGroupOf(grouping, vm.locales)
+                        : null,
+              groupFilterOf: (item) =>
+                  item is Record ? item.getGroupFilterOf(grouping) : null,
+              groupLinesOf: grouping == RecordGrouping.dateAndAlbum
+                  ? (item, group) => item is Record
+                        ? item.getDateAndAlbumLines(
+                            albumFirst: vm.groupAlbumFirst,
+                          )
+                        : (group, null)
+                  : null,
               navState: appBar?.navigationState,
               activeItem:
                   PlayerService.getInstance().playerState?.currentRecord,
@@ -94,10 +108,14 @@ class RecordsScreen extends StatelessWidget {
                   return await vm.share(
                     selectedItems as List<ModelBase?>,
                     context,
+                    confirmPartial: (check) =>
+                        ShareDialogs.confirmPartial(context, check),
+                    chooseOptions: (options) =>
+                        ShareDialogs.options(context, options),
                   );
                 }
 
-                return await PlaylistService.getInstance().downloadRecords(
+                return await DownloadFlow.downloadRecords(
                   selectedItems as List<ModelBase?>,
                   context,
                 );

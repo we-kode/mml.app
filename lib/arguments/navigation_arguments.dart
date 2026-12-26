@@ -1,4 +1,4 @@
-import 'package:mml_app/components/filter_app_bar.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
 
 /// Navigation arguments for the route navigation.
 class NavigationArguments {

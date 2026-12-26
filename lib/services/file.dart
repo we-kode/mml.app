@@ -10,6 +10,7 @@ import 'package:mml_app/services/messenger.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/util/xor_encryptor.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service which handles operations on files on disk.
 class FileService {
@@ -48,11 +49,32 @@ class FileService {
     }
   }
 
-  /// Removes saved file with [fileName] from disk.
+  /// Removes saved file with [fileName] and its peaks from disk.
   Future<void> remove(String fileName) async {
-    final file = File('${await _folder}/$fileName');
-    if (await file.exists()) {
-      await file.delete();
+    for (final file in [
+      File('${await _folder}/$fileName'),
+      File('${await _folder}/$fileName$_peaksSuffix'),
+    ]) {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    }
+  }
+
+  static const String _peaksSuffix = '.peaks';
+
+  /// Returns the loudness peaks saved with the downloaded [record], or null.
+  Future<List<int>?> peaks(Record record) async {
+    final file = File('${await _folder}/${record.checksum}$_peaksSuffix');
+    return await file.exists() ? await file.readAsBytes() : null;
+  }
+
+  /// Saves the loudness [peaks] from 0 to 255 with the [record], if it is
+  /// downloaded, so its waveform shows offline.
+  Future<void> savePeaks(Record record, List<int> peaks) async {
+    if (await exists(record)) {
+      await File('${await _folder}/${record.checksum}$_peaksSuffix')
+          .writeAsBytes(Uint8List.fromList(peaks));
     }
   }
 
@@ -73,7 +95,7 @@ class FileService {
     }
 
     final cryptKey = await SecureStorageService.getInstance().get(
-      SecureStorageService.cryptoKey,
+      StorageKey.crypto,
     );
 
     Response<ResponseBody> response = await ApiService.getInstance()

@@ -1,19 +1,28 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part 'share_check.g.dart';
+
 /// Result of the check, how many of the selected records can be shared.
+@JsonSerializable(createToJson: false)
 class ShareCheck {
   /// Largest number of records in one link, as long as the server does not
   /// tell another limit.
   static const int defaultLimit = 200;
 
   /// Number of the records the user is allowed to share.
+  @JsonKey(defaultValue: 0)
   final int shareable;
 
   /// Number of the selected records, including the records of folders.
+  @JsonKey(defaultValue: 0)
   final int total;
 
   /// Largest number of records in one link.
+  @JsonKey(defaultValue: defaultLimit)
   final int limit;
 
   /// Ids of the explicitly selected records the user is allowed to share.
+  @JsonKey(defaultValue: <String>[])
   final List<String> shareableRecords;
 
   /// Initializes the result.
@@ -25,12 +34,8 @@ class ShareCheck {
   });
 
   /// Converts a json object/map to the model.
-  factory ShareCheck.fromJson(Map<String, dynamic> json) => ShareCheck(
-    shareable: json['shareable'] as int? ?? 0,
-    total: json['total'] as int? ?? 0,
-    limit: json['limit'] as int? ?? defaultLimit,
-    shareableRecords: List<String>.from(json['shareableRecords'] ?? []),
-  );
+  factory ShareCheck.fromJson(Map<String, dynamic> json) =>
+      _$ShareCheckFromJson(json);
 
   /// Whether some, but not all of the selected records can be shared.
   bool get isPartial => shareable > 0 && shareable < total;

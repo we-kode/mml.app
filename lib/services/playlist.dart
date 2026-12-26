@@ -1,11 +1,7 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/async_select_list_dialog.dart';
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/playlist.dart';
+import 'package:mml_app/models/record.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/views/records/download.dart';
+import 'package:mml_app/services/favorite_sync.dart';
+import 'package:mml_app/services/record.dart';
 
 /// Service that handles the playlist data.
 class PlaylistService {
@@ -20,80 +16,29 @@ class PlaylistService {
     return _instance;
   }
 
-  /// Handles the download of [records] and adding them to playlists or to one predefined [playlist].
-  ///
-  /// Shows how many records could not be downloaded. Returns true, if at least one record was added.
-  Future<bool> downloadRecords(
-    List<ModelBase?> records,
-    BuildContext context, {
-    Playlist? playlist,
-  }) async {
-    final result = await download(records, context, playlist: playlist);
-    if (result == null) {
-      return false;
-    }
-
-    if (!result.completed) {
-      final messenger = MessengerService.getInstance();
-      messenger.showMessage(
-        messenger.downloadPartlyFailed(result.failed.length, records.length),
-      );
-    }
-
-    return result.failed.length < records.length;
-  }
-
-  /// Downloads the [records] and adds them to the selected playlists or to one predefined [playlist].
-  ///
-  /// Returns null, if no playlist was selected or the download was cancelled.
-  Future<DownloadResult?> download(
-    List<ModelBase?> records,
-    BuildContext context, {
-    Playlist? playlist,
-  }) async {
-    List<dynamic>? selectedPlaylists = playlist != null
-        ? [playlist.id]
-        : await showDialog(
-            barrierDismissible: false,
-            context: context,
-            builder: (BuildContext context) {
-              return AsyncSelectListDialog(
-                loadData: ({filter, offset, take}) {
-                  return PlaylistDBService.getInstance().getPlaylists(
-                    filter,
-                    offset,
-                    take,
-                  );
-                },
-                initialSelected: const [],
-              );
-            },
-          );
-
-    if (selectedPlaylists == null || selectedPlaylists.isEmpty) {
-      return null;
-    }
-
-    if (!context.mounted) {
-      return null;
-    }
-
-    return await showDialog<DownloadResult>(
-      barrierDismissible: false,
-      context: context,
-      builder: (BuildContext context) {
-        return RecordDownloadDialog(
-          records: records,
-          playlists: selectedPlaylists,
-        );
-      },
-    );
-  }
-
   /// Returns if [recordId] is in one playlist already.
   Future<bool> isFavorite(String? recordId) async {
     return recordId?.isNotEmpty == true
         ? await PlaylistDBService.getInstance().isInPlaylist(recordId!)
         : false;
+  }
+
+  /// Loads the covers of saved records without a cover from the server, e.g.
+  /// of records saved by versions before covers. Records unknown to the
+  /// server or without a cover stay as they are; errors are not shown.
+  Future loadMissingCovers() async {
+    final db = PlaylistDBService.getInstance();
+    final checksums = await db.checksumsWithoutCover();
+    for (var i = 0; i < checksums.length; i += FavoriteSyncService.blockSize) {
+      final found = await RecordService.getInstance().getRecordsByChecksum(
+        checksums.skip(i).take(FavoriteSyncService.blockSize).toList(),
+        silent: true,
+      );
+      await db.saveCovers({
+        for (final record in found.whereType<Record>())
+          if (record.checksum != null && (record.cover?.isNotEmpty ?? false))
+            record.checksum!: record.cover!,
+      });
+    }
   }
 }

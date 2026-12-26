@@ -12,6 +12,7 @@ import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/secure_storage.dart';
 import 'package:mml_app/util/rsa.dart';
 import 'package:mml_app/view_models/register.dart';
+import 'package:mml_app/types/storage_key.dart';
 
 /// Service that handles the client data of the server.
 class ClientService {
@@ -77,18 +78,10 @@ class ClientService {
     String name,
     String deviceIdentifier,
   ) async {
-    await _storage.set(
-      SecureStorageService.appKeyStorageKey,
-      clientRegistration.appKey,
-    );
-    await _storage.set(
-      SecureStorageService.serverNameStorageKey,
-      clientRegistration.endpoint,
-    );
+    await _storage.set(StorageKey.appKey, clientRegistration.appKey);
+    await _storage.set(StorageKey.serverName, clientRegistration.endpoint);
 
-    var publicKey = await _storage.get(
-      SecureStorageService.rsaPublicStorageKey,
-    );
+    var publicKey = await _storage.get(StorageKey.rsaPublic);
 
     var response = await _apiService.request(
       '/identity/client/register/${clientRegistration.token}',
@@ -105,14 +98,12 @@ class ClientService {
     );
 
     if (response.statusCode == HttpStatus.ok) {
+      await _storage.set(StorageKey.clientId, response.data?['clientId']);
       await _storage.set(
-        SecureStorageService.clientIdStorageKey,
-        response.data?['clientId'],
-      );
-      await _storage.set(
-        SecureStorageService.clientSecretStorageKey,
+        StorageKey.clientSecret,
         response.data?['clientSecret'],
       );
+      await _storage.set(StorageKey.clientName, name);
 
       await refreshToken();
     }
@@ -207,9 +198,7 @@ class ClientService {
   }
 
   Future<void> _moveServer(String serverName) async {
-    final current = await _storage.get(
-      SecureStorageService.serverNameStorageKey,
-    );
+    final current = await _storage.get(StorageKey.serverName);
     if (current == null ||
         !_isServerName(serverName) ||
         _isSameServer(current, serverName)) {
@@ -217,7 +206,7 @@ class ClientService {
     }
 
     try {
-      final appKey = await _storage.get(SecureStorageService.appKeyStorageKey);
+      final appKey = await _storage.get(StorageKey.appKey);
       final dio = Dio(
         BaseOptions(
           baseUrl: 'https://$serverName/api/',
@@ -255,13 +244,13 @@ class ClientService {
       // must not have been changed in the meantime, e.g. by scanning new
       // connection settings.
       await _refresh;
-      final now = await _storage.get(SecureStorageService.serverNameStorageKey);
+      final now = await _storage.get(StorageKey.serverName);
       if (now == null || !_isSameServer(now, current)) {
         return;
       }
 
-      await _storage.set(SecureStorageService.accessTokenStorageKey, token);
-      await _storage.set(SecureStorageService.serverNameStorageKey, serverName);
+      await _storage.set(StorageKey.accessToken, token);
+      await _storage.set(StorageKey.serverName, serverName);
     } catch (_) {
       // Keep the current server and try again on the next start.
     }
@@ -281,13 +270,9 @@ class ClientService {
   }
 
   Future<Response<Map>> _requestToken(Dio dio) async {
-    var clientId = await _storage.get(SecureStorageService.clientIdStorageKey);
-    var clientSecret = await _storage.get(
-      SecureStorageService.clientSecretStorageKey,
-    );
-    var rsaPrivate = await _storage.get(
-      SecureStorageService.rsaPrivateStorageKey,
-    );
+    var clientId = await _storage.get(StorageKey.clientId);
+    var clientSecret = await _storage.get(StorageKey.clientSecret);
+    var rsaPrivate = await _storage.get(StorageKey.rsaPrivate);
 
     var data = {
       'grant_type': 'client_credentials',
@@ -330,7 +315,7 @@ class ClientService {
       // Store the token on successful request.
       if (response.statusCode == HttpStatus.ok) {
         await _storage.set(
-          SecureStorageService.accessTokenStorageKey,
+          StorageKey.accessToken,
           response.data?['access_token'],
         );
         final expiresIn = response.data?['expires_in'];
@@ -346,7 +331,7 @@ class ClientService {
       // correctly, on local errors like unreadable credentials or on server
       // errors, so the registration is only removed if the server rejects it.
       if (e is! DioException ||
-          !(await _storage.has(SecureStorageService.accessTokenStorageKey)) ||
+          !(await _storage.has(StorageKey.accessToken)) ||
           (e.response?.statusCode != HttpStatus.unauthorized &&
               e.response?.data['error'] != 'Error occurred 333')) {
         rethrow;

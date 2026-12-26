@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get playlist => 'Saved tracks';
+  String get playlist => 'Saved';
 
   @override
   String get next => 'Next';
@@ -141,18 +141,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan the QR code in the administration to register your device.';
 
   @override
-  String get introTitleRecords => 'Listen';
+  String get introTitleRecords => 'Discover and listen';
 
   @override
   String get introTextRecords =>
-      'Access available audio recordings, filter them as you like and listen to them.';
+      'Search and filter the recordings and listen to them right in the player.';
 
   @override
   String get introTitlePlaylist => 'Take with you';
 
   @override
   String get introTextPlaylist =>
-      'Add your favorite recordings to offline playlists and listen to them even if there is no Internet at the moment.';
+      'Mark favorites with a star and save recordings to playlists to listen to them without Internet.';
 
   @override
   String get unknown => 'Unknown';
@@ -185,16 +185,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filter => 'Filter';
 
   @override
+  String get filterByGroup => 'Filter by this group';
+
+  @override
   String get add => 'Add';
 
   @override
   String get notFound => 'The requested record wasn\'t found!';
 
   @override
-  String get editPlaylist => 'Edit playlist';
+  String get editPlaylist => 'Edit list';
 
   @override
-  String get addPlaylist => 'Add playlist';
+  String get playlistName => 'Name';
+
+  @override
+  String get importPlaylist => 'Import list';
+
+  @override
+  String get addPlaylist => 'New list';
 
   @override
   String get invalidDisplayName => 'Please enter a name!';
@@ -348,6 +357,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get livestreamOffline => 'Offline';
+
+  @override
+  String get livestreamAudio => 'Audio';
+
+  @override
+  String get livestreamVideo => 'Video';
 
   @override
   String get livestreamOfflineHint =>
@@ -507,7 +522,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareUseAsDefault => 'Use as default and do not ask again';
 
   @override
-  String get shareSettings => 'Download links';
+  String get shareSettings => 'Share links';
+
+  @override
+  String get shareSettingsHint => 'Validity and limits of shared links';
+
+  @override
+  String get shareMyLinksInfo => 'View and delete the links you created';
 
   @override
   String get shareMyLinks => 'My active links';
@@ -564,6 +585,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumePlayback => 'Continue playback';
 
   @override
+  String get resumePlaybackHint =>
+      'When the app starts again, the last record you listened to is ready at the same position.';
+
+  @override
   String get faqShareLinks =>
       'How do I share a search or the current playback?';
 
@@ -593,6 +618,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoriteBackup => 'Back up favorites on server';
+
+  @override
+  String get favoriteBackupHint =>
+      'Store the favorites for a new device. Turning off removes them there.';
 
   @override
   String get showOnlineStatus => 'Share online status';
@@ -735,6 +764,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server stores this data about this device. Export gives you a complete copy as JSON file.';
 
   @override
+  String get clientDataInfo =>
+      'View and export what the server stores about this device';
+
+  @override
   String get clientDataIncomplete =>
       'Some of the data could not be loaded. The export contains only the loaded data.';
 
@@ -832,4 +865,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientDataNoGroups => 'No group';
+
+  @override
+  String get playerUpNext => 'Up next';
+
+  @override
+  String get playerUpNextShuffle =>
+      'With shuffle, what plays next can\'t be predicted.';
+
+  @override
+  String get playerNoUpcoming => 'No record follows.';
+
+  @override
+  String get playerTranscript => 'Text';
+
+  @override
+  String get playerSimilar => 'Similar';
+
+  @override
+  String get playerMinimize => 'Minimize player';
+
+  @override
+  String get playerOpen => 'Open player';
+
+  @override
+  String get playerStop => 'Stop playback';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerNext => 'Next record';
+
+  @override
+  String get playerPrevious => 'Previous record';
+
+  @override
+  String get playerRewind => 'Back 10 seconds';
+
+  @override
+  String get playerForward => 'Forward 10 seconds';
+
+  @override
+  String get playerSpeed => 'Speed';
+
+  @override
+  String get playerSave => 'Save record';
+
+  @override
+  String get loadFailed => 'Could not be loaded.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get removeAllFilters => 'Remove all filters';
+
+  @override
+  String get groupingDateAlbum => 'Date + album';
+
+  @override
+  String get groupingDate => 'Date';
+
+  @override
+  String get groupingMonth => 'Month';
+
+  @override
+  String get groupingYear => 'Year';
+
+  @override
+  String get groupingAlbum => 'Album';
+
+  @override
+  String get groupingArtist => 'Artist';
+
+  @override
+  String get groupingGenre => 'Genre';
+
+  @override
+  String get groupingLanguage => 'Language';
+
+  @override
+  String get groupingNone => 'None';
+
+  @override
+  String get withoutAlbum => 'Without album';
+
+  @override
+  String get withoutArtist => 'Without artist';
+
+  @override
+  String get withoutGenre => 'Without genre';
+
+  @override
+  String get withoutLanguage => 'Without language';
+
+  @override
+  String get grouping => 'Group by';
+
+  @override
+  String get groupAlbumFirst => 'Show album before date';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance & language';
+
+  @override
+  String get settingsSectionAppearanceHint => 'Theme, colors and language';
+
+  @override
+  String get settingsSectionRecordsHint =>
+      'Display, grouping and filters of the list';
+
+  @override
+  String get settingsSectionPlayback => 'Playback';
+
+  @override
+  String get settingsSectionPlaybackHint => 'Player and resuming';
+
+  @override
+  String get settingsSectionSharing => 'Sharing';
+
+  @override
+  String get settingsSectionSharingHint => 'Links and sharing options';
+
+  @override
+  String get settingsSectionAnnouncementsHint => 'Messages from the server';
+
+  @override
+  String get settingsSectionPrivacy => 'Privacy & backup';
+
+  @override
+  String get settingsSectionPrivacyHint =>
+      'Online status, backup and stored data';
+
+  @override
+  String get settingsSectionStorage => 'Memory management';
+
+  @override
+  String get settingsSectionStorageHint => 'Cache of the covers';
+
+  @override
+  String get settingsSectionConnection => 'Connection';
+
+  @override
+  String get settingsSectionConnectionHint =>
+      'Change server or remove registration';
+
+  @override
+  String get settingsSectionInfo => 'Help & info';
+
+  @override
+  String get settingsSectionInfoHint => 'FAQ, legal, licenses and version';
+
+  @override
+  String get settingsNoResults => 'No setting found.';
+
+  @override
+  String get miniPlayerStart => 'Start in the mini player';
+
+  @override
+  String get miniPlayerStartHint => 'Otherwise a record opens the full player.';
+
+  @override
+  String get plainSeekBar => 'Plain seek bar';
+
+  @override
+  String get plainSeekBarHint =>
+      'Instead of the waveform, once the server provides it.';
+
+  @override
+  String get profileUnknown => 'My device';
+
+  @override
+  String get playlistPlay => 'Play';
+
+  @override
+  String get playlistShuffle => 'Shuffle';
+
+  @override
+  String get showAsGrid => 'Show as grid';
+
+  @override
+  String get showAsList => 'Show as list';
+
+  @override
+  String playlistRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get introBack => 'Back';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get introTitleWelcome => 'Welcome';
+
+  @override
+  String get introTextWelcome =>
+      'Here you find the recordings shared with you and listen to them whenever and wherever you like.';
+
+  @override
+  String get introStart => 'Get started';
 }

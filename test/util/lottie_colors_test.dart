@@ -70,15 +70,6 @@ void main() {
     final expected = {
       'check': {lottieGreen, lottieWhite, lottieGrey},
       'error': {lottieRed, lottieWhite, lottieLightGrey},
-      'lock': {lottieAccent, lottieWhite},
-      'intro_scan': {lottieAccent, lottieMediumGrey},
-      'intro_fav': {lottieSilver, lottieMediumGrey},
-      'intro_play': {
-        lottieSilver,
-        lottiePaleGrey,
-        lottieBlack,
-        lottieDarkGreen,
-      },
     };
     for (final entry in expected.entries) {
       expect(

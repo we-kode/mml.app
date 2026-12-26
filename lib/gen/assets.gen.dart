@@ -20,27 +20,8 @@ class $AssetsAnimationsGen {
   /// File path: assets/animations/error.json
   String get error => 'assets/animations/error.json';
 
-  /// File path: assets/animations/intro_fav.json
-  String get introFav => 'assets/animations/intro_fav.json';
-
-  /// File path: assets/animations/intro_play.json
-  String get introPlay => 'assets/animations/intro_play.json';
-
-  /// File path: assets/animations/intro_scan.json
-  String get introScan => 'assets/animations/intro_scan.json';
-
-  /// File path: assets/animations/lock.json
-  String get lock => 'assets/animations/lock.json';
-
   /// List of all assets
-  List<String> get values => [
-    check,
-    error,
-    introFav,
-    introPlay,
-    introScan,
-    lock,
-  ];
+  List<String> get values => [check, error];
 }
 
 class $AssetsImagesGen {

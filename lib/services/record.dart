@@ -32,37 +32,15 @@ class RecordService {
     ID3TagFilter? tagFilter,
     RecordViewSettings recordViewSettings,
   ) async {
-    var params = <String, String?>{};
-
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/list',
-      queryParameters: params,
+      (json) => Record.fromJson(json)..viewSettings = recordViewSettings,
+      filter: filter,
+      offset: offset,
+      take: take,
+      method: 'POST',
       data: await _body(tagFilter),
-      options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
-    );
-
-    return ModelList(
-      List<Record>.from(
-        response.data['items'].map((item) {
-          var rec = Record.fromJson(item);
-          rec.viewSettings = recordViewSettings;
-          return rec;
-        }),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      retry: true,
     );
   }
 
@@ -81,15 +59,19 @@ class RecordService {
     return Record.fromJson(response.data);
   }
 
-  /// Returns a list of records which are part of the checksums.
-  Future<ModelList> getRecordsByChecksum(List<String> checksums) async {
+  /// Returns a list of records which are part of the checksums. Errors are
+  /// not shown, if [silent] is set.
+  Future<ModelList> getRecordsByChecksum(
+    List<String> checksums, {
+    bool silent = false,
+  }) async {
     var response = await _apiService.request(
       '/media/record/check',
       data: checksums,
       options: Options(
         method: 'POST',
         contentType: Headers.jsonContentType,
-        extra: {ApiService.retryKey: true},
+        extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: silent},
       ),
     );
 
@@ -113,33 +95,15 @@ class RecordService {
     int? take,
     ID3TagFilter subfilter,
   ) async {
-    var params = <String, String?>{};
-
-    if (filter != null) {
-      params['filter'] = filter;
-    }
-
-    if (offset != null) {
-      params['skip'] = offset.toString();
-    }
-
-    if (take != null) {
-      params['take'] = take.toString();
-    }
-
-    var response = await _apiService.request(
+    return _apiService.page(
       '/media/record/listFolder',
-      queryParameters: params,
+      RecordFolder.fromJson,
+      filter: filter,
+      offset: offset,
+      take: take,
+      method: 'POST',
       data: await _body(subfilter),
-      options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
-    );
-
-    return ModelList(
-      List<RecordFolder>.from(
-        response.data['items'].map((item) => RecordFolder.fromJson(item)),
-      ),
-      offset ?? 0,
-      response.data["totalCount"],
+      retry: true,
     );
   }
 

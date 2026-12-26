@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/extensions/required_label.dart';
+import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/playlists/edit.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:provider/provider.dart';
@@ -61,9 +63,9 @@ class PlaylistEditDialog extends StatelessWidget {
             builder: (context, value, child) {
               return TextFormField(
                 initialValue: vm.playlist.name,
+                autofocus: true,
                 decoration: InputDecoration(
-                  labelText: vm.locales.playlist,
-                  errorMaxLines: 5,
+                  labelText: vm.locales.playlistName.required,
                 ),
                 onSaved: (String? name) {
                   vm.clearBackendErrors(vm.nameField);
@@ -112,11 +114,27 @@ class PlaylistEditDialog extends StatelessWidget {
       ),
       Consumer<PlaylistEditDialogViewModel>(
         builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.playlistLoadedSuccessfully
+          // the button keeps its width while it shows the progress
+          return FilledButton(
+            onPressed: value.playlistLoadedSuccessfully && !value.saving
                 ? vm.savePlaylist
                 : null,
-            child: Text(locales.save),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(
+                  opacity: value.saving ? 0 : 1,
+                  child: Text(locales.save),
+                ),
+                if (value.saving)
+                  const SizedBox.square(
+                    dimension: WkdSpace.s4,
+                    child: CircularProgressIndicator(
+                      strokeWidth: WkdSpace.s1 / 2,
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),

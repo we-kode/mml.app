@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/progress_indicator.dart';
-import 'package:mml_app/components/share_options_dialog.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/components/common/progress_indicator.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_folder.dart';
@@ -11,7 +9,6 @@ import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/share_check.dart';
 import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/router.dart';
 import 'package:mml_app/services/share.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -127,9 +124,16 @@ class RecordShareSelection {
   }
 
   /// Shares a download link of the [selected] items after the user confirmed
-  /// to share only the records they may share. Returns whether the selection
-  /// should be reset.
-  Future<bool> share(List<ModelBase?> selected, BuildContext context) async {
+  /// with [confirmPartial] to share only the records they may share and chose
+  /// the options with [chooseOptions], if the server lets them. Returns
+  /// whether the selection should be reset.
+  Future<bool> share(
+    List<ModelBase?> selected,
+    BuildContext context, {
+    required Future<bool> Function(ShareCheck check) confirmPartial,
+    required Future<(ShareOptions, bool)?> Function(ShareOptions options)
+    chooseOptions,
+  }) async {
     final check = _shareCheck;
     if (check == null || check.shareable == 0) {
       return false;
@@ -141,7 +145,7 @@ class RecordShareSelection {
       return false;
     }
 
-    if (check.isPartial && !await _confirmPartial(context, check)) {
+    if (check.isPartial && !await confirmPartial(check)) {
       return false;
     }
 
@@ -153,10 +157,7 @@ class RecordShareSelection {
           return false;
         }
 
-        final result = await showDialog<(ShareOptions, bool)>(
-          context: context,
-          builder: (context) => ShareOptionsDialog(options: options!),
-        );
+        final result = await chooseOptions(options);
         if (result == null) {
           return false;
         }
@@ -168,18 +169,17 @@ class RecordShareSelection {
       }
     }
 
-    showProgressIndicator();
     Uri? url;
     try {
-      url = await _shareService.create(
-        selected.whereType<Record>().map((e) => e.recordId!).toList(),
-        selected.whereType<RecordFolder>().toList(),
-        options,
+      url = await withProgress(
+        () => _shareService.create(
+          selected.whereType<Record>().map((e) => e.recordId!).toList(),
+          selected.whereType<RecordFolder>().toList(),
+          options,
+        ),
       );
     } catch (_) {
       // Errors are shown by the api service.
-    } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
     }
 
     if (url == null || !context.mounted) {
@@ -196,31 +196,5 @@ class RecordShareSelection {
       ),
     );
     return true;
-  }
-
-  Future<bool> _confirmPartial(BuildContext context, ShareCheck check) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        final locales = AppLocalizations.of(context)!;
-
-        return AlertDialog(
-          title: Text(locales.shareDownloadLink),
-          content: Text(locales.sharePartial(check.shareable, check.total)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(locales.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(locales.share),
-            ),
-          ],
-        );
-      },
-    );
-
-    return result ?? false;
   }
 }

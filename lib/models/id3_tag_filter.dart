@@ -38,6 +38,11 @@ class ID3TagFilter extends Subfilter {
   /// their selected values, see [ID3TagFilters.invertible].
   List<String> inverted = [];
 
+  /// Order of the records on the server, see `RecordGrouping.sort`. It
+  /// follows the grouping chosen in the settings and is not restored.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  int sort = 0;
+
   /// Initializes the model.
   ID3TagFilter({
     List<String>? artists,
@@ -68,7 +73,10 @@ class ID3TagFilter extends Subfilter {
       _$ID3TagFilterFromJson(json);
 
   /// Converts the current model to a json object/map.
-  Map<String, dynamic> toJson() => _$ID3TagFilterToJson(this);
+  Map<String, dynamic> toJson() => {
+    ..._$ID3TagFilterToJson(this),
+    'sort': sort,
+  };
 
   /// Assigns the new filter [value] to the [ID3TagFilters] identifier.
   void operator []=(String identifier, dynamic value) {
