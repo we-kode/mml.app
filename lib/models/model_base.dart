@@ -56,6 +56,12 @@ abstract class ModelBase {
     return null;
   }
 
+  /// Returns the [getSubMetadata] text with its styles.
+  TextSpan? getSubMetadataSpan(BuildContext context) {
+    final text = getSubMetadata(context);
+    return text == null ? null : TextSpan(text: text);
+  }
+
   /// Returns the group this item belongs to.
   String? getGroup(BuildContext context) {
     return null;

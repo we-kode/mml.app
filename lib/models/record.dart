@@ -10,6 +10,7 @@ import 'package:mml_app/extensions/flag.dart';
 import 'package:mml_app/manager/image_cache_manager.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/record_language.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/record_view_settings.dart';
 import 'package:mml_app/models/subfilter.dart';
@@ -138,18 +139,26 @@ class Record extends ModelBase {
   }
 
   @override
-  String? getSubMetadata(BuildContext context) {
+  String? getSubMetadata(BuildContext context) =>
+      getSubMetadataSpan(context)?.toPlainText();
+
+  @override
+  TextSpan? getSubMetadataSpan(BuildContext context) {
     if (_viewSettings == null) {
       return null;
     }
-    var g = _viewSettings!.genre && genre != null ? genre : '';
 
-    var lang = '';
-    if (_viewSettings!.language && language != null) {
-      lang = "${language?.asFlag().join(' ')}";
-    }
-
-    return "$g${lang.isEmpty ? '' : ' '}$lang";
+    final hasLanguage =
+        _viewSettings!.language && (language?.isNotEmpty ?? false);
+    return TextSpan(
+      children: [
+        if (_viewSettings!.genre && genre != null) TextSpan(text: genre),
+        if (hasLanguage) ...[
+          const TextSpan(text: ' '),
+          language.asFlagSpan(context),
+        ],
+      ],
+    );
   }
 
   @override
@@ -231,7 +240,10 @@ class Record extends ModelBase {
       RecordGrouping.album => name(album, locales.withoutAlbum),
       RecordGrouping.artist => name(artist, locales.withoutArtist),
       RecordGrouping.genre => name(genre, locales.withoutGenre),
-      RecordGrouping.language => name(language, locales.withoutLanguage),
+      RecordGrouping.language => name(
+        RecordLanguage.namesOf(language, locales.localeName),
+        locales.withoutLanguage,
+      ),
       RecordGrouping.none => null,
     };
   }

@@ -1,161 +1,44 @@
-import 'dart:collection';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/record_language.dart';
 
-/// String? extensions, that allows to convert a langauge to an flag emoji.
+/// String? extensions, that allows to convert a language to a flag emoji.
 extension Flag on String? {
-  List<String> asFlag() {
-    final langs = List<String>.empty(growable: true);
-    if (this == null || this!.isEmpty) {
-      return List.empty();
-    }
+  /// Returns the flag of each language of the text.
+  List<String> asFlag() => [
+    for (var language in RecordLanguage.parse(this)) language.flag,
+  ];
 
-    final lower = this!.toLowerCase().trim();
-    if (lower.startsWith('mus') || lower.startsWith('муз')) {
-      return List.from(['🎻']);
-    }
-
-    for (final lang in lower.split(RegExp('[/\\,;]'))) {
-      var langCode = _languageCodes[lang.trim()];
-      langCode ??= '🏁';
-
-      langs.add(
-        langCode.toUpperCase().replaceAllMapped(
-          RegExp(r'[A-Z]'),
-          (match) =>
-              String.fromCharCode(match.group(0)!.codeUnitAt(0) + 127397),
-        ),
-      );
-    }
-
-    return langs;
-  }
-
-  /// Map of languages to language iso 2 letter codes.
-  static final HashMap<String, String> _languageCodes = HashMap.from({
-    'deutsch': 'de',
-    'german': 'de',
-    'немецкий': 'de',
-    'russisch': 'ru',
-    'russian': 'ru',
-    'русский': 'ru',
-    'englisch': 'gb',
-    'english': 'gb',
-    'английский': 'gb',
-    'ukrainisch': 'ua',
-    'ukrainian': 'ua',
-    'украинский': 'ua',
-    'spanisch': 'es',
-    'spanish': 'es',
-    'испанский': 'es',
-    'hebräisch': 'il',
-    'hebraic': 'il',
-    'еврейский': 'il',
-    'armenisch': 'am',
-    'armenian': 'am',
-    'армянский': 'am',
-    'weißrussisch': 'by',
-    'belarussian': 'by',
-    'белорусский': 'by',
-    'rumänisch': 'ro',
-    'romanian': 'ro',
-    'румынский': 'ro',
-    'moldawisch': 'md',
-    'moldavian': 'md',
-    'молдавский': 'md',
-    'estnisch': 'ee',
-    'estonian': 'ee',
-    'эстонский': 'ee',
-    'litauisch': 'lt',
-    'lithuanian': 'lt',
-    'литовский': 'lt',
-    'lettisch': 'lv',
-    'latvian': 'lv',
-    'латышский': 'lv',
-    'portugiesisch': 'pt',
-    'portuguese': 'pt',
-    'португальский': 'pt',
-    "arabisch": "ae",
-    "arabic": "ae",
-    "арабский": "ae",
-    "aserbaidschanisch": "az",
-    "azerbaijani": "az",
-    "азербайджанский": "az",
-    "bulgarisch": "bg",
-    "bulgarian": "bg",
-    "болгарский": "bg",
-    "tschechisch": "cs",
-    "czech": "cs",
-    "чешский": "cs",
-    "chinesisch": "cn",
-    "chinese": "cn",
-    "китайский": "cn",
-    "finnisch": "fi",
-    "finnish": "fi",
-    "финский": "fi",
-    "französisch": "fr",
-    "french": "fr",
-    "французский": "fr",
-    "georgisch": "ge",
-    "georgian": "ge",
-    "грузинский": "ge",
-    "griechisch": "gr",
-    "greek": "gr",
-    "греческий": "gr",
-    "hindi": "in",
-    "хинди": "in",
-    "italienisch": "it",
-    "italian": "it",
-    "итальянский": "it",
-    "japanisch": "jp",
-    "japanese": "jp",
-    "японский": "jp",
-    "kasachisch": "kz",
-    "kazakh": "kz",
-    "казахский": "kz",
-    "kirgisisch": "kg",
-    "Kyrgyz": "kg",
-    "киргизский": "kg",
-    "kroatisch": "hr",
-    "croatian": "hr",
-    "хорватский": "hr",
-    "mongolisch": "mn",
-    "mongolian": "mn",
-    "монгольский": "mn",
-    "niederländisch": "nl",
-    "dutch": "nl",
-    "нидерландский": "nl",
-    "norwegisch": "no",
-    "norwegian": "no",
-    "норвежский": "no",
-    "schwedisch": "se",
-    "swedish": "se",
-    "шведский": "se",
-    "dänisch": "dk",
-    "danish": "dk",
-    "датский": "dk",
-    "urdu": "pk",
-    "урду": "pk",
-    "polnisch": "pl",
-    "polish": "pl",
-    "польский": "pl",
-    "serbisch": "rs",
-    "serbian": "rs",
-    "сербский": "rs",
-    "tadschikisch": "tj",
-    "tajik": "tj",
-    "таджикский": "tj",
-    "türkisch": "tr",
-    "turkish": "tr",
-    "турецкий": "tr",
-    "türkmenisch": "tm",
-    "turkmen": "tm",
-    "туркменский": "tm",
-    "ungarisch": "hu",
-    "hungarian": "hu",
-    "венгерский": "hu",
-    "usbekisch": "uz",
-    "uzbek": "uz",
-    "узбекский": "uz",
-    "Kinyarwanda": "rw",
-    "киньяруанда": "rw",
-  });
+  /// Returns the flags of the languages of the text separated by spaces.
+  /// Codes shown instead of a flag are as small as the flags.
+  TextSpan asFlagSpan(BuildContext context) => TextSpan(
+    children: [
+      for (var (index, language) in RecordLanguage.parse(this).indexed) ...[
+        if (index > 0) const TextSpan(text: ' '),
+        language.flagSpan(context),
+      ],
+    ],
+  );
 }
+
+/// Shows the flag of a [RecordLanguage] in a text.
+extension FlagSpan on RecordLanguage {
+  /// Returns the flag or, for a language without one, its small code, which
+  /// looks like the letters Windows shows instead of flags.
+  TextSpan flagSpan(BuildContext context) {
+    final small = Theme.of(context).textTheme.labelSmall!;
+    return TextSpan(
+      text: flag,
+      style: flag == code.toUpperCase()
+          ? TextStyle(
+              fontSize: small.fontSize! * _codeScale,
+              fontWeight: small.fontWeight,
+              letterSpacing: small.letterSpacing,
+            )
+          : null,
+    );
+  }
+}
+
+/// Size of a code compared to the small label, so it is as high as the
+/// letters Windows shows instead of flags.
+const double _codeScale = 0.9;

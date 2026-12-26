@@ -85,7 +85,7 @@ class ListItemTile extends StatelessWidget {
     final titleSuffix = item.getTitleSuffix(context);
     final subtitle = item.getSubtitle(context);
     final metadata = item.getMetadata(context);
-    final subMetadata = item.getSubMetadata(context);
+    final subMetadata = item.getSubMetadataSpan(context);
     Color color(Color inactive) =>
         active ? scheme.onSecondaryContainer : inactive;
     Widget line(String text, TextStyle? style) => SingleChildScrollView(
@@ -140,7 +140,7 @@ class ListItemTile extends StatelessWidget {
                     ),
                   ),
                 if (subMetadata != null)
-                  Text(
+                  Text.rich(
                     subMetadata,
                     style: subStyle.copyWith(
                       color: color(scheme.onSurfaceVariant),

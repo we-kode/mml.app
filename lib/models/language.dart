@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/record_language.dart';
+import 'package:mml_app/services/appearance.dart';
 
 part 'language.g.dart';
 
@@ -25,7 +27,10 @@ class Language extends ModelBase {
 
   @override
   String getDisplayDescription() {
-    return "$name";
+    return RecordLanguage.namesOf(
+      name,
+      AppearanceService.getInstance().resolvedLocale.languageCode,
+    );
   }
 
   @override
