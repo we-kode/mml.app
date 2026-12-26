@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:mml_app/components/dialogs/delete_dialog.dart';
+import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/share_link.dart';
 import 'package:mml_app/services/api.dart';
 import 'package:mml_app/services/messenger.dart';
@@ -21,7 +23,7 @@ class ShareLinkService {
   final SecureStorageService _store = SecureStorageService.getInstance();
 
   /// Instance of the [ApiService] the stored searches are accessed with.
-  final ApiService _apiService = ApiService.getInstance();
+  final ApiService _apiService;
 
   /// Link received before the app was ready to open it.
   Uri? _pending;
@@ -41,7 +43,11 @@ class ShareLinkService {
   final ValueNotifier<bool> searchShareable = ValueNotifier(false);
 
   /// Private constructor of the service.
-  ShareLinkService._();
+  ShareLinkService._() : _apiService = ApiService.getInstance();
+
+  /// Creates a service, which uses the passed api.
+  @visibleForTesting
+  ShareLinkService.withApi(this._apiService);
 
   /// Returns the singleton instance of the [ShareLinkService].
   static ShareLinkService getInstance() {
@@ -86,7 +92,8 @@ class ShareLinkService {
     return true;
   }
 
-  /// Shares the link to the current search of the records screen.
+  /// Shares the link to the current search of the records screen after the
+  /// user confirmed what the link contains.
   Future<void> shareSearch(BuildContext context) async {
     final link = currentSearch?.call();
     if (link == null || !link.hasSearch) {
@@ -98,6 +105,15 @@ class ShareLinkService {
       messenger.showMessage(
         messenger.shareSearchTooLarge(ShareLink.maxSearchValues),
       );
+      return;
+    }
+
+    final locales = AppLocalizations.of(context)!;
+    if (!await _confirm(
+      context,
+      locales.shareSearchLink,
+      locales.shareSearchLinkInfo,
+    )) {
       return;
     }
 
@@ -119,7 +135,8 @@ class ShareLinkService {
     }
   }
 
-  /// Shares the link to the playing record at its current position.
+  /// Shares the link to the playing record at its current position after the
+  /// user confirmed what the link contains.
   Future<void> shareRecord(BuildContext context) async {
     final state = PlayerService.getInstance().playerState;
     final id = state?.currentRecord?.recordId;
@@ -128,9 +145,20 @@ class ShareLinkService {
         recordId: id,
         positionMs: state!.currentSeekPosition.round(),
       );
-      await _share(context, link.toUri);
+      final locales = AppLocalizations.of(context)!;
+      if (await _confirm(
+            context,
+            locales.sharePlayLink,
+            locales.sharePlayLinkInfo,
+          ) &&
+          context.mounted) {
+        await _share(context, link.toUri);
+      }
     }
   }
+
+  Future<bool> _confirm(BuildContext context, String title, String message) =>
+      showConfirmDialog(context, title: title, message: message, action: title);
 
   Future<void> _share(
     BuildContext context,
