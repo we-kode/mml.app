@@ -7,11 +7,12 @@ import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/transcript.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/services/share.dart';
+import 'package:mml_app/services/transcript_text.dart';
 import 'package:mml_app/services/transcript.dart';
 
 /// Scrollable text of a record to read along. Section labels in square
-/// brackets, quotes starting with "> " and key points starting with "- " are
-/// formatted. The text can only be shared and copied, if the user may share
+/// brackets, quotes starting with "> ", key points starting with "- " and
+/// bold words in "**" are formatted. The text can only be shared and copied, if the user may share
 /// the record.
 class TranscriptView extends StatefulWidget {
   /// The record whose text is shown.
@@ -84,7 +85,7 @@ class _TranscriptViewState extends State<TranscriptView> {
       key: ValueKey(widget.record.recordId),
       load: _load,
       builder: (context, data) {
-        final text = data.$1?.text.trim() ?? '';
+        final text = TranscriptText.normalize(data.$1?.text ?? '');
         final mayShare = data.$2;
         final share = text.isNotEmpty && mayShare
             ? Builder(
@@ -117,7 +118,7 @@ class _TranscriptViewState extends State<TranscriptView> {
             if (text.isEmpty)
               Text(locales.noTranscript)
             else
-              for (final line in text.split('\n')) ..._lines(context, line),
+              for (final line in text.split('\n')) _line(context, line),
           ],
         );
         return mayShare ? SelectionArea(child: list) : list;
@@ -129,7 +130,7 @@ class _TranscriptViewState extends State<TranscriptView> {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
-        text: '${widget.record.title ?? ''}\n\n$text',
+        text: '${widget.record.title ?? ''}\n\n${TranscriptText.plain(text)}',
         subject: widget.record.title,
         sharePositionOrigin: box == null
             ? null
@@ -138,34 +139,27 @@ class _TranscriptViewState extends State<TranscriptView> {
     );
   }
 
-  // a section label in square brackets at the start of a line and the text after it
-  static final RegExp _label = RegExp(r'^\[([^\[\]]{1,60})\]:?(.*)$');
-
-  // a label at the start of a line, e.g. "[Summary] Text", is shown as heading followed by the text
-  List<Widget> _lines(BuildContext context, String line) {
-    final match = _label.firstMatch(line.trim());
-    if (match == null) {
-      return [_line(context, line)];
-    }
-
-    final rest = match.group(2)!.trim();
-    return [
-      Padding(
-        padding: const EdgeInsets.only(top: WkdSpace.s2, bottom: WkdSpace.s1),
-        child: Text(
-          match.group(1)!.trim(),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-      ),
-      if (rest.isNotEmpty) _line(context, rest),
-    ];
-  }
-
   Widget _line(BuildContext context, String line) {
     final theme = Theme.of(context);
     final trimmed = line.trim();
     if (trimmed.isEmpty) {
       return const SizedBox(height: WkdSpace.s3);
+    }
+
+    if (TranscriptText.labelOf(trimmed) case final label?) {
+      return Semantics(
+        header: true,
+        child: Padding(
+          padding: const EdgeInsets.only(top: WkdSpace.s4, bottom: WkdSpace.s1),
+          child: Text(
+            label,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+      );
     }
 
     if (trimmed.startsWith('>')) {
@@ -180,11 +174,9 @@ class _TranscriptViewState extends State<TranscriptView> {
             ),
           ),
         ),
-        child: Text(
+        child: _text(
           trimmed.substring(1).trim(),
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontStyle: FontStyle.italic,
-          ),
+          theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
         ),
       );
     }
@@ -197,16 +189,26 @@ class _TranscriptViewState extends State<TranscriptView> {
           children: [
             Text('•  ', style: theme.textTheme.bodyLarge),
             Expanded(
-              child: Text(
-                trimmed.substring(2),
-                style: theme.textTheme.bodyLarge,
-              ),
+              child: _text(trimmed.substring(2), theme.textTheme.bodyLarge),
             ),
           ],
         ),
       );
     }
 
-    return Text(trimmed, style: theme.textTheme.bodyLarge);
+    return _text(trimmed, theme.textTheme.bodyLarge);
   }
+
+  Widget _text(String text, TextStyle? style) => Text.rich(
+    TextSpan(
+      children: [
+        for (final (part, bold) in TranscriptText.spans(text))
+          TextSpan(
+            text: part,
+            style: bold ? const TextStyle(fontWeight: FontWeight.w700) : null,
+          ),
+      ],
+    ),
+    style: style,
+  );
 }
