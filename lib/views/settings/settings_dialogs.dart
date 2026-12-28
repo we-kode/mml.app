@@ -22,7 +22,10 @@ abstract final class SettingsDialogs {
     BuildContext context,
     SettingsViewModel vm,
   ) async {
-    if (await showDeleteDialog(context)) {
+    if (await showDeleteDialog(
+      context,
+      message: vm.locales.cacheRemoveConfirmation,
+    )) {
       await vm.clearCache();
     }
   }

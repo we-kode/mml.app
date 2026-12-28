@@ -198,6 +198,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editPlaylist => 'Изменить список';
 
   @override
+  String get playlistDeleteConfirmation =>
+      'Удалить список вместе со скачанными записями? Записи, которые есть и в других списках, сохраняются.';
+
+  @override
   String get playlistName => 'Название';
 
   @override
@@ -418,6 +422,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cacheRemoveTime => 'Очистить через';
+
+  @override
+  String get cacheRemoveTimeInfo =>
+      'Данные в кэше, например обложки, удаляются по истечении этого времени. Скачанные записи сохраняются.';
+
+  @override
+  String get cacheRemoveConfirmation =>
+      'Удалить данные из кэша, например обложки? При необходимости они загрузятся снова. Скачанные записи сохраняются.';
 
   @override
   String get cacheRangeWeek => '1 неделя';

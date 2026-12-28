@@ -200,6 +200,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editPlaylist => 'Liste bearbeiten';
 
   @override
+  String get playlistDeleteConfirmation =>
+      'Die Liste mit ihren heruntergeladenen Aufnahmen löschen? Aufnahmen, die auch in anderen Listen sind, bleiben erhalten.';
+
+  @override
   String get playlistName => 'Name';
 
   @override
@@ -420,7 +424,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cacheRemove => 'Cache löschen';
 
   @override
-  String get cacheRemoveTime => 'Löschen, nach';
+  String get cacheRemoveTime => 'Löschen nach';
+
+  @override
+  String get cacheRemoveTimeInfo =>
+      'Zwischengespeicherte Daten wie Cover werden nach dieser Zeit gelöscht. Heruntergeladene Aufnahmen bleiben erhalten.';
+
+  @override
+  String get cacheRemoveConfirmation =>
+      'Zwischengespeicherte Daten wie Cover löschen? Sie werden bei Bedarf neu geladen. Heruntergeladene Aufnahmen bleiben erhalten.';
 
   @override
   String get cacheRangeWeek => '1 Woche';

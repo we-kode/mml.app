@@ -92,9 +92,9 @@ List<SettingsEntry> settingsEntries(
     List<(T, String)> options,
     ValueChanged<T> onSelected, {
     Widget? leading,
-  }) => SettingsEntry(
-    title,
-    ListTile(
+    String? hint,
+  }) {
+    final tile = ListTile(
       minTileHeight: SettingsViewModel.controlRowHeight,
       leading: Icon(icon),
       title: Text(title),
@@ -111,8 +111,30 @@ List<SettingsEntry> settingsEntries(
         initialSelection: selected,
         onSelected: (value) => onSelected(value as T),
       ),
-    ),
-  );
+    );
+    return SettingsEntry(
+      title,
+      subtitle: hint,
+      // the dropdown leaves too little width for a hint next to it
+      hint == null
+          ? tile
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                tile,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: WkdSpace.s4),
+                  child: Text(
+                    hint,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
 
   return switch (section) {
     SettingsSection.appearance => [
@@ -349,6 +371,7 @@ List<SettingsEntry> settingsEntries(
           (3650, locales.cacheRangeNever),
         ],
         (value) => vm.updateCacheLimits(duration: value),
+        hint: locales.cacheRemoveTimeInfo,
       ),
       SettingsEntry(
         locales.cacheRemove,

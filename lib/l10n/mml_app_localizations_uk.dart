@@ -195,6 +195,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get editPlaylist => 'Редагувати список';
 
   @override
+  String get playlistDeleteConfirmation =>
+      'Видалити список разом із завантаженими записами? Записи, які є і в інших списках, зберігаються.';
+
+  @override
   String get playlistName => 'Назва';
 
   @override
@@ -413,6 +417,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cacheRemoveTime => 'Очищати через';
+
+  @override
+  String get cacheRemoveTimeInfo =>
+      'Дані в кеші, наприклад обкладинки, видаляються після цього часу. Завантажені записи зберігаються.';
+
+  @override
+  String get cacheRemoveConfirmation =>
+      'Видалити дані з кешу, наприклад обкладинки? За потреби вони завантажаться знову. Завантажені записи зберігаються.';
 
   @override
   String get cacheRangeWeek => '1 тиждень';

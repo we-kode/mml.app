@@ -1,4 +1,6 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/extensions/required_label.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/playlists/edit.dart';
@@ -27,9 +29,14 @@ class PlaylistEditDialog extends StatelessWidget {
         var locales = AppLocalizations.of(context)!;
 
         return AlertDialog(
-          title: Text(
-            playlistId != null ? locales.editPlaylist : locales.addPlaylist,
-          ),
+          title: playlistId == null
+              ? Text(locales.addPlaylist)
+              : Row(
+                  children: [
+                    Expanded(child: Text(locales.editPlaylist)),
+                    _deleteButton(context),
+                  ],
+                ),
           content: FutureBuilder(
             future: vm.init(context, playlistId),
             builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
@@ -48,6 +55,28 @@ class PlaylistEditDialog extends StatelessWidget {
           actions: _createActions(context, vm),
         );
       },
+    );
+  }
+
+  Widget _deleteButton(BuildContext context) {
+    var locales = AppLocalizations.of(context)!;
+    return Consumer<PlaylistEditDialogViewModel>(
+      builder: (context, vm, child) => IconButton(
+        tooltip: locales.remove,
+        color: Theme.of(context).colorScheme.error,
+        icon: const Icon(Symbols.delete),
+        onPressed: vm.playlistLoadedSuccessfully && !vm.saving
+            ? () async {
+                var delete = await showDeleteDialog(
+                  context,
+                  message: locales.playlistDeleteConfirmation,
+                );
+                if (delete && context.mounted) {
+                  Navigator.pop(context, EditState.delete);
+                }
+              }
+            : null,
+      ),
     );
   }
 
@@ -94,20 +123,6 @@ class PlaylistEditDialog extends StatelessWidget {
     var locales = AppLocalizations.of(context)!;
 
     return [
-      if (playlistId != null)
-        Consumer<PlaylistEditDialogViewModel>(
-          builder: (context, value, child) {
-            return TextButton(
-              onPressed: value.playlistLoadedSuccessfully
-                  ? () => Navigator.pop(context, EditState.delete)
-                  : null,
-              child: Text(
-                locales.remove,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            );
-          },
-        ),
       TextButton(
         onPressed: () => Navigator.pop(context, EditState.cancel),
         child: Text(locales.cancel),
