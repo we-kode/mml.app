@@ -197,6 +197,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPlaylist => 'Edit list';
 
   @override
+  String get playlistDeleteConfirmation =>
+      'Delete the list with its downloaded records? Records, which are also in other lists, are kept.';
+
+  @override
   String get playlistName => 'Name';
 
   @override
@@ -417,6 +421,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cacheRemoveTime => 'Clear after';
+
+  @override
+  String get cacheRemoveTimeInfo =>
+      'Cached data like covers is cleared after this time. Downloaded records are kept.';
+
+  @override
+  String get cacheRemoveConfirmation =>
+      'Clear cached data like covers? It is loaded again when needed. Downloaded records are kept.';
 
   @override
   String get cacheRangeWeek => '1 Week';

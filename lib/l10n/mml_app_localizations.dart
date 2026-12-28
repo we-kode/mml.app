@@ -444,6 +444,12 @@ abstract class AppLocalizations {
   /// **'Liste bearbeiten'**
   String get editPlaylist;
 
+  /// No description provided for @playlistDeleteConfirmation.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Liste mit ihren heruntergeladenen Aufnahmen löschen? Aufnahmen, die auch in anderen Listen sind, bleiben erhalten.'**
+  String get playlistDeleteConfirmation;
+
   /// No description provided for @playlistName.
   ///
   /// In de, this message translates to:
@@ -855,8 +861,20 @@ abstract class AppLocalizations {
   /// No description provided for @cacheRemoveTime.
   ///
   /// In de, this message translates to:
-  /// **'Löschen, nach'**
+  /// **'Löschen nach'**
   String get cacheRemoveTime;
+
+  /// No description provided for @cacheRemoveTimeInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischengespeicherte Daten wie Cover werden nach dieser Zeit gelöscht. Heruntergeladene Aufnahmen bleiben erhalten.'**
+  String get cacheRemoveTimeInfo;
+
+  /// No description provided for @cacheRemoveConfirmation.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischengespeicherte Daten wie Cover löschen? Sie werden bei Bedarf neu geladen. Heruntergeladene Aufnahmen bleiben erhalten.'**
+  String get cacheRemoveConfirmation;
 
   /// No description provided for @cacheRangeWeek.
   ///
