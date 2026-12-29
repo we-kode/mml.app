@@ -16,7 +16,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:provider/provider.dart';
 
@@ -47,6 +47,8 @@ class _MiniPlayerState extends State<MiniPlayer> {
   static const double _pulseOpacity = 0.35;
 
   static const double _gripAbove = WkdSpace.s3;
+
+  final PlayerViewModel _vm = PlayerViewModel();
 
   Record? _record;
 
@@ -89,7 +91,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
               if (velocity < -_swipeVelocity) {
                 FullPlayer.open(context);
               } else if (velocity > _swipeVelocity) {
-                PlayerService.getInstance().closePlayer();
+                _vm.close();
               }
             },
             // grows with a large font
@@ -140,8 +142,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                           ? IconButton(
                               key: const ValueKey('stop'),
                               tooltip: locales.playerStop,
-                              onPressed:
-                                  PlayerService.getInstance().closePlayer,
+                              onPressed: _vm.close,
                               icon: const Icon(Symbols.close_rounded),
                             )
                           : live
@@ -149,9 +150,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                           : IconButton(
                               key: const ValueKey('next'),
                               tooltip: locales.playerNext,
-                              onPressed: state.isLoading
-                                  ? null
-                                  : PlayerService.getInstance().playNext,
+                              onPressed: state.isLoading ? null : _vm.playNext,
                               icon: const Icon(
                                 Symbols.skip_next_rounded,
                                 fill: 1,
@@ -182,7 +181,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
         // pause
         resizeDuration: null,
         confirmDismiss: (_) async {
-          await PlayerService.getInstance().closePlayer();
+          await _vm.close();
           return true;
         },
         // the grip of the progress reaches above the pill, so it is easy to
@@ -211,7 +210,6 @@ class _MiniPlayerState extends State<MiniPlayer> {
   // dragged within a grip higher than the line
   Widget _progress(BuildContext context, PlayerState state, Record? record) {
     final duration = record?.duration ?? 0;
-    final player = PlayerService.getInstance();
     return LayoutBuilder(
       builder: (context, constraints) {
         double at(Offset local) =>
@@ -221,25 +219,20 @@ class _MiniPlayerState extends State<MiniPlayer> {
           behavior: HitTestBehavior.opaque,
           onHorizontalDragStart: duration > 0
               ? (details) {
-                  player.startSeekDrag();
+                  _vm.startSeek();
                   target = at(details.localPosition);
-                  player.seek(target);
+                  _vm.dragSeek(target);
                 }
               : null,
           onHorizontalDragUpdate: duration > 0
               ? (details) {
                   target = at(details.localPosition);
-                  player.seek(target);
+                  _vm.dragSeek(target);
                 }
               : null,
-          onHorizontalDragEnd: duration > 0
-              ? (_) => player.seek(target, updatePlayerSeek: true)
-              : null,
+          onHorizontalDragEnd: duration > 0 ? (_) => _vm.seek(target) : null,
           onTapUp: duration > 0
-              ? (details) => player.seek(
-                  at(details.localPosition),
-                  updatePlayerSeek: true,
-                )
+              ? (details) => _vm.seek(at(details.localPosition))
               : null,
           child: Padding(
             padding: const EdgeInsets.only(top: _gripAbove),

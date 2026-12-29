@@ -1,7 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/full_player.dart';
 import 'package:mml_app/components/player/mini_player.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 
@@ -22,7 +23,9 @@ class MiniPlayerSlot extends StatefulWidget {
 
 class _MiniPlayerSlotState extends State<MiniPlayerSlot>
     with SingleTickerProviderStateMixin {
-  final ValueNotifier<bool> _open = PlayerService.getInstance().isOpen;
+  final PlayerViewModel _vm = PlayerViewModel();
+
+  late final ValueListenable<bool> _open = _vm.open;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -42,7 +45,7 @@ class _MiniPlayerSlotState extends State<MiniPlayerSlot>
   @override
   void initState() {
     super.initState();
-    _state = PlayerService.getInstance().playerState;
+    _state = _vm.state;
     _open.addListener(_changed);
   }
 
@@ -55,7 +58,7 @@ class _MiniPlayerSlotState extends State<MiniPlayerSlot>
 
   void _changed() {
     if (_open.value) {
-      setState(() => _state = PlayerService.getInstance().playerState);
+      setState(() => _state = _vm.state);
       if (MediaQuery.disableAnimationsOf(context)) {
         _controller.value = 1;
       } else {

@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:mml_app/services/import.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/view_models/playlists/import.dart';
 import 'package:mml_app/views/playlists/not_downloaded.dart';
 
 /// Observer to handle imports from mml files when clicked extern.
@@ -15,7 +13,7 @@ class ImportObserver extends StatefulWidget {
 /// State of the [ImportObserver].
 class ImportObserverState extends State<ImportObserver>
     with WidgetsBindingObserver {
-  static const platform = MethodChannel("de.wekode.mml");
+  final ImportViewModel _vm = ImportViewModel();
 
   @override
   void initState() {
@@ -37,50 +35,23 @@ class ImportObserverState extends State<ImportObserver>
     }
   }
 
-  /// reads the file content.
-  void getOpenFileUrl() async {
-    dynamic content;
-    try {
-      content = await platform.invokeMethod("getOpenFileUrl");
-    } on PlatformException catch (e) {
-      var messenger = MessengerService.getInstance();
-      messenger.showMessage(
-        e.code == 'fileTooLarge'
-            ? messenger.fileTooLarge(e.details as int? ?? 0)
-            : messenger.notCompatibleFile,
-      );
+  /// Imports the file the app was opened with.
+  Future<void> getOpenFileUrl() async {
+    final content = await _vm.openedFile();
+    if (content == null || !mounted) {
       return;
     }
 
-    if (content != null) {
-      if (!mounted) {
-        return;
-      }
-
-      var notDownloaded = await ImportService.getInstance().import(
-        null,
-        context,
-        cnt: content,
-      );
-
-      if (notDownloaded.isEmpty) {
-        return;
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      await showDialog(
-        barrierDismissible: false,
-        context: context,
-        builder: (BuildContext context) {
-          return NotDownloadedDialog(records: notDownloaded);
-        },
-      );
-
-      setState(() {});
+    final notDownloaded = await _vm.import(context, content);
+    if (notDownloaded.isEmpty || !mounted) {
+      return;
     }
+
+    await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) => NotDownloadedDialog(records: notDownloaded),
+    );
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
@@ -32,7 +32,7 @@ class PlayerSpeedButton extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             customBorder: const StadiumBorder(),
-            onTap: PlayerService.getInstance().speedUp,
+            onTap: PlayerViewModel().speedUp,
             child: SizedBox(
               height: WkdSpace.s12,
               child: Center(

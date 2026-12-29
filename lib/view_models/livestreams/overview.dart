@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/init_once.dart';
+import 'package:mml_app/view_models/playing_record.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/model_base.dart';
@@ -15,7 +16,7 @@ import 'package:mml_app/services/player/player.dart';
 /// in the foreground, it holds the livestream hub and reloads the list, when
 /// the state of a livestream changed.
 class LivestreamsViewModel extends ChangeNotifier
-    with InitOnce, WidgetsBindingObserver {
+    with InitOnce, PlayingRecord, WidgetsBindingObserver {
   /// Time the reload waits for further changes of states.
   static const Duration reloadDelay = Duration(seconds: 1);
 

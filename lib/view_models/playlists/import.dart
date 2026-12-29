@@ -1,0 +1,30 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mml_app/services/import.dart';
+import 'package:mml_app/services/messenger.dart';
+
+/// View model of the import of files, with which the app was opened.
+class ImportViewModel {
+  static const MethodChannel _platform = MethodChannel('de.wekode.mml');
+
+  /// Returns the content of the file the app was opened with or null. Files,
+  /// which cannot be read, are reported to the user.
+  Future<String?> openedFile() async {
+    try {
+      return await _platform.invokeMethod<String>('getOpenFileUrl');
+    } on PlatformException catch (e) {
+      final messenger = MessengerService.getInstance();
+      messenger.showMessage(
+        e.code == 'fileTooLarge'
+            ? messenger.fileTooLarge(e.details as int? ?? 0)
+            : messenger.notCompatibleFile,
+      );
+      return null;
+    }
+  }
+
+  /// Imports the [content] of a file and returns the titles of the records,
+  /// which were not downloaded.
+  Future<List<String>> import(BuildContext context, String content) =>
+      ImportService.getInstance().import(null, context, cnt: content);
+}

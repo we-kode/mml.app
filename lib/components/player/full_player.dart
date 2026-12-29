@@ -28,12 +28,9 @@ import 'package:mml_app/theme/wkd_breakpoint.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
+import 'package:mml_app/view_models/records/record_actions.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/playlist.dart';
-import 'package:mml_app/services/share.dart';
-import 'package:mml_app/services/share_link.dart';
-import 'package:mml_app/services/transcript.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/theme/wkd_size.dart';
 
@@ -91,7 +88,7 @@ class FullPlayer extends StatefulWidget {
             // into it; ended, it slides away completely
             final minimizing =
                 animation.status == AnimationStatus.reverse &&
-                PlayerService.getInstance().isOpen.value;
+                PlayerViewModel().isOpen;
             final begin = minimizing ? _landing(context) : 1.0;
             return FractionalTranslation(
               translation: Offset(0, begin * (1 - curved.value)),
@@ -145,6 +142,10 @@ class _FullPlayerState extends State<FullPlayer>
     vsync: this,
   );
 
+  final PlayerViewModel _vm = PlayerViewModel();
+
+  final RecordActionsViewModel _actions = RecordActionsViewModel();
+
   PlayerArea _area = PlayerArea.cover;
 
   String? _favoriteRecordId;
@@ -159,21 +160,21 @@ class _FullPlayerState extends State<FullPlayer>
   void initState() {
     super.initState();
     FullPlayer._shown++;
-    PlayerService.getInstance().isOpen.addListener(_closed);
-    _state = PlayerService.getInstance().playerState;
+    _vm.open.addListener(_closed);
+    _state = _vm.state;
   }
 
   @override
   void dispose() {
     FullPlayer._shown--;
     _drag.dispose();
-    PlayerService.getInstance().isOpen.removeListener(_closed);
+    _vm.open.removeListener(_closed);
     super.dispose();
   }
 
   // the player ends with the playback, also from a full screen video
   void _closed() {
-    if (!PlayerService.getInstance().isOpen.value && mounted) {
+    if (!_vm.isOpen && mounted) {
       final route = ModalRoute.of(context);
       final navigator = Navigator.of(context);
       navigator.popUntil((r) => r == route || r.isFirst);
@@ -413,7 +414,7 @@ class _FullPlayerState extends State<FullPlayer>
       PlayerArea.cover,
       PlayerArea.upNext,
       if (record.hasTranscript) PlayerArea.transcript,
-      if (TranscriptService.getInstance().supported.value) PlayerArea.similar,
+      if (_actions.supportsTranscripts) PlayerArea.similar,
     ];
   }
 
@@ -439,7 +440,7 @@ class _FullPlayerState extends State<FullPlayer>
           IconButton(
             iconSize: WkdSpace.s8,
             tooltip: locales.playerStop,
-            onPressed: PlayerService.getInstance().closePlayer,
+            onPressed: _vm.close,
             icon: const Icon(Symbols.close_rounded),
           ),
         ],
@@ -456,12 +457,11 @@ class _FullPlayerState extends State<FullPlayer>
     final locales = AppLocalizations.of(context)!;
     return [
       ValueListenableBuilder<bool>(
-        valueListenable: ShareService.getInstance().supported,
+        valueListenable: _actions.supportsSharing,
         builder: (context, supported, _) => supported
             ? IconButton(
                 tooltip: locales.sharePlayLink,
-                onPressed: () =>
-                    ShareLinkService.getInstance().shareRecord(context),
+                onPressed: () => _actions.sharePlayLink(context),
                 icon: const Icon(Symbols.link),
               )
             : const SizedBox.shrink(),
@@ -473,7 +473,7 @@ class _FullPlayerState extends State<FullPlayer>
   Widget _favoriteButton(BuildContext context, Record record) {
     if (_favorite == null || _favoriteRecordId != record.recordId) {
       _favoriteRecordId = record.recordId;
-      _favorite = PlaylistService.getInstance().isFavorite(record.recordId);
+      _favorite = _actions.isFavorite(record);
     }
 
     return FutureBuilder<bool>(
@@ -687,17 +687,16 @@ class _FullPlayerState extends State<FullPlayer>
       PlayerArea.upNext => RecordQueueCarousel(
         key: const ValueKey(PlayerArea.upNext),
         reloadKey: (record?.recordId, state.repeat),
-        load: () => PlayerService.getInstance().upcoming(count: _upcoming),
+        load: () => _vm.upcoming(_upcoming),
         empty: locales.playerNoUpcoming,
-        onTap: _play,
+        onTap: _vm.playUpcoming,
       ),
       PlayerArea.similar => RecordQueueCarousel(
         key: const ValueKey(PlayerArea.similar),
         reloadKey: record?.recordId,
-        load: () => TranscriptService.getInstance().similar(record!.recordId!),
+        load: () => _actions.similar(record!.recordId!),
         empty: locales.noSimilarRecords,
-        onTap: (similar) =>
-            PlayerService.getInstance().play(similar, null, null),
+        onTap: _vm.play,
       ),
       PlayerArea.transcript => DecoratedBox(
         key: const ValueKey(PlayerArea.transcript),
@@ -749,9 +748,6 @@ class _FullPlayerState extends State<FullPlayer>
       weight: 40,
     ),
   ]);
-
-  // the records played next continue in the same list
-  void _play(Record next) => PlayerService.getInstance().playUpcoming(next);
 
   // the cover, a little smaller than the area, so the player breathes
   Widget _cover(BuildContext context, Record? record) => CoverAccentTheme(

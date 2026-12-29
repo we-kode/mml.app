@@ -2,9 +2,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/cover_mosaic.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// Head of a playlist with the covers of its [records], their number and
@@ -86,24 +85,21 @@ class PlaylistHeader extends StatelessWidget {
   // plays the playlist, or pauses and resumes it, while it is played
   Widget _play(BuildContext context, bool empty) {
     final locales = AppLocalizations.of(context)!;
-    final player = PlayerService.getInstance();
+    final vm = PlayerViewModel();
     return ValueListenableBuilder<bool>(
-      valueListenable: player.isOpen,
-      builder: (context, open, _) => ListenableBuilder(
-        listenable: player.playerState ?? const AlwaysStoppedAnimation(0),
+      valueListenable: vm.open,
+      builder: (context, _, _) => ListenableBuilder(
+        listenable: vm.state ?? const AlwaysStoppedAnimation(0),
         builder: (context, _) {
-          final state = player.playerState;
-          final record = state?.currentRecord;
-          final current =
-              open && record is LocalRecord && record.playlist.id == playlistId;
-          final playing = current && state!.isPlaying;
+          final current = vm.isPlaylistCurrent(playlistId);
+          final playing = current && vm.state!.isPlaying;
           return FilledButton.tonalIcon(
             onPressed: empty
                 ? null
                 : playing
-                ? player.pause
+                ? vm.pause
                 : current
-                ? player.resume
+                ? vm.resume
                 : onPlay,
             icon: Icon(playing ? Symbols.pause : Symbols.play_arrow, fill: 1),
             label: Text(playing ? locales.playerPause : locales.playlistPlay),

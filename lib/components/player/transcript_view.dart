@@ -6,9 +6,8 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/transcript.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/share.dart';
 import 'package:mml_app/services/transcript_text.dart';
-import 'package:mml_app/services/transcript.dart';
+import 'package:mml_app/view_models/records/record_actions.dart';
 
 /// Scrollable text of a record to read along. Section labels in square
 /// brackets, quotes starting with "> ", key points starting with "- " and
@@ -57,25 +56,11 @@ class TranscriptView extends StatefulWidget {
 class _TranscriptViewState extends State<TranscriptView> {
   Future<(Transcript?, bool)> _load() {
     final id = widget.record.recordId!;
+    final vm = RecordActionsViewModel();
     return (
-      (widget.loader ?? TranscriptService.getInstance().transcript)(id),
-      (widget.shareable ?? _mayShare)(id),
+      (widget.loader ?? vm.transcript)(id),
+      (widget.shareable ?? vm.mayShareTranscript)(id),
     ).wait;
-  }
-
-  // the text may only be shared, if the record may be shared; errors deny sharing
-  static Future<bool> _mayShare(String recordId) async {
-    try {
-      final share = ShareService.getInstance();
-      if (!await share.canShare()) {
-        return false;
-      }
-
-      final check = await share.check([recordId], []);
-      return check.shareableRecords.contains(recordId);
-    } catch (_) {
-      return false;
-    }
   }
 
   @override

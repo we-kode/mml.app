@@ -4,7 +4,7 @@ import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:provider/provider.dart';
 
@@ -27,9 +27,7 @@ class PlayerPlayButton extends StatelessWidget {
     final state = context.watch<PlayerState>();
     final onPressed = state.isLoading && state.currentRecord is! Livestream
         ? null
-        : () => state.isPlaying
-              ? PlayerService.getInstance().pause()
-              : PlayerService.getInstance().resume();
+        : PlayerViewModel().togglePlay;
     // play turns into pause and back
     final icon = PlayPauseIcon(playing: state.isPlaying);
     final tooltip = state.isPlaying ? locales.playerPause : locales.playerPlay;

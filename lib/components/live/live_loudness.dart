@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/services/player/live/live_levels.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 
 /// Receives the loudness of the played [livestream] and builds its view with
@@ -32,10 +32,9 @@ class LiveLoudness extends StatefulWidget {
 
 class _LiveLoudnessState extends State<LiveLoudness>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  late final LiveLevels _levels = LiveLevels(
-    this,
-    () => PlayerService.getInstance().playerState?.liveDelay ?? Duration.zero,
-  );
+  final PlayerViewModel _vm = PlayerViewModel();
+
+  late final LiveLevels _levels = LiveLevels(this, () => _vm.liveDelay);
 
   PlayerState? _state;
 
@@ -43,7 +42,7 @@ class _LiveLoudnessState extends State<LiveLoudness>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _state = PlayerService.getInstance().playerState;
+    _state = _vm.state;
     _state?.addListener(_listen);
     _listen();
   }
