@@ -3,9 +3,8 @@ import 'package:mml_app/components/player/player_progress_hero.dart';
 import 'package:mml_app/components/player/waveform_seek_bar.dart';
 import 'package:mml_app/extensions/duration_double.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/waveform.dart';
 import 'package:provider/provider.dart';
 
 /// Seek bar of the current record with the played and the total time below.
@@ -21,6 +20,8 @@ class PlayerSeekBar extends StatefulWidget {
 }
 
 class _PlayerSeekBarState extends State<PlayerSeekBar> {
+  final PlayerViewModel _vm = PlayerViewModel();
+
   String? _recordId;
 
   Future<List<int>?>? _peaks;
@@ -33,13 +34,10 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
     final recordId = record?.recordId;
     if (recordId != _recordId) {
       _recordId = recordId;
-      _peaks = recordId == null
-          ? null
-          : WaveformService.getInstance().peaks(record!);
+      _peaks = recordId == null ? null : _vm.peaks(record!);
     }
 
     final duration = state.currentRecord?.duration ?? 0;
-    final player = PlayerService.getInstance();
     final time = theme.textTheme.labelMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -48,9 +46,7 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
     return FutureBuilder<List<int>?>(
       key: ValueKey(recordId),
       future: _peaks,
-      initialData: record == null
-          ? null
-          : WaveformService.getInstance().loaded(record),
+      initialData: record == null ? null : _vm.loadedPeaks(record),
       builder: (context, snapshot) {
         final peaks = snapshot.data;
         // while the peaks load, the place of the waveform stays empty
@@ -58,7 +54,7 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
         final loading =
             peaks == null &&
             snapshot.connectionState != ConnectionState.done &&
-            !WaveformService.getInstance().plainSeekBar;
+            !_vm.plainSeekBar;
         return ValueListenableBuilder<double>(
           valueListenable: state.position,
           builder: (context, position, _) {
@@ -83,10 +79,9 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                           !state.isLoading &&
                           !state.isWaiting,
                       speed: state.speed,
-                      onChangeStart: player.startSeekDrag,
-                      onChanged: player.seek,
-                      onChangeEnd: (value) =>
-                          player.seek(value, updatePlayerSeek: true),
+                      onChangeStart: _vm.startSeek,
+                      onChanged: _vm.dragSeek,
+                      onChangeEnd: _vm.seek,
                     ),
                   )
                 else
@@ -95,10 +90,9 @@ class _PlayerSeekBarState extends State<PlayerSeekBar> {
                     child: Slider(
                       value: value,
                       max: duration,
-                      onChangeStart: (_) => player.startSeekDrag(),
-                      onChanged: player.seek,
-                      onChangeEnd: (value) =>
-                          player.seek(value, updatePlayerSeek: true),
+                      onChangeStart: (_) => _vm.startSeek(),
+                      onChanged: _vm.dragSeek,
+                      onChangeEnd: _vm.seek,
                     ),
                   ),
                 Padding(

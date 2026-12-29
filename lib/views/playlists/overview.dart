@@ -16,7 +16,6 @@ import 'package:mml_app/models/local_record.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/subfilter.dart';
-import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/view_models/playlists/overview.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:mml_app/views/playlists/edit.dart';
@@ -121,6 +120,25 @@ class PlaylistScreen extends StatelessWidget {
                   return state == EditState.save || state == EditState.delete;
                 }
 
+                void selectionChanged(List<ModelBase> selected) =>
+                    _showPlaylistActions(context, vm, selected, editPlaylist);
+                // exports or deletes the selected items
+                Future<bool> runAction(
+                  String actionId,
+                  List<ModelBase?> selected,
+                ) async {
+                  if (actionId == ExportAction.actionId) {
+                    vm.exportRecords(selected);
+                    return true;
+                  }
+
+                  final shouldDelete = await showDeleteDialog(context);
+                  if (shouldDelete) {
+                    await vm.deleteRecords(selected);
+                  }
+                  return shouldDelete;
+                }
+
                 if (playlistId == null && vm.grid) {
                   return Scaffold(
                     body: PlaylistGrid(
@@ -129,7 +147,10 @@ class PlaylistScreen extends StatelessWidget {
                       records: vm.records,
                       reloadTrigger: vm,
                       onOpen: vm.navigate,
-                      onEdit: editPlaylist,
+                      selectedItemsAction: appBar?.listAction,
+                      exportAction: appBar?.exportAction,
+                      onSelectionChanged: selectionChanged,
+                      onAction: runAction,
                     ),
                     floatingActionButton: ExpandableFab(children: subactions),
                   );
@@ -151,30 +172,12 @@ class PlaylistScreen extends StatelessWidget {
                   showAddButton: true,
                   reloadTrigger: vm,
                   subactions: playlistId != null ? null : subactions,
-                  onSelectionChanged: (selected) =>
-                      _showPlayAction(context, vm, selected),
-                  activeItem:
-                      PlayerService.getInstance().playerState?.currentRecord,
-                  onActiveItemChanged:
-                      PlayerService.getInstance().onRecordChanged.stream,
-                  onMultiSelect: (actionId, selectedItems) async {
-                    if (actionId == ExportAction.actionId) {
-                      vm.exportRecords(selectedItems as List<ModelBase?>);
-                      return true;
-                    } else {
-                      var shouldDelete = await showDeleteDialog(context);
-
-                      if (shouldDelete) {
-                        await vm.deleteRecords(
-                          selectedItems as List<ModelBase?>,
-                        );
-                      }
-
-                      return shouldDelete;
-                    }
-                  },
+                  onSelectionChanged: selectionChanged,
+                  activeItem: vm.playingRecord,
+                  onActiveItemChanged: vm.playingRecordChanges,
+                  onMultiSelect: (actionId, selected) =>
+                      runAction(actionId, selected as List<ModelBase?>),
                   loadData: vm.load,
-                  editGroupFunction: editPlaylist,
                   openItemFunction:
                       (ModelBase item, String? filter, Subfilter? subfilter) {
                         if (item is LocalRecord) {
@@ -192,11 +195,12 @@ class PlaylistScreen extends StatelessWidget {
     );
   }
 
-  // a single selected playlist can be played from the app bar
-  void _showPlayAction(
+  // a single selected playlist can be played and edited from the app bar
+  void _showPlaylistActions(
     BuildContext context,
     PlaylistViewModel vm,
     List<ModelBase> selected,
+    Future<bool> Function(ModelBase item) edit,
   ) {
     final bar = appBar;
     if (bar == null) {
@@ -207,7 +211,7 @@ class PlaylistScreen extends StatelessWidget {
         ? selected.single as Playlist
         : null;
     bar.selectionActions.value = [
-      if (playlist != null)
+      if (playlist != null) ...[
         IconButton(
           tooltip: AppLocalizations.of(context)!.playlistPlay,
           onPressed: () {
@@ -216,6 +220,17 @@ class PlaylistScreen extends StatelessWidget {
           },
           icon: const Icon(Symbols.play_arrow, fill: 1),
         ),
+        IconButton(
+          tooltip: AppLocalizations.of(context)!.editPlaylist,
+          onPressed: () async {
+            bar.listAction?.clear();
+            if (await edit(playlist)) {
+              vm.update();
+            }
+          },
+          icon: const Icon(Symbols.edit),
+        ),
+      ],
     ];
   }
 

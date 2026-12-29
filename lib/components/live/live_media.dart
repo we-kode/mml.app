@@ -6,7 +6,7 @@ import 'package:mml_app/components/live/live_video.dart';
 import 'package:mml_app/components/live/live_video_player.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_space.dart';
@@ -77,6 +77,7 @@ class LiveMedia extends StatelessWidget {
   }
 
   void _fullscreen(BuildContext context, PlayerState state) {
+    final vm = PlayerViewModel();
     final navigator = Navigator.of(context);
     navigator.push(
       MaterialPageRoute<void>(
@@ -89,10 +90,8 @@ class LiveMedia extends StatelessWidget {
               title: state.currentRecord?.title ?? '',
               playing: state.isPlaying,
               fullscreen: true,
-              onPlayPause: () => state.isPlaying
-                  ? PlayerService.getInstance().pause()
-                  : PlayerService.getInstance().resume(),
-              onClose: PlayerService.getInstance().closePlayer,
+              onPlayPause: vm.togglePlay,
+              onClose: vm.close,
               onFullscreen: navigator.pop,
             ),
           ),

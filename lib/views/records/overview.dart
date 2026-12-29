@@ -10,7 +10,6 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/record_folder.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/models/subfilter.dart';
-import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/types/record_grouping.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/views/records/record_tag_filter.dart';
@@ -54,10 +53,8 @@ class RecordsScreen extends StatelessWidget {
                         : (group, null)
                   : null,
               navState: appBar?.navigationState,
-              activeItem:
-                  PlayerService.getInstance().playerState?.currentRecord,
-              onActiveItemChanged:
-                  PlayerService.getInstance().onRecordChanged.stream,
+              activeItem: vm.playingRecord,
+              onActiveItemChanged: vm.playingRecordChanges,
               moveUp: (subFilter) {
                 vm.moveFolderUp(subFilter as ID3TagFilter);
                 appBar?.navigationState.path = RecordFolder.fromDate(

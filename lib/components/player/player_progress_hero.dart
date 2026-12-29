@@ -3,7 +3,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/player_progress_line.dart';
 import 'package:mml_app/components/player/waveform_painter.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 
 /// Progress of the played record, which flies between the line of the mini
 /// player and the seek bar of the full player. While it flies, the line grows
@@ -49,11 +49,7 @@ class PlayerProgressHero extends StatelessWidget {
         ? (from, to, toContext)
         : (to, from, fromContext);
     final colors = Theme.of(fullContext).colorScheme;
-    final state = PlayerService.getInstance().playerState;
-    final duration = state?.currentRecord?.duration ?? 0;
-    final progress = duration > 0
-        ? ((state?.position.value ?? 0) / duration).clamp(0.0, 1.0)
-        : 0.0;
+    final progress = PlayerViewModel().progress;
     final peaks = full.peaks;
     return AnimatedBuilder(
       animation: animation,

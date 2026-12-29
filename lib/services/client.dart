@@ -29,6 +29,9 @@ class ClientService {
   /// Instance of the [MessengerService] used to show messages to the user.
   final MessengerService _messenger = MessengerService.getInstance();
 
+  /// Validity an access token needs at least to open a stream.
+  static const Duration tokenMargin = Duration(seconds: 30);
+
   /// The running refresh of the access token or null.
   Future<void>? _refresh;
 
@@ -292,6 +295,17 @@ class ClientService {
         contentType: Headers.formUrlEncodedContentType,
       ),
     );
+  }
+
+  /// Refreshes the access token, if it expires within the [tokenMargin] or its
+  /// expiry is not known. Streams need it, because the player itself notices
+  /// an expired token only after several failed attempts.
+  Future<void> ensureToken() async {
+    final expiresAt = accessTokenExpiresAt;
+    if (expiresAt == null ||
+        expiresAt.isBefore(DateTime.now().add(tokenMargin))) {
+      await refreshToken();
+    }
   }
 
   /// Tries to refresh the current access token. Concurrent calls wait for the

@@ -87,6 +87,26 @@ void main() {
     );
   });
 
+  test('only an expiring token is refreshed before a stream', () async {
+    var refreshes = 0;
+    final service = ClientService.withMoveAdapter(_Adapter({}), (_, _) async {
+      refreshes++;
+      throw ArgumentError('no request');
+    });
+
+    service.accessTokenExpiresAt = DateTime.now().add(
+      ClientService.tokenMargin * 2,
+    );
+    await service.ensureToken();
+    expect(refreshes, 0);
+
+    for (final expiresAt in [null, DateTime.now()]) {
+      service.accessTokenExpiresAt = expiresAt;
+      await expectLater(service.ensureToken(), throwsArgumentError);
+    }
+    expect(refreshes, 2);
+  });
+
   test('keeps the registration, if the token request fails locally', () async {
     final service = ClientService.withMoveAdapter(
       _Adapter({}),

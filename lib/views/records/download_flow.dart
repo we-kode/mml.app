@@ -5,9 +5,7 @@ import 'package:mml_app/models/download_result.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/playlist.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/view_models/records/record_playlists.dart';
 import 'package:mml_app/views/records/download.dart';
 
 /// Dialogs, with which the user downloads records into playlists: the choice
@@ -26,13 +24,7 @@ abstract final class DownloadFlow {
       return false;
     }
 
-    if (!result.completed) {
-      final messenger = MessengerService.getInstance();
-      messenger.showMessage(
-        messenger.downloadPartlyFailed(result.failed.length, records.length),
-      );
-    }
-
+    RecordPlaylistsViewModel().showFailed(result, records.length);
     return result.failed.length < records.length;
   }
 
@@ -64,9 +56,8 @@ abstract final class DownloadFlow {
   /// removed from the others. Its file is deleted, when it is in no playlist
   /// anymore. Returns true, if the playlists changed.
   static Future<bool> editPlaylists(Record record, BuildContext context) async {
-    final db = PlaylistDBService.getInstance();
-    final recordId = record.recordId!;
-    final current = await db.playlistIdsOf(recordId);
+    final vm = RecordPlaylistsViewModel();
+    final current = await vm.playlistsOf(record);
     if (!context.mounted) {
       return false;
     }
@@ -77,13 +68,7 @@ abstract final class DownloadFlow {
     }
 
     final removed = current.where((id) => !selected.contains(id)).toList();
-    for (final id in removed) {
-      await db.removeFromPlaylist(recordId, id);
-    }
-    if (removed.isNotEmpty && !await db.isInPlaylist(recordId)) {
-      await db.removeRecord(recordId);
-      await FileService.getInstance().remove(record.checksum!);
-    }
+    await vm.remove(record, removed);
 
     final added = selected.where((id) => !current.contains(id)).toList();
     if (added.isNotEmpty && context.mounted) {
@@ -101,7 +86,7 @@ abstract final class DownloadFlow {
     builder: (BuildContext context) => AsyncSelectListDialog(
       title: AppLocalizations.of(context)!.playerSave,
       loadData: ({filter, offset, take}) =>
-          PlaylistDBService.getInstance().getPlaylists(filter, offset, take),
+          RecordPlaylistsViewModel().load(filter, offset, take),
       initialSelected: initial,
     ),
   );

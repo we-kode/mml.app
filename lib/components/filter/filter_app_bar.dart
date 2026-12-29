@@ -12,7 +12,7 @@ import 'package:mml_app/models/record.dart';
 import 'package:mml_app/models/selected_items_action.dart';
 import 'package:mml_app/models/share_action.dart';
 import 'package:mml_app/services/router.dart';
-import 'package:mml_app/services/transcript.dart';
+import 'package:mml_app/view_models/records/record_actions.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// App bar of a page: back button, title and the actions of the page. With
@@ -340,7 +340,7 @@ class FilterAppBarState extends State<FilterAppBar> {
   /// only selected record, if the server supports them.
   List<Widget> _selectedRecordActions() {
     var record = widget.selectedRecord.value;
-    if (record == null || !TranscriptService.getInstance().supported.value) {
+    if (record == null || !RecordActionsViewModel().supportsTranscripts) {
       return [];
     }
 

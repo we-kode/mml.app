@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/player_play_button.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +19,7 @@ class PlayerControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final locales = AppLocalizations.of(context)!;
     final state = context.watch<PlayerState>();
-    final player = PlayerService.getInstance();
+    final vm = PlayerViewModel();
     final loading = state.isLoading;
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -30,20 +30,20 @@ class PlayerControls extends StatelessWidget {
             iconSize: WkdSpace.s8,
             tooltip: locales.shuffle,
             isSelected: state.shuffle,
-            onPressed: () => player.shuffle = !state.shuffle,
+            onPressed: vm.toggleShuffle,
             icon: const Icon(Symbols.shuffle_rounded),
             selectedIcon: const Icon(Symbols.shuffle_on_rounded),
           ),
           IconButton(
             iconSize: WkdSpace.s8 + WkdSpace.s1,
             tooltip: locales.playerPrevious,
-            onPressed: state.shuffle || loading ? null : player.playPrevious,
+            onPressed: state.shuffle || loading ? null : vm.playPrevious,
             icon: const Icon(Symbols.skip_previous_rounded, fill: 1),
           ),
           IconButton(
             iconSize: WkdSpace.s8,
             tooltip: locales.playerRewind,
-            onPressed: loading ? null : player.rewind,
+            onPressed: loading ? null : vm.rewind,
             icon: const Icon(Symbols.replay_10_rounded),
           ),
           const Padding(
@@ -53,24 +53,20 @@ class PlayerControls extends StatelessWidget {
           IconButton(
             iconSize: WkdSpace.s8,
             tooltip: locales.playerForward,
-            onPressed: loading ? null : player.fastForward,
+            onPressed: loading ? null : vm.fastForward,
             icon: const Icon(Symbols.forward_10_rounded),
           ),
           IconButton(
             iconSize: WkdSpace.s8 + WkdSpace.s1,
             tooltip: locales.playerNext,
-            onPressed: loading ? null : player.playNext,
+            onPressed: loading ? null : vm.playNext,
             icon: const Icon(Symbols.skip_next_rounded, fill: 1),
           ),
           IconButton(
             iconSize: WkdSpace.s8,
             tooltip: locales.repeat,
             isSelected: state.repeat != PlayerRepeatMode.none,
-            onPressed: state.shuffle
-                ? null
-                : () => player.repeat =
-                      PlayerRepeatMode.values[(state.repeat.index + 1) %
-                          PlayerRepeatMode.values.length],
+            onPressed: state.shuffle ? null : vm.changeRepeat,
             icon: Icon(switch (state.repeat) {
               PlayerRepeatMode.all => Symbols.repeat_on_rounded,
               PlayerRepeatMode.one => Symbols.repeat_one_on_rounded,

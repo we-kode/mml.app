@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/share_check.dart';
 import 'package:mml_app/models/share_options.dart';
 import 'package:mml_app/view_models/init_once.dart';
+import 'package:mml_app/view_models/playing_record.dart';
 import 'package:mml_app/models/id3_tag_filter.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/model_list.dart';
@@ -23,7 +24,7 @@ import 'package:mml_app/view_models/records/share_selection.dart';
 import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the records screen.
-class RecordsViewModel extends ChangeNotifier with InitOnce {
+class RecordsViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
   /// Route of the records screen.
   static String route = '/records';
 

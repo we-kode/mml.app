@@ -75,6 +75,10 @@ class MainViewModel extends ChangeNotifier
   /// Router service used for navigation in the app.
   final RouterService _routerService = RouterService.getInstance();
 
+  /// Returns the page of the [settings] for the navigator of the pages.
+  Route<dynamic>? pageRoute(RouteSettings settings) =>
+      _routerService.getNestedRoutes(args: settings.arguments)[settings.name];
+
   /// Items of the navigation bar in the current locale. Only the icons are
   /// shown, the label is their tooltip.
   List<NavigationDestination> get navItems => [

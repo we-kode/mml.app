@@ -3,9 +3,7 @@ import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/dialogs/share_options_fields.dart';
 import 'package:mml_app/components/common/wkd_switch_tile.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/share_options.dart';
-import 'package:mml_app/services/settings_sync.dart';
-import 'package:mml_app/services/share.dart';
+import 'package:mml_app/view_models/settings/share_settings.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// Page of the settings with the options of the share links, the user
@@ -20,18 +18,12 @@ class ShareSettingsScreen extends StatefulWidget {
 }
 
 class _ShareSettingsScreenState extends State<ShareSettingsScreen> {
-  final ShareService _service = ShareService.getInstance();
+  final ShareSettingsViewModel _vm = ShareSettingsViewModel();
 
-  late final Future<(ShareOptions, bool)> _loaded = _load();
-
-  bool? _useDefaults;
-
-  Future<(ShareOptions, bool)> _load() async =>
-      (await _service.loadDefaults(), await _service.useDefaults());
-
-  Future<void> _save(ShareOptions options, bool useDefaults) async {
-    await _service.saveDefaults(options, useDefaults);
-    SettingsSyncService.getInstance().changed();
+  @override
+  void dispose() {
+    _vm.dispose();
+    super.dispose();
   }
 
   @override
@@ -39,12 +31,11 @@ class _ShareSettingsScreenState extends State<ShareSettingsScreen> {
     final locales = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return AsyncContent<(ShareOptions, bool)>(
-      load: () => _loaded,
-      builder: (context, data) {
-        final (options, saved) = data;
-        final useDefaults = _useDefaults ?? saved;
-        return ListView(
+    return AsyncContent<bool>(
+      load: _vm.load,
+      builder: (context, _) => ListenableBuilder(
+        listenable: _vm,
+        builder: (context, _) => ListView(
           padding: const EdgeInsets.all(WkdSpace.s4),
           children: [
             Text(
@@ -55,21 +46,18 @@ class _ShareSettingsScreenState extends State<ShareSettingsScreen> {
             ),
             const SizedBox(height: WkdSpace.s4),
             ShareOptionsFields(
-              options: options,
-              onChanged: (options) => _save(options, useDefaults),
+              options: _vm.options,
+              onChanged: (_) => _vm.save(),
             ),
             WkdSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(locales.shareUseAsDefault),
-              value: useDefaults,
-              onChanged: (value) {
-                setState(() => _useDefaults = value);
-                _save(options, value);
-              },
+              value: _vm.useDefaults,
+              onChanged: _vm.setUseDefaults,
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }

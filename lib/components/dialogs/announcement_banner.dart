@@ -9,8 +9,7 @@ import 'package:mml_app/components/intro/page_dots.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/announcement.dart';
 import 'package:mml_app/models/announcement_severity.dart';
-import 'package:mml_app/services/announcements.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/view_models/announcements/banner.dart';
 
 /// Banner with a fixed height and the width of the list content showing the
 /// visible announcements. The user swipes between several announcements, taps
@@ -28,7 +27,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
   static const double _iconGap = WkdSpace.s3;
   static const int _messageLines = 2;
 
-  final AnnouncementService _service = AnnouncementService.getInstance();
+  final AnnouncementBannerViewModel _vm = AnnouncementBannerViewModel();
   final PageController _controller = PageController();
   int _page = 0;
 
@@ -41,7 +40,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<List<Announcement>>(
-      valueListenable: _service.visible,
+      valueListenable: _vm.visible,
       builder: (context, announcements, _) {
         if (announcements.isEmpty) {
           return const SizedBox.shrink();
@@ -218,15 +217,6 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
     return truncated;
   }
 
-  Future<void> _dismiss(Announcement announcement) async {
-    var locales = AppLocalizations.of(context)!;
-    await _service.dismiss(announcement);
-    MessengerService.getInstance().showMessage(
-      locales.announcementHidden,
-      action: SnackBarAction(
-        label: locales.undo,
-        onPressed: () => _service.restore(announcement),
-      ),
-    );
-  }
+  Future<void> _dismiss(Announcement announcement) =>
+      _vm.dismiss(announcement, AppLocalizations.of(context)!);
 }

@@ -4,7 +4,6 @@ import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/models/model_base.dart';
 import 'package:mml_app/models/subfilter.dart';
-import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
 import 'package:provider/provider.dart';
 
@@ -29,10 +28,8 @@ class LivestreamScreen extends StatelessWidget {
           builder: (context, _) {
             return AsyncListView(
               title: vm.locales.livestreams,
-              activeItem:
-                  PlayerService.getInstance().playerState?.currentRecord,
-              onActiveItemChanged:
-                  PlayerService.getInstance().onRecordChanged.stream,
+              activeItem: vm.playingRecord,
+              onActiveItemChanged: vm.playingRecordChanges,
               loadData: vm.load,
               filter: appBar?.filter,
               reloadTrigger: vm.reloadTrigger,

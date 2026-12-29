@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/transcript.dart';
+import 'package:mml_app/view_models/player/player.dart';
+import 'package:mml_app/view_models/records/record_actions.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// Bottom sheet listing records similar to a record, e.g. other performances
@@ -35,7 +35,7 @@ class SimilarRecordsSheet extends StatelessWidget {
       initialChildSize: 0.6,
       maxChildSize: 1,
       builder: (context, controller) => AsyncContent<List<Record>>(
-        load: () => TranscriptService.getInstance().similar(record.recordId!),
+        load: () => RecordActionsViewModel().similar(record.recordId!),
         builder: (context, records) {
           return ListView(
             controller: controller,
@@ -77,7 +77,7 @@ class SimilarRecordsSheet extends StatelessWidget {
                   trailing: Text(similar.getMetadata(context) ?? ''),
                   onTap: () {
                     Navigator.pop(context);
-                    PlayerService.getInstance().play(similar, null, null);
+                    PlayerViewModel().play(similar);
                   },
                 ),
             ],

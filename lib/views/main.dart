@@ -5,7 +5,6 @@ import 'package:mml_app/arguments/subroute_arguments.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/player/mini_player_slot.dart';
 import 'package:mml_app/theme/wkd_breakpoint.dart';
-import 'package:mml_app/services/router.dart';
 import 'package:mml_app/view_models/main.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/views/announcement_observer.dart';
@@ -79,12 +78,7 @@ class MainScreen extends StatelessWidget {
                                     child: Navigator(
                                       initialRoute: RecordsViewModel.route,
                                       observers: [NestedRouteObserver(vm: vm)],
-                                      onGenerateRoute: (settings) {
-                                        return RouterService.getInstance()
-                                            .getNestedRoutes(
-                                              args: settings.arguments,
-                                            )[settings.name];
-                                      },
+                                      onGenerateRoute: vm.pageRoute,
                                     ),
                                   ),
                                 ),

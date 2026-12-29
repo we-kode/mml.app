@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:mml_app/view_models/init_once.dart';
+import 'package:mml_app/view_models/playing_record.dart';
 
 import 'dart:io';
 
@@ -36,7 +37,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mml_app/types/storage_key.dart';
 
 /// View model of the playlist view.
-class PlaylistViewModel extends ChangeNotifier with InitOnce {
+class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
   /// Route of the play list screen.
   static String route = '/playlist';
 
