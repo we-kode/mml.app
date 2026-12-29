@@ -47,9 +47,6 @@ typedef OpenItemFunction = Function(
 /// Function to be called when the back button is pressed. And the list should navigate up in folder structure.
 typedef MoveUpFunction = Function(Subfilter? subFilter);
 
-/// Function to edit the group of one [item].
-typedef EditGroupFunction = Function(ModelBase item);
-
 /// Function called when the corresponds function of the selected items is performed in the action bar.
 typedef MultiSelectActionFunction = Future<bool> Function(
   String actionId,
@@ -113,9 +110,6 @@ class AsyncListView extends StatefulWidget {
   /// [filter] and [subFilter].
   final OpenItemFunction? openItemFunction;
 
-  /// Function to edit the group of one [item].
-  final EditGroupFunction? editGroupFunction;
-
   /// [SelectedItemsAction] of the action bar the list belongs to.
   final SelectedItemsAction? selectedItemsAction;
 
@@ -165,7 +159,6 @@ class AsyncListView extends StatefulWidget {
     this.groupFilterOf,
     this.groupLinesOf,
     this.openItemFunction,
-    this.editGroupFunction,
     this.addItem,
     this.selectedItemsAction,
     this.exportAction,

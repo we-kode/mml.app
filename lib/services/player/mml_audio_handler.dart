@@ -928,6 +928,14 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       }
     }
 
+    if (!isRetry) {
+      try {
+        await _clientService.ensureToken();
+      } catch (_) {
+        // The token may still be valid, otherwise loading reports the error.
+      }
+    }
+
     var baseUrl = await _apiService.getBaseUrl();
     var headers = await _apiService.getHeaders();
     if (session != _session) {
