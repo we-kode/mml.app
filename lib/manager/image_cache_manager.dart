@@ -110,7 +110,6 @@ class ImageCacheManager extends CacheManager {
       await oldInstance.dispose();
     }
 
-    _instance = null;
     await init();
   }
 

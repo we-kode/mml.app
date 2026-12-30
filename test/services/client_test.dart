@@ -87,6 +87,14 @@ void main() {
     );
   });
 
+  test('passes on a refused token request without a JSON body', () async {
+    final service = ClientService.withMoveAdapter(_Adapter({}), sign);
+
+    // the test environment answers every request with an empty body
+    await expectLater(service.refreshToken(), throwsA(isA<DioException>()));
+    await expectKept();
+  });
+
   test('only an expiring token is refreshed before a stream', () async {
     var refreshes = 0;
     final service = ClientService.withMoveAdapter(_Adapter({}), (_, _) async {

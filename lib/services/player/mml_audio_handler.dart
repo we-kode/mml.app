@@ -443,14 +443,8 @@ class MMLAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       record ??=
           (await RecordService.getInstance().getRecords(
                 filter,
-                extras != null &&
-                        extras.containsKey(MMLMediaConstants.extraPage)
-                    ? extras[MMLMediaConstants.extraPage]
-                    : MMLMediaConstants.defaultPage,
-                extras != null &&
-                        extras.containsKey(MMLMediaConstants.extraPageSize)
-                    ? extras[MMLMediaConstants.extraPageSize]
-                    : MMLMediaConstants.defaultPageSize,
+                MMLMediaItemService.offsetOf(extras),
+                MMLMediaItemService.pageSizeOf(extras),
                 tagFilter,
                 RecordViewSettings(
                   genre: true,

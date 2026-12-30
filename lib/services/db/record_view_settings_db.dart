@@ -64,7 +64,7 @@ class RecordViewSettingsDBService {
   /// Saves the ID3 tag [filter] of the [key].
   Future saveID3Filter(String key, String filter) async {
     final db = await _database;
-    db.insert(DBService.tID3Filters, {
+    await db.insert(DBService.tID3Filters, {
       'key': key,
       'filter': filter,
     }, conflictAlgorithm: ConflictAlgorithm.replace);

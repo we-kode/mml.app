@@ -98,12 +98,7 @@ class FilterAppBarState extends State<FilterAppBar> {
     // a bar shown again, e.g. after going back, keeps its search open
     _searching = widget.filter.textFilter?.isNotEmpty ?? false;
     widget.filter.addListener(_filterChanged);
-    widget.pageActions.addListener(_updateState);
-    widget.selectionActions.addListener(_updateState);
-    widget.listAction?.addListener(_updateState);
-    widget.shareAction?.addListener(_updateState);
-    widget.navigationState.addListener(_updateState);
-    widget.selectedRecord.addListener(_updateState);
+    _listenables(widget).addListener(_updateState);
     super.initState();
   }
 
@@ -117,54 +112,26 @@ class FilterAppBarState extends State<FilterAppBar> {
       _filterChanged();
     }
 
-    if (oldWidget.pageActions != widget.pageActions) {
-      oldWidget.pageActions.removeListener(_updateState);
-      widget.pageActions.addListener(_updateState);
-    }
-
-    if (oldWidget.selectionActions != widget.selectionActions) {
-      oldWidget.selectionActions.removeListener(_updateState);
-      widget.selectionActions.addListener(_updateState);
-    }
-
-    if (oldWidget.listAction != widget.listAction) {
-      oldWidget.listAction?.removeListener(_updateState);
-      widget.listAction?.addListener(_updateState);
-    }
-
-    if (oldWidget.navigationState != widget.navigationState) {
-      oldWidget.navigationState.removeListener(_updateState);
-      widget.navigationState.addListener(_updateState);
-    }
-
-    if (oldWidget.selectedRecord != widget.selectedRecord) {
-      oldWidget.selectedRecord.removeListener(_updateState);
-      widget.selectedRecord.addListener(_updateState);
-    }
-
-    if (oldWidget.exportAction != widget.exportAction) {
-      oldWidget.exportAction?.removeListener(_updateState);
-      widget.exportAction?.addListener(_updateState);
-    }
-
-    if (oldWidget.shareAction != widget.shareAction) {
-      oldWidget.shareAction?.removeListener(_updateState);
-      widget.shareAction?.addListener(_updateState);
-    }
+    _listenables(oldWidget).removeListener(_updateState);
+    _listenables(widget).addListener(_updateState);
   }
 
   @override
-  void dispose() async {
-    super.dispose();
+  void dispose() {
     widget.filter.removeListener(_filterChanged);
-    widget.pageActions.removeListener(_updateState);
-    widget.selectionActions.removeListener(_updateState);
-    widget.listAction?.removeListener(_updateState);
-    widget.shareAction?.removeListener(_updateState);
-    widget.exportAction?.removeListener(_updateState);
-    widget.navigationState.removeListener(_updateState);
-    widget.selectedRecord.removeListener(_updateState);
+    _listenables(widget).removeListener(_updateState);
+    super.dispose();
   }
+
+  Listenable _listenables(FilterAppBar bar) => Listenable.merge([
+    bar.pageActions,
+    bar.selectionActions,
+    bar.listAction,
+    bar.shareAction,
+    bar.exportAction,
+    bar.navigationState,
+    bar.selectedRecord,
+  ]);
 
   /// Updates the state if the [SelectedItemsAction] state changed.
   void _updateState() {

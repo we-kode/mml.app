@@ -344,10 +344,12 @@ class ClientService {
       // Rethrow the error on login page, to abort the register process
       // correctly, on local errors like unreadable credentials or on server
       // errors, so the registration is only removed if the server rejects it.
-      if (e is! DioException ||
-          !(await _storage.has(StorageKey.accessToken)) ||
-          (e.response?.statusCode != HttpStatus.unauthorized &&
-              e.response?.data['error'] != 'Error occurred 333')) {
+      final response = e is DioException ? e.response : null;
+      final data = response?.data;
+      final error = data is Map ? data['error'] : null;
+      if (!(await _storage.has(StorageKey.accessToken)) ||
+          (response?.statusCode != HttpStatus.unauthorized &&
+              error != 'Error occurred 333')) {
         rethrow;
       }
 

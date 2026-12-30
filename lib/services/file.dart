@@ -32,7 +32,13 @@ class FileService {
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// Private constructor of the service.
-  FileService._();
+  FileService._([ApiService? api]) : _api = api ?? ApiService.getInstance();
+
+  /// Creates a service, that downloads the files with the [api].
+  @visibleForTesting
+  factory FileService.withApi(ApiService api) => FileService._(api);
+
+  final ApiService _api;
 
   /// Creates folder where to store downloaded records.
   Future<void> createFolder() async {
@@ -54,6 +60,7 @@ class FileService {
     for (final file in [
       File('${await _folder}/$fileName'),
       File('${await _folder}/$fileName$_peaksSuffix'),
+      File('${await _folder}/$fileName$_partSuffix'),
     ]) {
       if (await file.exists()) {
         await file.delete();
@@ -62,6 +69,9 @@ class FileService {
   }
 
   static const String _peaksSuffix = '.peaks';
+
+  // a download cut off, e.g. by the end of the app, must not pass as complete
+  static const String _partSuffix = '.part';
 
   /// Returns the loudness peaks saved with the downloaded [record], or null.
   Future<List<int>?> peaks(Record record) async {
@@ -98,21 +108,25 @@ class FileService {
       StorageKey.crypto,
     );
 
-    Response<ResponseBody> response = await ApiService.getInstance()
-        .request<ResponseBody>(
-          '/media/stream/${record.recordId}',
-          options: Options(
-            responseType: ResponseType.stream,
-            receiveTimeout: Duration.zero,
-            extra: {ApiService.silentErrorsKey: silent},
-          ),
-        );
+    Response<ResponseBody> response = await _api.request<ResponseBody>(
+      '/media/stream/${record.recordId}',
+      options: Options(
+        responseType: ResponseType.stream,
+        receiveTimeout: Duration.zero,
+        extra: {ApiService.silentErrorsKey: silent},
+      ),
+    );
 
     var size =
         int.tryParse(response.headers["content-length"]?.first ?? "") ?? 0;
     var downloadedAndEncryptedSize = 0;
+    final partFile = File('$savePath$_partSuffix');
 
     try {
+      if (await partFile.exists()) {
+        await partFile.delete();
+      }
+
       await (response.data?.stream as Stream<Uint8List>)
           .asyncMap((Uint8List chunk) async {
             final encryptChunk = XorEncryptor.encrypt(
@@ -120,7 +134,7 @@ class FileService {
               int.parse(cryptKey!),
             );
 
-            await cryptFile.writeAsBytes(encryptChunk, mode: FileMode.append);
+            await partFile.writeAsBytes(encryptChunk, mode: FileMode.append);
 
             if (onProgress != null) {
               downloadedAndEncryptedSize += chunk.length;
@@ -131,11 +145,14 @@ class FileService {
           })
           .listen((event) {})
           .asFuture();
+      await partFile.rename(savePath);
     } catch (e) {
       if (!silent) {
         _messengerService.showMessage(_messengerService.downloadError);
       }
-      cryptFile.delete();
+      if (await partFile.exists()) {
+        await partFile.delete();
+      }
       onError?.call();
     }
   }

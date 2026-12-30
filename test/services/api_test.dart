@@ -32,6 +32,24 @@ class _Adapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Adapter, which refuses the first request as unauthorized.
+class _UnauthorizedAdapter implements HttpClientAdapter {
+  final List<RequestOptions> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    return ResponseBody.fromBytes([1, 2, 3], requests.length == 1 ? 401 : 200);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -121,5 +139,35 @@ void main() {
       throwsA(isA<DioException>()),
     );
     expect(adapter.calls, 1);
+  });
+
+  test('repeats the same request with a refreshed token', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      StorageKey.serverName.key: 'example.com',
+      StorageKey.clientId.key: 'id',
+      StorageKey.clientSecret.key: 'secret',
+      StorageKey.accessToken.key: 'token',
+    });
+    final adapter = _UnauthorizedAdapter();
+    var refreshes = 0;
+
+    final response =
+        await ApiService.withAdapter(
+          adapter,
+          refreshToken: () async => refreshes++,
+        ).request<List<int>>(
+          '/cover',
+          options: Options(
+            responseType: ResponseType.bytes,
+            receiveTimeout: Duration.zero,
+            extra: {ApiService.silentErrorsKey: true},
+          ),
+        );
+
+    expect(response.data, [1, 2, 3]);
+    expect(refreshes, 1);
+    expect(adapter.requests, hasLength(2));
+    expect(adapter.requests.last.receiveTimeout, Duration.zero);
+    expect(adapter.requests.last.extra[ApiService.silentErrorsKey], isTrue);
   });
 }

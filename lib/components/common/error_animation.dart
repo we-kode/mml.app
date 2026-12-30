@@ -35,7 +35,9 @@ class ErrorAnimationState extends State<ErrorAnimation>
         if (widget.onStop != null) {
           await widget.onStop!();
         }
-        setState(() => {});
+        if (mounted) {
+          setState(() => {});
+        }
       }
     });
   }

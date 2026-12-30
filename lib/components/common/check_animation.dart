@@ -35,7 +35,9 @@ class CheckAnimationState extends State<CheckAnimation>
         if (widget.onStop != null) {
           await widget.onStop!();
         }
-        setState(() => {});
+        if (mounted) {
+          setState(() => {});
+        }
       }
     });
   }

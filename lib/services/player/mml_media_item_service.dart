@@ -58,7 +58,7 @@ class MMLMediaItemService {
       MMLMediaConstants.artistsDiscoverId => _getArtistsMediaItems(options),
       MMLMediaConstants.genresDiscoverId => _getGenresMediaItems(options),
       MMLMediaConstants.languagesDiscoverId => _getLanguagesMediaItems(options),
-      _ => Future.value([] as List<MediaItem>),
+      _ => Future.value(<MediaItem>[]),
     };
 
     return result.catchError((e) {
@@ -101,6 +101,16 @@ class MMLMediaItemService {
     );
   }
 
+  /// Returns the number of items per page requested by the [options].
+  static int pageSizeOf(Map<String, dynamic>? options) =>
+      options?[MMLMediaConstants.extraPageSize] ??
+      MMLMediaConstants.defaultPageSize;
+
+  /// Returns the number of items before the page requested by the [options].
+  static int offsetOf(Map<String, dynamic>? options) =>
+      (options?[MMLMediaConstants.extraPage] ?? MMLMediaConstants.defaultPage) *
+      pageSizeOf(options);
+
   Future<(ModelList, ID3TagFilter, String)> searchRecords(
     String query, [
     Map<String, dynamic>? extras,
@@ -124,12 +134,8 @@ class MMLMediaItemService {
       return (
         await RecordService.getInstance().getRecords(
           searchString,
-          extras != null && extras.containsKey(MMLMediaConstants.extraPage)
-              ? extras[MMLMediaConstants.extraPage]
-              : MMLMediaConstants.defaultPage,
-          extras != null && extras.containsKey(MMLMediaConstants.extraPageSize)
-              ? extras[MMLMediaConstants.extraPageSize]
-              : MMLMediaConstants.defaultPageSize,
+          offsetOf(extras),
+          pageSizeOf(extras),
           filter,
           RecordViewSettings(
             genre: true,
@@ -366,12 +372,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await PlaylistDBService.getInstance().getPlaylists(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.localRecordId,
@@ -384,12 +386,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await LivestreamService.getInstance().get(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.livestreamId,
@@ -402,12 +400,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await AlbumService.getInstance().getAlbums(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.albumId,
@@ -421,12 +415,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await ArtistService.getInstance().getArtists(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.artistId,
@@ -440,12 +430,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await GenreService.getInstance().getGenres(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.genreId,
@@ -459,12 +445,8 @@ class MMLMediaItemService {
     return _getMediaItems(
       await LanguageService.getInstance().getLanguages(
         null,
-        options != null && options.containsKey(MMLMediaConstants.extraPage)
-            ? options[MMLMediaConstants.extraPage]
-            : MMLMediaConstants.defaultPage,
-        options != null && options.containsKey(MMLMediaConstants.extraPageSize)
-            ? options[MMLMediaConstants.extraPageSize]
-            : MMLMediaConstants.defaultPageSize,
+        offsetOf(options),
+        pageSizeOf(options),
       ),
       true,
       idPrefix: MMLMediaConstants.languageId,

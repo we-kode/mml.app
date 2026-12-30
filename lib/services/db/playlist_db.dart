@@ -72,7 +72,15 @@ class PlaylistDBService {
         return rec;
       }),
       offset ?? 0,
-      maps.length,
+      await _count(
+        db,
+        '''
+          SELECT COUNT(*) FROM ${DBService.tRecords} r
+          INNER JOIN ${DBService.tRecordsPlaylists} rp ON rp.recordId = r.recordId
+          WHERE rp.playlistId = ?
+        ''',
+        [playlist],
+      ),
     );
   }
 
@@ -128,10 +136,12 @@ class PlaylistDBService {
   /// Loads all available playlists from database.
   Future<ModelList> getPlaylists(String? filter, int? offset, int? take) async {
     final db = await _database;
+    const where = '? = 1 OR "name" LIKE ?';
+    final whereArgs = [(filter ?? '').isEmpty ? 1 : 0, "%${filter ?? ''}%"];
     final List<Map<String, dynamic>> maps = await db.query(
       DBService.tPlaylists,
-      where: '? = 1 OR "name" LIKE ?',
-      whereArgs: [(filter ?? '').isEmpty ? 1 : 0, "%${filter ?? ''}%"],
+      where: where,
+      whereArgs: whereArgs,
       orderBy: 'name',
       limit: take ?? 0,
       offset: offset ?? 0,
@@ -143,9 +153,16 @@ class PlaylistDBService {
         (index) => Playlist(id: maps[index]['id'], name: maps[index]['name']),
       ),
       offset ?? 0,
-      maps.length,
+      await _count(
+        db,
+        'SELECT COUNT(*) FROM ${DBService.tPlaylists} WHERE $where',
+        whereArgs,
+      ),
     );
   }
+
+  Future<int> _count(Database db, String sql, List<Object?> arguments) async =>
+      Sqflite.firstIntValue(await db.rawQuery(sql, arguments)) ?? 0;
 
   /// Adds [record] to [playlists] with given [fileName] of downloaded file.
   Future addRecord(Record record, List<dynamic> playlists) async {
@@ -351,7 +368,7 @@ class PlaylistDBService {
 
     if (shuffle) {
       final random = Random();
-      return records.elementAt(random.nextInt(records.length - 1));
+      return records.elementAt(random.nextInt(records.length));
     }
 
     final actualIndex = records.indexWhere(

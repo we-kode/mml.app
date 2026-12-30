@@ -63,7 +63,7 @@ class SettingsViewModel extends ChangeNotifier with InitOnce {
   final AppearanceService appearance = AppearanceService.getInstance();
 
   /// Cache manager for the app images.
-  final ImageCacheManager cacheManager = ImageCacheManager();
+  ImageCacheManager get cacheManager => ImageCacheManager();
 
   /// version of the running app.
   late String version;

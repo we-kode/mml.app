@@ -94,6 +94,10 @@ class ImportService {
       return List.empty();
     }
 
-    return notAvailable.map((e) => e.title!).toSet().toList();
+    return notAvailable
+        .map((e) => e.title ?? e.checksum)
+        .nonNulls
+        .toSet()
+        .toList();
   }
 }

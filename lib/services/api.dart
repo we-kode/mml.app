@@ -44,14 +44,22 @@ class ApiService {
 
   static const String _retriedKey = 'retried';
 
+  final Future<void> Function() _refreshToken;
+
   /// Private constructor of the service.
-  ApiService._() {
+  ApiService._()
+    : _refreshToken = (() => ClientService.getInstance().refreshToken()) {
     initDio(_dio, true);
   }
 
-  /// Creates a service, that sends its requests with the [adapter].
+  /// Creates a service, that sends its requests with the [adapter] and
+  /// refreshes the access token with [refreshToken].
   @visibleForTesting
-  ApiService.withAdapter(HttpClientAdapter adapter) {
+  ApiService.withAdapter(
+    HttpClientAdapter adapter, {
+    Future<void> Function()? refreshToken,
+  }) : _refreshToken =
+           refreshToken ?? (() => ClientService.getInstance().refreshToken()) {
     initDio(_dio, true);
     _dio.httpClientAdapter = adapter;
   }
@@ -203,7 +211,7 @@ class ApiService {
                 return handler.reject(e);
               }
 
-              await ClientService.getInstance().refreshToken();
+              await _refreshToken();
 
               var hasAccessToken = await _store.has(StorageKey.accessToken);
 
@@ -211,30 +219,11 @@ class ApiService {
                 return handler.reject(e);
               }
 
-              // Retry request with the new token.
-              var retryDio = Dio();
-              initDio(retryDio, true);
-
-              var options = Options(
-                method: requestOptions.method,
-                contentType: requestOptions.contentType,
-                headers: requestOptions.headers,
-                extra: requestOptions.extra,
-              );
-
+              // Retry the same request with the new token.
               try {
-                var retryResponse = await retryDio.request(
-                  requestOptions.path,
-                  cancelToken: requestOptions.cancelToken,
-                  onReceiveProgress: requestOptions.onReceiveProgress,
-                  options: options,
-                  data: requestOptions.data,
-                  queryParameters: requestOptions.queryParameters,
-                );
-
-                return handler.resolve(retryResponse);
-              } catch (e) {
-                return handler.reject(e as DioException);
+                return handler.resolve(await dio.fetch(requestOptions));
+              } on DioException catch (retryError) {
+                return handler.reject(retryError);
               }
             } else if (statusCode == HttpStatus.forbidden) {
               if (!silent) _messenger.showMessage(_messenger.forbidden);
