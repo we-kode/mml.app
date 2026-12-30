@@ -36,11 +36,17 @@ class ImageCacheManager extends CacheManager {
     return _instance!;
   }
 
-  /// Inits the cache manager with the limits from the secure storage or defaults.
+  /// Inits the cache manager with the limits from the secure storage or
+  /// defaults, if none are stored or can be read.
   static Future<void> init() async {
+    String? duration;
+    try {
+      duration = await _storage.get(StorageKey.cacheDuration);
+    } catch (_) {
+      // An unreadable storage must not prevent the start of the app.
+    }
     final staleDays =
-        int.tryParse(await _storage.get(StorageKey.cacheDuration) ?? "") ??
-        3650; // 10 years as default
+        int.tryParse(duration ?? "") ?? 3650; // 10 years as default
 
     _instance = ImageCacheManager._internal(
       maxNrOfCacheObjects: _maxObjects,

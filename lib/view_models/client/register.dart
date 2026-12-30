@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:mml_app/models/client/client_registration.dart';
@@ -28,6 +30,10 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
   /// [ClientService] that is used to register the client.
   final ClientService _clientService = ClientService.getInstance();
+
+  /// Whether the storage can not be read. It is kept until a new code is
+  /// scanned, because the registration may be readable on the next start.
+  bool _unreadable = false;
 
   /// Asks the server, whether the stored registration is valid.
   final Future<bool> Function() _isRegistered;
@@ -88,7 +94,7 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
   Future<bool> _initialize(BuildContext context) async {
     return Future<bool>.microtask(() async {
-      if (await _storage.has(StorageKey.accessToken)) {
+      if (await hasRegistration()) {
         unawaited(verifyRegistration());
         Future.microtask(() async {
           await afterRegistration();
@@ -105,6 +111,11 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
         deviceIdentifier = (await DeviceInfoPlugin().iosInfo).utsname.machine;
       }
 
+      if (_unreadable) {
+        state = RegistrationState.init;
+        return true;
+      }
+
       state = RegistrationState.rsa;
       Future.microtask(() async {
         await generateKeys();
@@ -112,6 +123,21 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
 
       return true;
     });
+  }
+
+  /// Returns whether a registration is stored. An unreadable storage of
+  /// android counts as none, but keeps its values until [register].
+  @visibleForTesting
+  Future<bool> hasRegistration() async {
+    try {
+      return await _storage.has(StorageKey.accessToken);
+    } on PlatformException {
+      if (defaultTargetPlatform != TargetPlatform.android) {
+        rethrow;
+      }
+      _unreadable = true;
+      return false;
+    }
   }
 
   /// Asks the server, whether the stored registration is still valid, without
@@ -138,12 +164,7 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
   /// Sets the [RegistrationState] to error if the keys can not be generated.
   Future generateKeys() async {
     try {
-      final keyPair = await Rsa.generate();
-
-      await _storage.set(StorageKey.rsaPrivate, keyPair.privateKey);
-      await _storage.set(StorageKey.rsaPublic, keyPair.publicKey);
-
-      await _storage.ensureCryptoKey();
+      await _storeKeys();
 
       state = RegistrationState.init;
     } catch (e) {
@@ -151,9 +172,18 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
     }
   }
 
+  Future<void> _storeKeys() async {
+    final keyPair = await Rsa.generate();
+
+    await _storage.set(StorageKey.rsaPrivate, keyPair.privateKey);
+    await _storage.set(StorageKey.rsaPublic, keyPair.publicKey);
+
+    await _storage.ensureCryptoKey();
+  }
+
   /// Continues the registration after an error with the failed step.
   Future retry() async {
-    if (await _storage.has(StorageKey.rsaPrivate)) {
+    if (_unreadable || await _storage.has(StorageKey.rsaPrivate)) {
       state = RegistrationState.scan;
       return;
     }
@@ -209,6 +239,12 @@ class RegisterViewModel extends ChangeNotifier with InitOnce {
     state = RegistrationState.register;
 
     try {
+      if (_unreadable) {
+        await _storage.reset();
+        await _storeKeys();
+        _unreadable = false;
+      }
+
       await _clientService.register(
         clientRegistration,
         "$firstName $lastName",

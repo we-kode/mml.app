@@ -1,7 +1,29 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_app/view_models/client/intro.dart';
 import 'package:mml_app/view_models/client/register.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('keeps the values of an unreadable storage', () async {
+    const channel = MethodChannel(
+      'plugins.it_nomads.com/flutter_secure_storage',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      throw PlatformException(code: 'Exception encountered');
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    expect(await RegisterViewModel().hasRegistration(), isFalse);
+    expect(await IntroViewModel().skipIntro(), isTrue);
+    expect(calls, everyElement('read'));
+  });
+
   test(
     'removes the registration, when the server does not know the client',
     () async {

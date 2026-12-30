@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:intl/intl_standalone.dart';
@@ -28,13 +29,24 @@ class IntroViewModel extends ChangeNotifier with InitOnce {
 
       _initApp(context);
 
-      if (await _storage.getFlag(StorageKey.skipIntro)) {
+      if (await skipIntro()) {
         _nextScreen();
         return false;
       }
 
       return true;
     });
+  }
+
+  /// Returns whether the intro was finished before. An unreadable storage was
+  /// used before, so its user already knows the intro.
+  @visibleForTesting
+  Future<bool> skipIntro() async {
+    try {
+      return await _storage.getFlag(StorageKey.skipIntro);
+    } on PlatformException {
+      return true;
+    }
   }
 
   /// Manages the user skip or done click event.
