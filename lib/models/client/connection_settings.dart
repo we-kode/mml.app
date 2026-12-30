@@ -13,8 +13,16 @@ class ConnectionSettings {
   /// Name of the server that handles the app requests.
   String serverName;
 
+  /// Signature of the server or null, if the server or the admin app does not
+  /// support it.
+  String? signature;
+
   /// Initializes the model.
-  ConnectionSettings({required this.apiKey, required this.serverName});
+  ConnectionSettings({
+    required this.apiKey,
+    required this.serverName,
+    this.signature,
+  });
 
   /// Converts a json object/map to the model.
   factory ConnectionSettings.fromJson(Map<String, dynamic> json) =>

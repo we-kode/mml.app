@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/common/check_animation.dart';
 import 'package:mml_app/components/common/error_animation.dart';
+import 'package:mml_app/components/dialogs/delete_dialog.dart';
+import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/view_models/client/server_connection.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/intro/qr_scanner.dart';
@@ -11,6 +13,21 @@ import 'package:provider/provider.dart';
 class ServerConnectionScreen extends StatelessWidget {
   /// Initializes the instance.
   const ServerConnectionScreen({super.key});
+
+  Future<bool> _confirm(
+    BuildContext context,
+    AppLocalizations locales,
+    String serverName,
+    bool isTrusted,
+  ) => showConfirmDialog(
+    context,
+    title: locales.updateConnectionSettingsTitle,
+    message: isTrusted
+        ? locales.changeServerConfirmation(serverName)
+        : locales.changeServerWarning(serverName),
+    action: locales.changeServer,
+    destructive: !isTrusted,
+  );
 
   /// Builds the screen.
   @override
@@ -33,7 +50,18 @@ class ServerConnectionScreen extends StatelessWidget {
                       title: vm.locales.updateConnectionSettingsTitle,
                       hint: vm.infoMessage,
                       backdrop: vm.state == UpdateState.scan
-                          ? QrScanner(onDetect: vm.updateConnectionSettings)
+                          ? QrScanner(
+                              onDetect: (barcode) =>
+                                  vm.updateConnectionSettings(
+                                    barcode,
+                                    (serverName, isTrusted) => _confirm(
+                                      context,
+                                      vm.locales,
+                                      serverName,
+                                      isTrusted,
+                                    ),
+                                  ),
+                            )
                           : null,
                       builder: (context, media) {
                         Widget square(Widget child) =>

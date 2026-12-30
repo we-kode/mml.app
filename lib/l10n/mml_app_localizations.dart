@@ -180,6 +180,66 @@ abstract class AppLocalizations {
   /// **'Gerät wurde erfolgreich registriert!'**
   String get registrationSuccess;
 
+  /// No description provided for @approvalTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf Freigabe'**
+  String get approvalTitle;
+
+  /// No description provided for @approvalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Gerät ist registriert. Ein Admin muss es noch freigeben, dann geht es hier automatisch weiter.'**
+  String get approvalHint;
+
+  /// No description provided for @approvalCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Gerät ist registriert. Zeig dem Admin diesen Code, damit er es freigeben kann. Danach geht es hier automatisch weiter.'**
+  String get approvalCodeHint;
+
+  /// No description provided for @approvalCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Code'**
+  String get approvalCode;
+
+  /// No description provided for @approvalOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung zum Server. Die App versucht es weiter.'**
+  String get approvalOffline;
+
+  /// No description provided for @approvalCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierung abbrechen'**
+  String get approvalCancel;
+
+  /// No description provided for @approvalCancelTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrierung abbrechen?'**
+  String get approvalCancelTitle;
+
+  /// No description provided for @approvalCancelHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Gerät wird wieder vom Server entfernt. Für eine neue Registrierung brauchst du einen neuen QR-Code.'**
+  String get approvalCancelHint;
+
+  /// No description provided for @approvalKeepWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter warten'**
+  String get approvalKeepWaiting;
+
+  /// No description provided for @registrationRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Registrierung wurde abgelehnt.'**
+  String get registrationRejected;
+
   /// No description provided for @registrationProgress.
   ///
   /// In de, this message translates to:
@@ -323,6 +383,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Einstellungen werden geändert...'**
   String get updateConnectionSettingsProgress;
+
+  /// No description provided for @changeServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get changeServer;
+
+  /// No description provided for @changeServerConfirmation.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit dem Server {serverName} verbinden?'**
+  String changeServerConfirmation(String serverName);
+
+  /// No description provided for @changeServerWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser QR-Code stammt nicht nachweislich von deinem Server. Er führt zu {serverName}. Verbinde dich nur, wenn du ihn direkt von deinem Admin bekommen hast und die Adresse stimmt. Ein fremder Server könnte sich sonst als dein Gerät ausgeben.'**
+  String changeServerWarning(String serverName);
 
   /// No description provided for @introTitleRegister.
   ///

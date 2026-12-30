@@ -27,6 +27,16 @@
   "registrationScan": "Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.",
   "registrationError": "Beim Registrieren ist ein Fehler aufgetreten. Versuch es erneut.",
   "registrationSuccess": "Gerät wurde erfolgreich registriert!",
+  "approvalTitle": "Warte auf Freigabe",
+  "approvalHint": "Dein Gerät ist registriert. Ein Admin muss es noch freigeben, dann geht es hier automatisch weiter.",
+  "approvalCodeHint": "Dein Gerät ist registriert. Zeig dem Admin diesen Code, damit er es freigeben kann. Danach geht es hier automatisch weiter.",
+  "approvalCode": "Dein Code",
+  "approvalOffline": "Keine Verbindung zum Server. Die App versucht es weiter.",
+  "approvalCancel": "Registrierung abbrechen",
+  "approvalCancelTitle": "Registrierung abbrechen?",
+  "approvalCancelHint": "Dein Gerät wird wieder vom Server entfernt. Für eine neue Registrierung brauchst du einen neuen QR-Code.",
+  "approvalKeepWaiting": "Weiter warten",
+  "registrationRejected": "Die Registrierung wurde abgelehnt.",
   "registrationProgress": "Gerät wird registriert...",
   "registrationEnterName": "Gib deinen Namen ein, um dich zu registrieren.",
   "registrationRSA": "Sicherheitsschlüssel wird generiert. Das kann einen Augenblick dauern.",
@@ -51,6 +61,23 @@
   "updateConnectionSettingsError": "Bei der Änderung ist ein Fehler aufgetreten. Versuch es erneut.",
   "updateConnectionSettingsSuccess": "Einstellungen wurden erfolgreich geändert!",
   "updateConnectionSettingsProgress": "Einstellungen werden geändert...",
+  "changeServer": "Verbinden",
+  "changeServerConfirmation": "Mit dem Server {serverName} verbinden?",
+  "@changeServerConfirmation": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
+  "changeServerWarning": "Dieser QR-Code stammt nicht nachweislich von deinem Server. Er führt zu {serverName}. Verbinde dich nur, wenn du ihn direkt von deinem Admin bekommen hast und die Adresse stimmt. Ein fremder Server könnte sich sonst als dein Gerät ausgeben.",
+  "@changeServerWarning": {
+    "placeholders": {
+      "serverName": {
+        "type": "String"
+      }
+    }
+  },
   "introTitleRegister": "Registrieren",
   "introTextRegister": "Scanne den QR-Code in der Administration, um dein Gerät zu registrieren.",
   "introTitleRecords": "Entdecken und hören",

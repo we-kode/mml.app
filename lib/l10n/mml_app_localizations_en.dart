@@ -56,6 +56,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationSuccess => 'Device has been successfully registered!';
 
   @override
+  String get approvalTitle => 'Waiting for approval';
+
+  @override
+  String get approvalHint =>
+      'Your device is registered. An admin still has to approve it, then the app continues by itself.';
+
+  @override
+  String get approvalCodeHint =>
+      'Your device is registered. Show this code to the admin to get it approved. Then the app continues by itself.';
+
+  @override
+  String get approvalCode => 'Your code';
+
+  @override
+  String get approvalOffline =>
+      'No connection to the server. The app keeps trying.';
+
+  @override
+  String get approvalCancel => 'Cancel registration';
+
+  @override
+  String get approvalCancelTitle => 'Cancel registration?';
+
+  @override
+  String get approvalCancelHint =>
+      'Your device is removed from the server again. You need a new QR code for another registration.';
+
+  @override
+  String get approvalKeepWaiting => 'Keep waiting';
+
+  @override
+  String get registrationRejected => 'The registration was rejected.';
+
+  @override
   String get registrationProgress => 'Device registration is running...';
 
   @override
@@ -132,6 +166,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateConnectionSettingsProgress => 'Changing settings...';
+
+  @override
+  String get changeServer => 'Connect';
+
+  @override
+  String changeServerConfirmation(String serverName) {
+    return 'Connect to the server $serverName?';
+  }
+
+  @override
+  String changeServerWarning(String serverName) {
+    return 'This QR code is not proven to come from your server. It leads to $serverName. Only connect if you got it directly from your admin and the address is correct. Otherwise a foreign server could pretend to be your device.';
+  }
 
   @override
   String get introTitleRegister => 'Register';

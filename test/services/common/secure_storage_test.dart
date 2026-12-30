@@ -82,10 +82,12 @@ void main() {
         'rsaPrivate',
         'rsaPublic',
         'serverName',
+        'connectionKey',
         'crypto',
         'hiddenGroups',
         'clientName',
         'privacyConsent',
+        'awaitingApproval',
       ]),
     );
   });
