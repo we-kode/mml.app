@@ -64,7 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           load: () => vm.init(context),
           builder: (context, _) {
             return ListenableBuilder(
-              listenable: Listenable.merge([vm, vm.appearance]),
+              listenable: vm.changes,
               builder: (context, _) => LayoutBuilder(
                 builder: (context, constraints) =>
                     constraints.maxWidth >= WkdBreakpoint.expanded

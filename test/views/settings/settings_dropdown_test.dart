@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/lib_color_schemes.g.dart';
 import 'package:mml_app/theme/wkd_theme.dart';
-import 'package:mml_app/view_models/settings/settings.dart';
+import 'package:mml_app/components/settings/settings_style.dart';
 
 void main() {
   testWidgets(
@@ -18,7 +18,7 @@ void main() {
               children: [
                 SegmentedButton<int>(
                   key: const Key('mode'),
-                  style: SettingsViewModel.modeButtonStyle,
+                  style: SettingsStyle.modeButtonStyle,
                   segments: const [
                     ButtonSegment(value: 0, icon: Icon(Icons.add)),
                     ButtonSegment(value: 1, icon: Icon(Icons.add)),
@@ -27,8 +27,8 @@ void main() {
                 ),
                 DropdownMenu<int>(
                   key: const Key('dropdown'),
-                  width: SettingsViewModel.dropdownWidth,
-                  inputDecorationTheme: SettingsViewModel.dropdownDecoration(
+                  width: SettingsStyle.dropdownWidth,
+                  inputDecorationTheme: SettingsStyle.dropdownDecoration(
                     wkdTheme(lightColorScheme, lightStatusColors),
                   ),
                   leadingIcon: const Icon(Icons.circle),
@@ -48,12 +48,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester.getSize(find.byKey(const Key('dropdown'))).height,
-          SettingsViewModel.controlHeight,
+          SettingsStyle.controlHeight,
           reason: platform.name,
         );
         expect(
           tester.getSize(find.byKey(const Key('mode'))).height,
-          SettingsViewModel.controlHeight,
+          SettingsStyle.controlHeight,
           reason: platform.name,
         );
         // The segments fill the whole height, so the selected one is filled.
@@ -65,7 +65,7 @@ void main() {
         )) {
           expect(
             tester.getSize(find.byWidget(segment)).height,
-            SettingsViewModel.controlHeight,
+            SettingsStyle.controlHeight,
             reason: platform.name,
           );
         }

@@ -44,7 +44,7 @@ class SettingsSectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.read<SettingsViewModel>();
     return ListenableBuilder(
-      listenable: Listenable.merge([vm, vm.appearance]),
+      listenable: vm.changes,
       builder: (context, _) => ListView(
         children: [
           for (final entry in settingsEntries(context, vm, section)) entry.tile,

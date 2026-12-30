@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/settings/record_settings.dart';
 import 'package:mml_app/components/common/empty_state.dart';
 import 'package:mml_app/arguments/navigation_arguments.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
@@ -36,9 +37,9 @@ class HiddenGroupsScreen extends StatefulWidget {
 
   /// Opens the page with the groups of the [vm] in the navigator of the
   /// [context], with a back button and a search in the app bar.
-  static Future<void> open(BuildContext context, SettingsViewModel vm) {
+  static Future<void> open(BuildContext context, RecordSettingsViewModel vm) {
     final bar = FilterAppBar(
-      title: vm.locales.visibleGroups,
+      title: AppLocalizations.of(context)!.visibleGroups,
       titleOf: (locales) => locales.visibleGroups,
       enableBack: true,
       enableFilter: true,

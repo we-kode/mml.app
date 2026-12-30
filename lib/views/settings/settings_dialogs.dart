@@ -26,7 +26,7 @@ abstract final class SettingsDialogs {
       context,
       message: vm.locales.cacheRemoveConfirmation,
     )) {
-      await vm.clearCache();
+      await vm.cache.clear();
     }
   }
 

@@ -18,6 +18,8 @@ Requests go through `ApiService.get/post/put/delete` with `silent` and `retry`. 
 
 Services do not open views: `PlayerService.fullPlayerRequests` asks the `MiniPlayerSlot` to open the full player, and `ImportService` gets the download as function. `MMLAudioHandler` plays, `PlaybackControls` builds the controls of the notification, and `MediaBrowsing` serves the browsing of the system, e.g. Android Auto.
 
+View models do not keep a `BuildContext`: saving returns whether it succeeded and the view closes, methods, which open something, take the context as parameter. Each section of the settings has a file in `views/settings/sections`, the larger ones also a `SettingsSectionViewModel`.
+
 ## Local commands
 
 ```bash
