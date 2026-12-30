@@ -63,6 +63,9 @@ class MessengerService {
   /// Translated string for automatic logout.
   String get reRegister => _locales.reRegister;
 
+  /// Message, when an admin rejected the new registration.
+  String get registrationRejected => _locales.registrationRejected;
+
   /// Translated string for server not reachable.
   String get notReachable => _locales.notReachable;
 

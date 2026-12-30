@@ -22,6 +22,9 @@ enum StorageKey {
   /// Name of the server.
   serverName('serverName', token: true),
 
+  /// Public key, with which the server signs its connection settings.
+  connectionKey('connectionKey', token: true),
+
   /// Whether the intro is skipped.
   skipIntro('skipIntro'),
 
@@ -98,6 +101,9 @@ enum StorageKey {
 
   /// Answer of the user to the privacy consent as json object.
   privacyConsent('privacyConsent', token: true),
+
+  /// Whether an admin still has to approve the new registration.
+  awaitingApproval('awaitingApproval', token: true),
 
   /// Whether finished plays are reported to the anonymous statistics.
   shareStatistics('shareStatistics');

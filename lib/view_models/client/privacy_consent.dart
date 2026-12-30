@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/client/privacy_choices.dart';
+import 'package:mml_app/services/client/client.dart';
 import 'package:mml_app/services/client/privacy_consent.dart';
-import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
-import 'package:mml_app/view_models/main/main.dart';
 
 /// View model of the privacy consent, which the user answers before the app
 /// opens.
@@ -29,11 +28,7 @@ class PrivacyConsentViewModel extends ChangeNotifier with InitOnce {
     Future<void> Function(PrivacyChoices choices)? answer,
     Future<void> Function()? open,
   }) : _answer = answer ?? PrivacyConsentService.getInstance().answer,
-       _open =
-           open ??
-           (() => RouterService.getInstance().pushReplacementNamed(
-             MainViewModel.route,
-           ));
+       _open = open ?? ClientService.getInstance().openApp;
 
   /// Shows the single options or returns to the overview.
   void customize(bool value) {

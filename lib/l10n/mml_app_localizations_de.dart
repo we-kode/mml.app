@@ -57,6 +57,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get registrationSuccess => 'Gerät wurde erfolgreich registriert!';
 
   @override
+  String get approvalTitle => 'Warte auf Freigabe';
+
+  @override
+  String get approvalHint =>
+      'Dein Gerät ist registriert. Ein Admin muss es noch freigeben, dann geht es hier automatisch weiter.';
+
+  @override
+  String get approvalCodeHint =>
+      'Dein Gerät ist registriert. Zeig dem Admin diesen Code, damit er es freigeben kann. Danach geht es hier automatisch weiter.';
+
+  @override
+  String get approvalCode => 'Dein Code';
+
+  @override
+  String get approvalOffline =>
+      'Keine Verbindung zum Server. Die App versucht es weiter.';
+
+  @override
+  String get approvalCancel => 'Registrierung abbrechen';
+
+  @override
+  String get approvalCancelTitle => 'Registrierung abbrechen?';
+
+  @override
+  String get approvalCancelHint =>
+      'Dein Gerät wird wieder vom Server entfernt. Für eine neue Registrierung brauchst du einen neuen QR-Code.';
+
+  @override
+  String get approvalKeepWaiting => 'Weiter warten';
+
+  @override
+  String get registrationRejected => 'Die Registrierung wurde abgelehnt.';
+
+  @override
   String get registrationProgress => 'Gerät wird registriert...';
 
   @override
@@ -135,6 +169,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get updateConnectionSettingsProgress =>
       'Einstellungen werden geändert...';
+
+  @override
+  String get changeServer => 'Verbinden';
+
+  @override
+  String changeServerConfirmation(String serverName) {
+    return 'Mit dem Server $serverName verbinden?';
+  }
+
+  @override
+  String changeServerWarning(String serverName) {
+    return 'Dieser QR-Code stammt nicht nachweislich von deinem Server. Er führt zu $serverName. Verbinde dich nur, wenn du ihn direkt von deinem Admin bekommen hast und die Adresse stimmt. Ein fremder Server könnte sich sonst als dein Gerät ausgeben.';
+  }
 
   @override
   String get introTitleRegister => 'Registrieren';

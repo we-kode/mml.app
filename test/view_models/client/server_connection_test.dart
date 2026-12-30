@@ -1,7 +1,12 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/models/client/connection_settings.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 import 'package:mml_app/view_models/client/server_connection.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -82,6 +87,35 @@ void main() {
       findsOne,
     );
     expect(runs, 1);
+  });
+
+  test('asks before a foreign server receives anything', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    FlutterSecureStorage.setMockInitialValues({
+      StorageKey.serverName.key: 'real.example.com',
+      StorageKey.appKey.key: 'appKey',
+    });
+    final vm = ServerConnectionViewModel()..state = UpdateState.scan;
+    final asked = <(String, bool)>[];
+
+    await vm.updateConnectionSettings(
+      Barcode(
+        rawValue: ConnectionSettings(
+          apiKey: 'x',
+          serverName: 'evil.example.com',
+        ).toString(),
+      ),
+      (serverName, isTrusted) async {
+        asked.add((serverName, isTrusted));
+        return false;
+      },
+    );
+
+    expect(asked, [('evil.example.com', false)]);
+    expect(vm.state, UpdateState.scan);
+    final storage = SecureStorageService.getInstance();
+    expect(await storage.get(StorageKey.serverName), 'real.example.com');
+    expect(await storage.get(StorageKey.appKey), 'appKey');
   });
 
   testWidgets('init returns the first result on repeated calls', (

@@ -4,6 +4,7 @@ import 'package:mml_app/models/client/connection_settings.dart';
 import 'package:mml_app/services/client/client.dart';
 import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/util/connection_signature.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:mml_app/types/common/storage_key.dart';
 
@@ -20,7 +21,11 @@ class ServerConnectionViewModel extends ChangeNotifier with InitOnce {
 
   /// [ClientService] that is used to check the new connection settings the
   /// client.
-  final ClientService _clientService = ClientService.getInstance();
+  final ClientService _clientService;
+
+  /// Initializes the view model. The [clientService] can be replaced in tests.
+  ServerConnectionViewModel({ClientService? clientService})
+    : _clientService = clientService ?? ClientService.getInstance();
 
   /// Initializes the update connection settings screen. Repeated calls return
   /// the first result.
@@ -59,31 +64,42 @@ class ServerConnectionViewModel extends ChangeNotifier with InitOnce {
     return _state;
   }
 
-  /// Tries to update the server connection settings if a new [barcode] gets
-  /// scanned.
-  void updateConnectionSettings(Barcode barcode) async {
-    if (barcode.rawValue == null) {
+  /// Changes the server to the one of the scanned [barcode], after the user
+  /// confirmed it with [confirm]. It is called with the new server name and
+  /// whether the code is signed by the current server.
+  Future<void> updateConnectionSettings(
+    Barcode barcode,
+    Future<bool> Function(String serverName, bool isTrusted) confirm,
+  ) async {
+    if (barcode.rawValue == null || state != UpdateState.scan) {
       return;
     }
 
     state = UpdateState.update;
 
-    ConnectionSettings? connectionSettings = ConnectionSettings.fromString(
-      barcode.rawValue!,
-    );
-
-    if (connectionSettings == null) {
+    final settings = ConnectionSettings.fromString(barcode.rawValue!);
+    if (settings == null) {
       state = UpdateState.error;
       return;
     }
 
     try {
-      await _storage.set(StorageKey.appKey, connectionSettings.apiKey);
-      await _storage.set(StorageKey.serverName, connectionSettings.serverName);
-      var isRegistered = await _clientService.isClientRegistered(
-        handleErrors: false,
+      final isTrusted = ConnectionSignature.isValid(
+        settings,
+        await _storage.get(StorageKey.connectionKey),
       );
-      state = isRegistered ? UpdateState.success : UpdateState.error;
+      if (!await confirm(settings.serverName, isTrusted)) {
+        state = UpdateState.scan;
+        return;
+      }
+
+      state =
+          await _clientService.changeServer(
+            settings.serverName,
+            settings.apiKey,
+          )
+          ? UpdateState.success
+          : UpdateState.error;
     } catch (e) {
       state = UpdateState.error;
     }

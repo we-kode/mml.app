@@ -3,15 +3,20 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/client/client_approval.dart';
 import 'package:mml_app/models/client/client_registration.dart';
 import 'package:mml_app/services/common/api.dart';
 import 'package:mml_app/services/db/db.dart';
 import 'package:mml_app/services/common/file.dart';
 import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/services/common/router.dart';
+import 'package:mml_app/view_models/client/privacy_consent.dart';
+import 'package:mml_app/services/client/privacy_consent.dart';
 import 'package:mml_app/services/common/secure_storage.dart';
 import 'package:mml_app/util/rsa.dart';
+import 'package:mml_app/view_models/client/approval.dart';
 import 'package:mml_app/view_models/client/register.dart';
+import 'package:mml_app/view_models/main/main.dart';
 import 'package:mml_app/types/common/storage_key.dart';
 
 /// Service that handles the client data of the server.
@@ -95,6 +100,7 @@ class ClientService {
             .replaceAll('\n', ''),
         'displayName': name,
         'deviceIdentifier': deviceIdentifier,
+        'showsCode': true,
       },
     );
 
@@ -105,9 +111,52 @@ class ClientService {
         response.data?['clientSecret'],
       );
       await _storage.set(StorageKey.clientName, name);
+      await _storage.setFlag(StorageKey.awaitingApproval, true);
 
       await refreshToken();
+      try {
+        await loadApproval();
+      } on DioException {
+        // The waiting screen asks again.
+      }
     }
+  }
+
+  /// Asks the server, whether an admin approved the registration. Forgets,
+  /// that the approval is awaited, as soon as it is approved.
+  Future<ClientApproval> loadApproval() async {
+    await ensureToken();
+    final dio = Dio();
+    _apiService.initDio(dio, false);
+    if (_moveAdapter != null) {
+      dio.httpClientAdapter = _moveAdapter;
+    }
+
+    final approval = ClientApproval.fromJson(
+      (await dio.get('/v2.0/identity/client/')).data,
+    );
+    if (approval.isRegistered && approval.isApproved) {
+      await _storage.delete(StorageKey.awaitingApproval);
+    }
+    return approval;
+  }
+
+  /// Opens the next screen of a registered client, see [nextRoute].
+  Future<void> openApp() async =>
+      RouterService.getInstance().pushReplacementNamed(await nextRoute());
+
+  /// Returns the route of the waiting screen, until an admin approved the
+  /// registration, then of the privacy consent, until the user answered it,
+  /// and then of the records.
+  @visibleForTesting
+  Future<String> nextRoute() async {
+    if (await _storage.getFlag(StorageKey.awaitingApproval)) {
+      return ApprovalViewModel.route;
+    }
+
+    return await PrivacyConsentService.getInstance().isAnswered()
+        ? MainViewModel.route
+        : PrivacyConsentViewModel.route;
   }
 
   /// Tries to remove the registration of the current client.
@@ -155,7 +204,8 @@ class ClientService {
   /// Returns a boolean that indicates whether the client is registered.
   ///
   /// Moves the client in the background with [moveServer], if the server
-  /// announces another server name.
+  /// announces another server name, and stores the key, with which the server
+  /// signs its connection settings.
   Future<bool> isClientRegistered({bool handleErrors = true}) async {
     Response response;
 
@@ -171,6 +221,12 @@ class ClientService {
       }
 
       response = await dio.get('/v2.0$url');
+    }
+
+    final connectionKey = response.data['connectionKey'];
+    if (connectionKey is String &&
+        connectionKey != await _storage.get(StorageKey.connectionKey)) {
+      await _storage.set(StorageKey.connectionKey, connectionKey);
     }
 
     final serverName = response.data['serverName'];
@@ -202,33 +258,10 @@ class ClientService {
 
     try {
       final appKey = await _storage.get(StorageKey.appKey);
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://$serverName/api/',
-          connectTimeout: ApiService.connectTimeout,
-          sendTimeout: ApiService.transferTimeout,
-          receiveTimeout: ApiService.transferTimeout,
-          headers: {'App-Key': ?appKey},
-        ),
-      );
-      if (_moveAdapter != null) {
-        dio.httpClientAdapter = _moveAdapter;
-      }
-
-      final token = (await _requestToken(dio)).data?['access_token'];
-      if (token is! String || token.isEmpty) {
-        return;
-      }
-
-      final response = await dio.get(
-        '/v2.0/identity/client/',
-        options: Options(headers: {'Authorization': 'Bearer $token'}),
-      );
-      final data = response.data;
-      if (data is! Map ||
-          data['registered'] != true ||
-          data['serverName'] is! String ||
-          !_isSameServer(data['serverName'], serverName)) {
+      final (token, announced) = await _signIn(serverName, appKey);
+      if (token == null ||
+          announced is! String ||
+          !_isSameServer(announced, serverName)) {
         return;
       }
 
@@ -248,6 +281,72 @@ class ClientService {
     }
   }
 
+  /// Changes the server to [serverName] with the [appKey] and returns whether
+  /// it was changed.
+  ///
+  /// The current connection is kept, if the client is not registered on the
+  /// new server or on any error. The new server never receives the current
+  /// access token.
+  Future<bool> changeServer(String serverName, String appKey) async {
+    final uri = Uri.tryParse('https://$serverName');
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return false;
+    }
+
+    try {
+      final (token, _) = await _signIn(serverName, appKey);
+      if (token == null) {
+        return false;
+      }
+
+      // The secure storage must not be written concurrently.
+      await _move;
+      await _refresh?.catchError((_) {});
+      await _storage.set(StorageKey.accessToken, token);
+      await _storage.set(StorageKey.appKey, appKey);
+      await _storage.set(StorageKey.serverName, serverName);
+      accessTokenExpiresAt = null;
+      return true;
+    } on DioException {
+      return false;
+    }
+  }
+
+  /// Signs in on the server [serverName] without storing anything. Returns the
+  /// access token, or null if the client is not registered there, and the
+  /// server name the server announces.
+  Future<(String?, Object?)> _signIn(String serverName, String? appKey) async {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: 'https://$serverName/api/',
+        connectTimeout: ApiService.connectTimeout,
+        sendTimeout: ApiService.transferTimeout,
+        receiveTimeout: ApiService.transferTimeout,
+        headers: {'App-Key': ?appKey},
+      ),
+    );
+    if (_moveAdapter != null) {
+      dio.httpClientAdapter = _moveAdapter;
+    }
+
+    final token = (await _requestToken(dio)).data?['access_token'];
+    if (token is! String || token.isEmpty) {
+      return (null, null);
+    }
+
+    final data = (await dio.get(
+      '/v2.0/identity/client/',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    )).data;
+    return data is Map && data['registered'] == true
+        ? (token, data['serverName'])
+        : (null, null);
+  }
+
   bool _isSameServer(String a, String b) => a.toLowerCase() == b.toLowerCase();
 
   bool _isServerName(String value) {
@@ -262,6 +361,36 @@ class ClientService {
   }
 
   Future<Response<Map>> _requestToken(Dio dio) async {
+    try {
+      return await _sendTokenRequest(dio, await _loadNonce(dio));
+    } on DioException catch (e) {
+      // The nonce expired or the server was restarted in between.
+      final data = e.response?.data;
+      if (data is Map && data['error'] == 'invalid_nonce') {
+        return _sendTokenRequest(dio, await _loadNonce(dio));
+      }
+      rethrow;
+    }
+  }
+
+  /// Loads a nonce to sign, so the request can not be sent again by others.
+  /// Returns null, if the server does not support it.
+  Future<String?> _loadNonce(Dio dio) async {
+    try {
+      final data = (await dio.get('/v2.0/identity/client/nonce')).data;
+      return data is Map ? data['nonce'] as String? : null;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == null ||
+          status == HttpStatus.tooManyRequests ||
+          status >= HttpStatus.internalServerError) {
+        rethrow;
+      }
+      return null;
+    }
+  }
+
+  Future<Response<Map>> _sendTokenRequest(Dio dio, String? nonce) async {
     var clientId = await _storage.get(StorageKey.clientId);
     var clientSecret = await _storage.get(StorageKey.clientSecret);
     var rsaPrivate = await _storage.get(StorageKey.rsaPrivate);
@@ -270,9 +399,10 @@ class ClientService {
       'grant_type': 'client_credentials',
       'client_id': clientId,
       'client_secret': clientSecret,
+      'client_nonce': ?nonce,
     };
     data['code_challenge'] = await _sign(
-      '{"grant_type":"client_credentials","client_id":"$clientId","client_secret":"$clientSecret"}',
+      '{"grant_type":"client_credentials","client_id":"$clientId","client_secret":"$clientSecret"${nonce == null ? '' : ',"client_nonce":"$nonce"'}}',
       rsaPrivate ?? '',
     );
 

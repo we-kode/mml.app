@@ -55,6 +55,40 @@ class AppLocalizationsUk extends AppLocalizations {
   String get registrationSuccess => 'Пристрій успішно зареєстровано!';
 
   @override
+  String get approvalTitle => 'Очікування підтвердження';
+
+  @override
+  String get approvalHint =>
+      'Ваш пристрій зареєстровано. Адміністратор ще має його підтвердити, після цього застосунок продовжить роботу автоматично.';
+
+  @override
+  String get approvalCodeHint =>
+      'Ваш пристрій зареєстровано. Покажіть цей код адміністратору, щоб він підтвердив пристрій. Після цього застосунок продовжить роботу автоматично.';
+
+  @override
+  String get approvalCode => 'Ваш код';
+
+  @override
+  String get approvalOffline =>
+      'Немає зв’язку із сервером. Застосунок продовжує спроби.';
+
+  @override
+  String get approvalCancel => 'Скасувати реєстрацію';
+
+  @override
+  String get approvalCancelTitle => 'Скасувати реєстрацію?';
+
+  @override
+  String get approvalCancelHint =>
+      'Ваш пристрій буде знову видалено із сервера. Для нової реєстрації потрібен новий QR-код.';
+
+  @override
+  String get approvalKeepWaiting => 'Чекати далі';
+
+  @override
+  String get registrationRejected => 'Реєстрацію відхилено.';
+
+  @override
   String get registrationProgress => 'Триває реєстрація пристрою...';
 
   @override
@@ -130,6 +164,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get updateConnectionSettingsProgress => 'Налаштування змінюються...';
+
+  @override
+  String get changeServer => 'Підключитися';
+
+  @override
+  String changeServerConfirmation(String serverName) {
+    return 'Підключитися до сервера $serverName?';
+  }
+
+  @override
+  String changeServerWarning(String serverName) {
+    return 'Не підтверджено, що цей QR-код створено вашим сервером. Він веде на $serverName. Підключайтеся, лише якщо ви отримали його особисто від адміністратора і адреса правильна. Інакше чужий сервер зможе видати себе за ваш пристрій.';
+  }
 
   @override
   String get introTitleRegister => 'Реєстрація';

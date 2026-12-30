@@ -56,6 +56,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get registrationSuccess => 'Устройство успешно зарегистрировано!';
 
   @override
+  String get approvalTitle => 'Ожидание подтверждения';
+
+  @override
+  String get approvalHint =>
+      'Ваше устройство зарегистрировано. Администратор должен его подтвердить, затем приложение продолжит работу автоматически.';
+
+  @override
+  String get approvalCodeHint =>
+      'Ваше устройство зарегистрировано. Покажите этот код администратору, чтобы он подтвердил устройство. Затем приложение продолжит работу автоматически.';
+
+  @override
+  String get approvalCode => 'Ваш код';
+
+  @override
+  String get approvalOffline =>
+      'Нет связи с сервером. Приложение продолжает попытки.';
+
+  @override
+  String get approvalCancel => 'Отменить регистрацию';
+
+  @override
+  String get approvalCancelTitle => 'Отменить регистрацию?';
+
+  @override
+  String get approvalCancelHint =>
+      'Ваше устройство будет снова удалено с сервера. Для новой регистрации понадобится новый QR-код.';
+
+  @override
+  String get approvalKeepWaiting => 'Ждать дальше';
+
+  @override
+  String get registrationRejected => 'Регистрация отклонена.';
+
+  @override
   String get registrationProgress => 'Регистрация устройства...';
 
   @override
@@ -133,6 +167,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateConnectionSettingsProgress => 'Смена настроек...';
+
+  @override
+  String get changeServer => 'Подключиться';
+
+  @override
+  String changeServerConfirmation(String serverName) {
+    return 'Подключиться к серверу $serverName?';
+  }
+
+  @override
+  String changeServerWarning(String serverName) {
+    return 'Не подтверждено, что этот QR-код создан вашим сервером. Он ведёт на $serverName. Подключайтесь, только если вы получили его лично от администратора и адрес верен. Иначе чужой сервер сможет выдать себя за ваше устройство.';
+  }
 
   @override
   String get introTitleRegister => 'Регистрироваться';
