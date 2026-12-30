@@ -162,13 +162,10 @@ class PlaybackStatisticsService {
   }
 
   static Future<void> _sendToServer(List<PlayReport> plays) async {
-    await ApiService.getInstance().request(
+    await ApiService.getInstance().post(
       '/media/statistics/report',
       data: [for (final play in plays) play.toJson()],
-      options: Options(
-        method: 'POST',
-        extra: {ApiService.silentErrorsKey: true},
-      ),
+      silent: true,
     );
   }
 }

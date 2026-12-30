@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:mml_app/view_models/common/disposable_notifier.dart';
 import 'package:mml_app/models/share/share_link_info.dart';
 import 'package:mml_app/services/share/share.dart';
 
 /// View model of the page with the active share links of the user.
-class ShareLinksViewModel extends ChangeNotifier {
+class ShareLinksViewModel extends ChangeNotifier with DisposableNotifier {
   final ShareService _service;
-  bool _disposed = false;
 
   /// The active links.
   List<ShareLinkInfo> links = [];
@@ -23,18 +23,10 @@ class ShareLinksViewModel extends ChangeNotifier {
     try {
       await _service.deleteLink(link.id);
       links.remove(link);
-      if (!_disposed) {
-        notifyListeners();
-      }
+      notifyListeners();
       await _service.rememberLinks(links.isNotEmpty);
     } catch (_) {
       // Errors are shown by the api service.
     }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }

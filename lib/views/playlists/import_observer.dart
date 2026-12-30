@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/common/foreground_observer_state.dart';
 import 'package:mml_app/view_models/playlists/import.dart';
 import 'package:mml_app/views/playlists/not_downloaded.dart';
 
@@ -11,32 +12,12 @@ class ImportObserver extends StatefulWidget {
 }
 
 /// State of the [ImportObserver].
-class ImportObserverState extends State<ImportObserver>
-    with WidgetsBindingObserver {
+class ImportObserverState extends ForegroundObserverState<ImportObserver> {
   final ImportViewModel _vm = ImportViewModel();
 
-  @override
-  void initState() {
-    super.initState();
-    getOpenFileUrl();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    WidgetsBinding.instance.removeObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      getOpenFileUrl();
-    }
-  }
-
   /// Imports the file the app was opened with.
-  Future<void> getOpenFileUrl() async {
+  @override
+  Future<void> onForeground() async {
     final content = await _vm.openedFile();
     if (content == null || !mounted) {
       return;
@@ -52,10 +33,5 @@ class ImportObserverState extends State<ImportObserver>
       context: context,
       builder: (context) => NotDownloadedDialog(records: notDownloaded),
     );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
   }
 }

@@ -40,13 +40,7 @@ class GroupVisibilityService {
   Future<List<ClientGroup>> groups() async {
     final Response response;
     try {
-      response = await _api.request(
-        '/media/group/mine',
-        options: Options(
-          method: 'GET',
-          extra: {ApiService.silentErrorsKey: true},
-        ),
-      );
+      response = await _api.get('/media/group/mine', silent: true);
     } on DioException catch (e) {
       if (e.isNotFound) {
         return [];

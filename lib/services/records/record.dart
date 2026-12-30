@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:mml_app/models/common/model_list.dart';
 import 'package:mml_app/models/records/id3_tag_filter.dart';
 import 'package:mml_app/models/records/record.dart';
@@ -53,13 +52,7 @@ class RecordService {
   ///
   /// Returns the [Record] instance or null if the record was not found.
   Future<Record> getRecord(String id, {bool silent = false}) async {
-    var response = await _apiService.request(
-      '/media/record/$id',
-      options: Options(
-        method: 'GET',
-        extra: {ApiService.silentErrorsKey: silent},
-      ),
-    );
+    var response = await _apiService.get('/media/record/$id', silent: silent);
 
     return Record.fromJson(response.data);
   }
@@ -70,14 +63,11 @@ class RecordService {
     List<String> checksums, {
     bool silent = false,
   }) async {
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/media/record/check',
       data: checksums,
-      options: Options(
-        method: 'POST',
-        contentType: Headers.jsonContentType,
-        extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: silent},
-      ),
+      silent: silent,
+      retry: true,
     );
 
     return ModelList(

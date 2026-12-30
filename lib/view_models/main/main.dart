@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/common/disposable_notifier.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
@@ -22,7 +23,7 @@ import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model for the main screen.
 class MainViewModel extends ChangeNotifier
-    with InitOnce, WidgetsBindingObserver {
+    with DisposableNotifier, InitOnce, WidgetsBindingObserver {
   /// Route of the main screen.
   static const String route = '/main';
 
@@ -53,8 +54,6 @@ class MainViewModel extends ChangeNotifier
   String _initials = '';
 
   Timer? _retry;
-
-  bool _disposed = false;
 
   /// Initializes the view model. The livestream functions and the loading
   /// of the name can be replaced in tests.
@@ -161,7 +160,7 @@ class MainViewModel extends ChangeNotifier
   Future<void> _loadInitials() async {
     try {
       final initials = ProfileTile.initials(await _loadName() ?? '');
-      if (!_disposed && initials != _initials) {
+      if (initials != _initials) {
         _initials = initials;
         notifyListeners();
       }
@@ -177,7 +176,7 @@ class MainViewModel extends ChangeNotifier
     _retry?.cancel();
     _retry = null;
     final available = await _checkLivestreams();
-    if (_disposed) {
+    if (disposed) {
       return;
     }
 
@@ -210,7 +209,6 @@ class MainViewModel extends ChangeNotifier
 
   @override
   void dispose() {
-    _disposed = true;
     _retry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -243,11 +241,7 @@ class MainViewModel extends ChangeNotifier
   set selectedRoute(String? route) {
     _selectedRoute = route ?? '';
 
-    Future.microtask(() {
-      if (!_disposed) {
-        notifyListeners();
-      }
-    });
+    Future.microtask(notifyListeners);
   }
 
   /// Returns index of the actual selected page.

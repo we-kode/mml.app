@@ -141,7 +141,7 @@ class FavoriteSyncService {
       }
 
       if (!state.enabled) {
-        await _api.request('/media/favorite', options: _options('DELETE'));
+        await _api.delete('/media/favorite', silent: true);
       }
 
       await _db.confirmFavoriteSync(state.enabled);
@@ -164,19 +164,16 @@ class FavoriteSyncService {
   }
 
   Future<int> _transferRevision() async {
-    final response = await _api.request(
-      '/media/favorite/state',
-      options: _options('GET'),
-    );
+    final response = await _api.get('/media/favorite/state', silent: true);
     return response.data['transferRevision'] as int;
   }
 
   Future _receive() async {
     for (var skip = 0; ; skip += blockSize) {
-      final lists = (await _api.request(
+      final lists = (await _api.get(
         '/media/favorite',
-        queryParameters: {'skip': '$skip', 'take': '$blockSize'},
-        options: _options('GET'),
+        query: {'skip': '$skip', 'take': '$blockSize'},
+        silent: true,
       )).data;
       for (final list in lists['items']) {
         final uuid = list['id'] as String;
@@ -194,10 +191,10 @@ class FavoriteSyncService {
     for (var skip = 0; ; skip += blockSize) {
       dynamic entries;
       try {
-        entries = (await _api.request(
+        entries = (await _api.get(
           '/media/favorite/$uuid/entries',
-          queryParameters: {'skip': '$skip', 'take': '$blockSize'},
-          options: _options('GET'),
+          query: {'skip': '$skip', 'take': '$blockSize'},
+          silent: true,
         )).data;
       } on DioException catch (e) {
         // the list was deleted on the server meanwhile.
@@ -284,10 +281,10 @@ class FavoriteSyncService {
   // changes rejected by the server are dropped, so they do not block later changes.
   Future _send(List<FavoriteChange> changes) async {
     try {
-      final response = await _api.request(
+      final response = await _api.post(
         '/media/favorite/changes',
         data: {'changes': changes.map((c) => c.toJson()).toList()},
-        options: _options('POST'),
+        silent: true,
       );
       final state = await _db.loadFavoriteSync();
       if (response.data['transferRevision'] != state.transferRevision) {
@@ -299,12 +296,6 @@ class FavoriteSyncService {
       }
     }
   }
-
-  Options _options(String method) => Options(
-    method: method,
-    contentType: Headers.jsonContentType,
-    extra: {ApiService.silentErrorsKey: true},
-  );
 
   void _handleError(DioException e) {
     final status = e.response?.statusCode;

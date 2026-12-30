@@ -22,10 +22,6 @@ class ShareService {
   final SecureStorageService _store = SecureStorageService.getInstance();
 
   /// Request extras, that suppress the messages of the default error handling.
-  static const Map<String, dynamic> _silent = {
-    ApiService.silentErrorsKey: true,
-  };
-
   /// Names of the values of the stored rights and defaults.
   static const String _canShareKey = 'canShare';
   static const String _userChoosesOptionsKey = 'userChoosesOptions';
@@ -67,13 +63,13 @@ class ShareService {
 
   Future<void> _refresh() async {
     try {
-      final capability = await _apiService.request(
+      final capability = await _apiService.get(
         '/media/share/capability',
-        options: Options(method: 'GET', extra: _silent),
+        silent: true,
       );
-      final settings = await _apiService.request(
+      final settings = await _apiService.get(
         '/media/share/settings',
-        options: Options(method: 'GET', extra: _silent),
+        silent: true,
       );
 
       await _store.setJson(StorageKey.shareState, {
@@ -127,9 +123,9 @@ class ShareService {
 
   /// Loads the active share links of the user.
   Future<List<ShareLinkInfo>> getLinks({bool silent = false}) async {
-    final response = await _apiService.request(
+    final response = await _apiService.get(
       '/media/share/links',
-      options: Options(method: 'GET', extra: silent ? _silent : null),
+      silent: silent,
     );
 
     return List<ShareLinkInfo>.from(
@@ -139,10 +135,7 @@ class ShareService {
 
   /// Deletes the share link with the [id], so it can not be used anymore.
   Future<void> deleteLink(String id) async {
-    await _apiService.request(
-      '/media/share/$id',
-      options: Options(method: 'DELETE'),
-    );
+    await _apiService.delete('/media/share/$id');
   }
 
   /// Loads the options used as defaults for new share links.
@@ -183,14 +176,11 @@ class ShareService {
     List<String> recordIds,
     List<RecordFolder> folders,
   ) async {
-    final response = await _apiService.request(
+    final response = await _apiService.post(
       '/media/share/check',
       data: _body(recordIds, folders),
-      options: Options(
-        method: 'POST',
-        contentType: Headers.jsonContentType,
-        extra: {..._silent, ApiService.retryKey: true},
-      ),
+      silent: true,
+      retry: true,
     );
 
     return ShareCheck.fromJson(response.data);
@@ -204,7 +194,7 @@ class ShareService {
     List<RecordFolder> folders,
     ShareOptions? options,
   ) async {
-    final response = await _apiService.request(
+    final response = await _apiService.post(
       '/media/share',
       data: {
         ..._body(recordIds, folders),
@@ -212,7 +202,6 @@ class ShareService {
         if (options != null) 'singleUse': options.singleUse,
         if (options != null) 'allowListening': options.allowListening,
       },
-      options: Options(method: 'POST', contentType: Headers.jsonContentType),
     );
     await rememberLinks(true);
     final serverName = await _store.get(StorageKey.serverName);

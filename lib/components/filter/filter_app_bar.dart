@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/common/app_bar_action.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/models/common/action_export.dart';
@@ -188,10 +189,8 @@ class FilterAppBarState extends State<FilterAppBar> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: widget.listAction != null && widget.listAction!.enabled
-          ? 104
-          : null,
-      leading: widget.listAction != null && widget.listAction!.enabled
+      leadingWidth: idle ? null : 104,
+      leading: !idle
           ? Row(
               children: [
                 IconButton(
@@ -223,7 +222,7 @@ class FilterAppBarState extends State<FilterAppBar> {
             )
           : null,
       title: Visibility(
-        visible: widget.listAction == null || !widget.listAction!.enabled,
+        visible: idle,
         child: Text(
           widget.navigationState.path ?? _getLocalizedString(context),
           maxLines: 1,
@@ -329,38 +328,24 @@ class FilterAppBarState extends State<FilterAppBar> {
 
   /// Creates the actions of the app bar.
   List<Widget> _createActions() {
-    var selecting = widget.listAction?.enabled ?? false;
-    return widget.listAction == null &&
-            widget.exportAction == null &&
-            widget.onShareLink == null
-        ? []
-        : [
-            if (widget.onShareLink != null && !selecting)
-              _shareLinkButton(context),
-            if (selecting) ..._selectedRecordActions(),
-            if (selecting && (widget.shareAction?.visible ?? false))
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.shareAction!.actionPerformed = true;
-                }),
-                icon: widget.shareAction!.icon,
-                tooltip: AppLocalizations.of(context)!.shareDownloadLink,
-              ),
-            if (widget.exportAction != null && widget.listAction!.enabled)
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.exportAction!.actionPerformed = true;
-                }),
-                icon: widget.exportAction!.icon,
-                tooltip: AppLocalizations.of(context)!.share,
-              ),
-            if (widget.listAction != null && widget.listAction!.enabled)
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.listAction!.actionPerformed = true;
-                }),
-                icon: widget.listAction!.icon,
-              ),
-          ];
+    final locales = AppLocalizations.of(context)!;
+    if (!(widget.listAction?.enabled ?? false)) {
+      return [if (widget.onShareLink != null) _shareLinkButton(context)];
+    }
+
+    return [
+      ..._selectedRecordActions(),
+      if (widget.shareAction case final share? when share.visible)
+        _actionButton(share, locales.shareDownloadLink),
+      if (widget.exportAction case final export?)
+        _actionButton(export, locales.share),
+      _actionButton(widget.listAction!),
+    ];
   }
+
+  Widget _actionButton(AppBarAction action, [String? tooltip]) => IconButton(
+    onPressed: () => setState(() => action.actionPerformed = true),
+    icon: action.icon,
+    tooltip: tooltip,
+  );
 }

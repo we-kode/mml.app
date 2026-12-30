@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:mml_app/extensions/common/dio_exception.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/share/share_link.dart';
@@ -118,10 +119,9 @@ class ShareLinkService {
     }
 
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.post(
         '/media/shareQuery',
         data: link.toSearch(),
-        options: Options(method: 'POST', contentType: Headers.jsonContentType),
       );
       final token = response.data['token'] as String;
       if (context.mounted) {
@@ -192,16 +192,15 @@ class ShareLinkService {
 
     if (link.token != null) {
       try {
-        final response = await _apiService.request(
+        final response = await _apiService.get(
           '/media/shareQuery/${link.token}',
-          options: Options(method: 'GET'),
         );
         link = ShareLink.fromSearch(
           response.data as Map<String, dynamic>,
           link.server,
         );
       } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
+        if (e.isNotFound) {
           messenger.showMessage(messenger.notFound);
         }
         return;
@@ -226,7 +225,7 @@ class ShareLinkService {
       );
     } on DioException catch (e) {
       // Forbidden is reported by the api service.
-      if (e.response?.statusCode == 404) {
+      if (e.isNotFound) {
         messenger.showMessage(messenger.notFound);
       }
     }

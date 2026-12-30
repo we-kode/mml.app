@@ -156,14 +156,10 @@ class PrivacyConsentService {
   }
 
   static Future<void> _sendToServer(Map<String, dynamic> consent) async {
-    await ApiService.getInstance().request(
+    await ApiService.getInstance().post(
       '/identity/client/consent',
       data: consent,
-      options: Options(
-        method: 'POST',
-        contentType: Headers.jsonContentType,
-        extra: {ApiService.silentErrorsKey: true},
-      ),
+      silent: true,
     );
   }
 }

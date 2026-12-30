@@ -86,12 +86,9 @@ class WaveformService {
     }
 
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.get(
         '/media/stream/$recordId/peaks',
-        options: Options(
-          method: 'GET',
-          extra: {ApiService.silentErrorsKey: true},
-        ),
+        silent: true,
       );
       final peaks = (response.data as List?)?.cast<int>() ?? const [];
       if (peaks.isEmpty) {

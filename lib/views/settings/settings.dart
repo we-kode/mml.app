@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/common/empty_state.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/profile_tile.dart';
@@ -218,19 +219,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return results.isNotEmpty
         ? results
         : [
-            Padding(
-              padding: const EdgeInsets.all(WkdSpace.s8),
-              child: Column(
-                children: [
-                  const Icon(Symbols.search_off, size: WkdSpace.s12),
-                  const SizedBox(height: WkdSpace.s2),
-                  Text(
-                    vm.locales.settingsNoResults,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ],
-              ),
+            EmptyState(
+              icon: Symbols.search_off,
+              text: vm.locales.settingsNoResults,
             ),
           ];
   }

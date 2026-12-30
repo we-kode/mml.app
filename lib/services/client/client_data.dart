@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:mml_app/models/client/client_data_report.dart';
 import 'package:mml_app/services/common/api.dart';
 
@@ -31,13 +30,7 @@ class ClientDataService {
     Object? error;
     Future<Map<String, dynamic>?> get(String path) async {
       try {
-        final response = await _apiService.request(
-          path,
-          options: Options(
-            method: 'GET',
-            extra: {ApiService.silentErrorsKey: true},
-          ),
-        );
+        final response = await _apiService.get(path, silent: true);
         return Map<String, dynamic>.from(response.data as Map);
       } catch (e) {
         error ??= e;

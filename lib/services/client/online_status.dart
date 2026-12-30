@@ -110,13 +110,10 @@ class OnlineStatusService {
   }
 
   static Future<void> _sendToServer(bool? listening) async {
-    await ApiService.getInstance().request(
-      '/identity/client/heartbeat',
-      data: listening == null ? null : {'listening': listening},
-      options: Options(
-        method: listening == null ? 'DELETE' : 'POST',
-        extra: {ApiService.silentErrorsKey: true},
-      ),
-    );
+    const path = '/identity/client/heartbeat';
+    final api = ApiService.getInstance();
+    await (listening == null
+        ? api.delete(path, silent: true)
+        : api.post(path, data: {'listening': listening}, silent: true));
   }
 }

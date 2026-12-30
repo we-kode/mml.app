@@ -13,10 +13,6 @@ class TranscriptService {
 
   static final TranscriptService _instance = TranscriptService._();
 
-  static const Map<String, dynamic> _silent = {
-    ApiService.silentErrorsKey: true,
-  };
-
   final ApiService _apiService;
 
   /// Whether the server offers texts and similar records. Similar records by
@@ -42,10 +38,7 @@ class TranscriptService {
   /// server cannot be reached.
   Future<void> refresh() async {
     try {
-      await _apiService.request(
-        '/media/ai/status',
-        options: Options(method: 'GET', extra: _silent),
-      );
+      await _apiService.get('/media/ai/status', silent: true);
       supported.value = true;
     } on DioException catch (e) {
       if (e.isNotFound) {
@@ -60,9 +53,8 @@ class TranscriptService {
   /// none.
   Future<Transcript?> transcript(String recordId) async {
     try {
-      var response = await _apiService.request(
+      var response = await _apiService.get(
         '/media/record/$recordId/transcript',
-        options: Options(method: 'GET'),
       );
       return Transcript.fromJson(response.data);
     } on DioException catch (e) {
@@ -76,10 +68,9 @@ class TranscriptService {
   /// Loads the records similar to the record with the [recordId]: versions
   /// with the same title first, then records with similar texts.
   Future<List<Record>> similar(String recordId) async {
-    var response = await _apiService.request(
+    var response = await _apiService.get(
       '/media/record/$recordId/similar',
-      queryParameters: {'take': similarCount.toString()},
-      options: Options(method: 'GET'),
+      query: {'take': similarCount.toString()},
     );
     return [for (var item in response.data['items']) Record.fromJson(item)];
   }

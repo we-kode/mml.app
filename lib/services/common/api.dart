@@ -267,3 +267,65 @@ class ApiService {
     );
   }
 }
+
+/// Requests with the HTTP method in their name, which all go through
+/// [ApiService.request]. With `silent` the default error handling shows no
+/// messages, with `retry` a request without side effects is sent once more
+/// after a connection error, which GET requests always are.
+extension ApiServiceRequests on ApiService {
+  /// Sends a GET request, see [ApiService.request].
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    bool silent = false,
+  }) => _send('GET', path, query: query, silent: silent);
+
+  /// Sends a POST request with the [data] as json, see [ApiService.request].
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    ListFormat? listFormat,
+    bool silent = false,
+    bool retry = false,
+  }) => _send(
+    'POST',
+    path,
+    data: data,
+    query: query,
+    listFormat: listFormat,
+    silent: silent,
+    retry: retry,
+  );
+
+  /// Sends a PUT request with the [data] as json, see [ApiService.request].
+  Future<Response<T>> put<T>(
+    String path, {
+    Object? data,
+    bool silent = false,
+  }) => _send('PUT', path, data: data, silent: silent);
+
+  /// Sends a DELETE request, see [ApiService.request].
+  Future<Response<T>> delete<T>(String path, {bool silent = false}) =>
+      _send('DELETE', path, silent: silent);
+
+  Future<Response<T>> _send<T>(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    ListFormat? listFormat,
+    bool silent = false,
+    bool retry = false,
+  }) => request<T>(
+    path,
+    data: data,
+    queryParameters: query,
+    options: Options(
+      method: method,
+      contentType: data == null ? null : Headers.jsonContentType,
+      listFormat: listFormat,
+      extra: {ApiService.silentErrorsKey: silent, ApiService.retryKey: retry},
+    ),
+  );
+}

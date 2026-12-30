@@ -30,107 +30,67 @@ class MessengerService {
     });
   }
 
+  AppLocalizations get _locales =>
+      AppLocalizations.of(snackbarKey.currentContext!)!;
+
   /// Translated string for bad certificate errors.
-  String get badCertificate {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.badCertificate;
-  }
+  String get badCertificate => _locales.badCertificate;
 
   /// Translated string for a livestream, which can not be played, because it
   /// sends nothing.
-  String get livestreamOffline {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .livestreamOfflineHint;
-  }
+  String get livestreamOffline => _locales.livestreamOfflineHint;
 
   /// Translated string for a message if a record is not found.
-  String get notFound {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.notFound;
-  }
+  String get notFound => _locales.notFound;
 
   /// Returns the translated string for unexpected errors with the passed
   /// [message].
-  String unexpectedError(String message) {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .unexpectedError(message);
-  }
+  String unexpectedError(String message) => _locales.unexpectedError(message);
 
   /// Translated string for a share link of another server.
-  String get shareLinkOtherServer {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .shareLinkOtherServer;
-  }
+  String get shareLinkOtherServer => _locales.shareLinkOtherServer;
 
   /// Translated string for a selection with more records than fit into one
   /// share link.
-  String shareTooMany(int limit) {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .shareTooMany(limit);
-  }
+  String shareTooMany(int limit) => _locales.shareTooMany(limit);
 
   /// Translated string for a search with too many filter values to be shared.
-  String shareSearchTooLarge(int max) {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .shareSearchTooLarge(max);
-  }
+  String shareSearchTooLarge(int max) => _locales.shareSearchTooLarge(max);
 
   /// Translated string for forbidden errors.
-  String get forbidden {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.forbidden;
-  }
+  String get forbidden => _locales.forbidden;
 
   /// Translated string for automatic logout.
-  String get reRegister {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.reRegister;
-  }
+  String get reRegister => _locales.reRegister;
 
   /// Translated string for server not reachable.
-  String get notReachable {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.notReachable;
-  }
+  String get notReachable => _locales.notReachable;
 
   /// Translated string for not available records.
-  String get notReachableRecord {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.notReachableRecord;
-  }
+  String get notReachableRecord => _locales.notReachableRecord;
 
   /// Translated string for file not found.
-  String get fileNotFound {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.fileNotFound;
-  }
+  String get fileNotFound => _locales.fileNotFound;
 
   /// Translated string for error on downloading.
-  String get downloadError {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.downloadError;
-  }
+  String get downloadError => _locales.downloadError;
 
   /// Returns the translated string for [failed] of [total] records, which could not be downloaded.
-  String downloadPartlyFailed(int failed, int total) {
-    return AppLocalizations.of(snackbarKey.currentContext!)!
-        .downloadPartlyFailed(failed, total);
-  }
+  String downloadPartlyFailed(int failed, int total) =>
+      _locales.downloadPartlyFailed(failed, total);
 
   /// Translated string for error on downloading.
-  String get notCompatibleFile {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.notCompatibleFile;
-  }
+  String get notCompatibleFile => _locales.notCompatibleFile;
 
   /// Returns the translated string for files larger than [size] megabytes.
-  String fileTooLarge(int size) {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.fileTooLarge(size);
-  }
+  String fileTooLarge(int size) => _locales.fileTooLarge(size);
 
   /// Translated string for a message if the cache is cleared successfully.
-  String get cacheCleared {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.cacheCleared;
-  }
+  String get cacheCleared => _locales.cacheCleared;
 
   /// Translated string for a message if the cache could not be cleared.
-  String get cacheClearedFailed {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.cacheClearedFailed;
-  }
+  String get cacheClearedFailed => _locales.cacheClearedFailed;
 
   /// Translated string for a message if a link could not be opened.
-  String get linkNotOpened {
-    return AppLocalizations.of(snackbarKey.currentContext!)!.linkNotOpened;
-  }
+  String get linkNotOpened => _locales.linkNotOpened;
 }

@@ -42,15 +42,11 @@ class PlayQueue {
     }
 
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.post(
         '/media/stream/${reverse ? 'previous' : 'next'}/${current.recordId!}',
-        queryParameters: {
-          'repeat': repeat,
-          'shuffle': shuffle,
-          'filter': ?filter,
-        },
+        query: {'repeat': repeat, 'shuffle': shuffle, 'filter': ?filter},
         data: await _groupVisibility.filterBody(tagFilter),
-        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
+        retry: true,
       );
       if (response.data != null) {
         return Record.fromJson(response.data);
@@ -100,14 +96,12 @@ class PlayQueue {
     // servers before the preview answer with not found and show nothing
     final Response response;
     try {
-      response = await _apiService.request(
+      response = await _apiService.post(
         '/media/stream/upcoming/${current.recordId}',
-        queryParameters: {'repeat': repeat, 'count': count, 'filter': ?filter},
+        query: {'repeat': repeat, 'count': count, 'filter': ?filter},
         data: await _groupVisibility.filterBody(tagFilter),
-        options: Options(
-          method: 'POST',
-          extra: {ApiService.silentErrorsKey: true, ApiService.retryKey: true},
-        ),
+        silent: true,
+        retry: true,
       );
     } on DioException catch (e) {
       if (e.isNotFound) {

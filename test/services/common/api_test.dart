@@ -50,6 +50,32 @@ class _UnauthorizedAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Api, which records the last request.
+class _RecordingApi extends Fake implements ApiService {
+  String? path;
+  Object? data;
+  Map<String, dynamic>? query;
+  Options? options;
+
+  @override
+  Future<Response<T>> request<T>(
+    String path, {
+    data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+    String apiVersion = '2.0',
+  }) async {
+    this.path = path;
+    this.data = data;
+    query = queryParameters;
+    this.options = options;
+    return Response(requestOptions: RequestOptions());
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -169,5 +195,29 @@ void main() {
     expect(adapter.requests, hasLength(2));
     expect(adapter.requests.last.receiveTimeout, Duration.zero);
     expect(adapter.requests.last.extra[ApiService.silentErrorsKey], isTrue);
+  });
+
+  test('requests by method send json, silence messages and mark repeats', () {
+    final api = _RecordingApi();
+
+    api.get('/a', query: {'take': '1'}, silent: true);
+    expect((api.path, api.options!.method), ('/a', 'GET'));
+    expect(api.query, {'take': '1'});
+    expect(api.options!.contentType, isNull);
+    expect(api.options!.extra![ApiService.silentErrorsKey], isTrue);
+
+    api.post('/b', data: ['x'], retry: true);
+    expect((api.path, api.options!.method), ('/b', 'POST'));
+    expect(api.data, ['x']);
+    expect(api.options!.contentType, Headers.jsonContentType);
+    expect(api.options!.extra![ApiService.silentErrorsKey], isFalse);
+    expect(api.options!.extra![ApiService.retryKey], isTrue);
+
+    api.put('/c', data: {'x': 1});
+    expect(api.options!.method, 'PUT');
+    expect(api.options!.extra![ApiService.retryKey], isFalse);
+
+    api.delete('/d');
+    expect((api.path, api.options!.method), ('/d', 'DELETE'));
   });
 }

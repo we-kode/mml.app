@@ -1,7 +1,9 @@
+import 'package:mml_app/models/common/app_bar_action.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Action which is whoen in the app bar when items are selected in a selection list.
-class SelectedItemsAction extends ChangeNotifier {
+/// Main action of the app bar for the selected items of a list, which also
+/// holds, whether items are selected and how many.
+class SelectedItemsAction extends AppBarAction {
   /// Id of the action.
   static const String actionId = 'AppBarAction_SelectedItems';
 
@@ -11,14 +13,14 @@ class SelectedItemsAction extends ChangeNotifier {
   /// True, if the action is enabled and can be called.
   bool _selectionEnabled = false;
 
-  /// True, if action was called.
-  bool _actionPerformed = false;
-
   /// Returns the actual count of selected items.
   int get count => _count;
 
-  /// Icon of the action, shown in the action bar.
+  @override
   final Icon icon;
+
+  @override
+  String get id => actionId;
 
   /// True, if the parent list of this action should be reloaded after action performed.
   final bool reload;
@@ -41,25 +43,10 @@ class SelectedItemsAction extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns, if the action was called.
-  bool get actionPerformed => _actionPerformed;
-
-  /// Updates [actionPerformed].
-  set actionPerformed(bool actionPerformed) {
-    _actionPerformed = actionPerformed;
-    notifyListeners();
-  }
-
-  /// Resets the action to initial state.
+  @override
   void clear() {
     _count = 0;
     _selectionEnabled = false;
-    _actionPerformed = false;
-    notifyListeners();
-  }
-
-  /// Called,when action call finished.
-  void actionPerformedFinished() {
-    _actionPerformed = false;
+    super.clear();
   }
 }

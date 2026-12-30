@@ -2,10 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/common/app_bar_action.dart';
+import 'package:mml_app/components/lists/empty_list.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/common/expandable_fab.dart';
-import 'package:mml_app/components/common/horizontal_spacer.dart';
 import 'package:mml_app/components/lists/lazy_list_loader.dart';
 import 'package:mml_app/components/lists/list_group_header.dart';
 import 'package:mml_app/components/lists/list_entrance.dart';
@@ -248,9 +249,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     widget.subfilter?.filter.addListener(_reloadData);
     widget.filter?.addListener(_reloadData);
     widget.reloadTrigger?.addListener(_reloadData);
-    widget.selectedItemsAction?.addListener(_performSelectedItemsAction);
-    widget.exportAction?.addListener(_performSelectedItemsAction);
-    widget.shareAction?.addListener(_performSelectedItemsAction);
+    for (final action in _actions) {
+      action.addListener(_performSelectedItemsAction);
+    }
     widget.navState?.addListener(_backPressed);
     _activeItemId = widget.activeItem?.getIdentifier();
     _onActiveItemChangedSub ??= widget.onActiveItemChanged?.listen((event) {
@@ -270,9 +271,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     widget.subfilter?.filter.removeListener(_reloadData);
     widget.filter?.removeListener(_reloadData);
     widget.reloadTrigger?.removeListener(_reloadData);
-    widget.selectedItemsAction?.removeListener(_performSelectedItemsAction);
-    widget.exportAction?.removeListener(_performSelectedItemsAction);
-    widget.shareAction?.removeListener(_performSelectedItemsAction);
+    for (final action in _actions) {
+      action.removeListener(_performSelectedItemsAction);
+    }
     widget.navState?.removeListener(_backPressed);
     _onActiveItemChangedSub?.cancel();
     _scrollController.dispose();
@@ -307,7 +308,7 @@ class _AsyncListViewState extends State<AsyncListView> {
                 ? _createLoadingWidget()
                 : (_items!.totalCount > 0
                       ? _createListViewWidget()
-                      : _createNoDataWidget()),
+                      : EmptyList(onReload: _reloadData)),
           ),
         ],
       ),
@@ -327,6 +328,13 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
   }
 
+  /// Actions of the app bar for the selected items.
+  List<AppBarAction> get _actions => [
+    ?widget.selectedItemsAction,
+    ?widget.exportAction,
+    ?widget.shareAction,
+  ];
+
   /// Calls the [SelectedItemsAction] if one is provided, when the action is called in the app bar.
   void _performSelectedItemsAction() {
     if (!widget.selectedItemsAction!.enabled) {
@@ -334,38 +342,32 @@ class _AsyncListViewState extends State<AsyncListView> {
       return;
     }
 
-    String? actionId;
-
-    if (widget.selectedItemsAction!.actionPerformed) {
-      actionId = SelectedItemsAction.actionId;
-    } else if (widget.exportAction?.actionPerformed ?? false) {
-      actionId = ExportAction.actionId;
-    } else if (widget.shareAction?.actionPerformed ?? false) {
-      actionId = ShareAction.actionId;
-    }
-
-    if (actionId != null) {
-      var selected = _items?.where(
-        (element) => _selectedItems.any(
-          (item) => item.getIdentifier() == element?.getIdentifier(),
-        ),
-      );
-      widget.onMultiSelect!(actionId, selected?.toList() ?? []).then((value) {
-        widget.selectedItemsAction?.actionPerformedFinished();
-        widget.exportAction?.actionPerformedFinished();
-        widget.shareAction?.actionPerformedFinished();
-        if (value) {
-          widget.selectedItemsAction?.clear();
-          widget.exportAction?.clear();
-          widget.shareAction?.clear();
-          _disableMultiSelectMode();
-          if (widget.selectedItemsAction?.reload ?? false) {
-            _reloadData();
-          }
-        }
-      });
+    final performed = _actions.where((action) => action.actionPerformed);
+    if (performed.isEmpty) {
       return;
     }
+
+    var selected = _items?.where(
+      (element) => _selectedItems.any(
+        (item) => item.getIdentifier() == element?.getIdentifier(),
+      ),
+    );
+    widget.onMultiSelect!(performed.first.id, selected?.toList() ?? []).then((
+      value,
+    ) {
+      for (final action in _actions) {
+        action.actionPerformedFinished();
+      }
+      if (value) {
+        for (final action in _actions) {
+          action.clear();
+        }
+        _disableMultiSelectMode();
+        if (widget.selectedItemsAction?.reload ?? false) {
+          _reloadData();
+        }
+      }
+    });
   }
 
   /// Disables multiselect mode and removes selected items.
@@ -734,25 +736,6 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// Creates a loading indicator widget.
   Widget _createLoadingWidget() {
     return const Center(child: CircularProgressIndicator());
-  }
-
-  /// Creates a widget that will be shown, if no data were loaded or an error
-  /// occurred during loading of data.
-  Widget _createNoDataWidget() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(AppLocalizations.of(context)!.noData, softWrap: true),
-          horizontalSpacer,
-          TextButton.icon(
-            onPressed: _reloadData,
-            icon: const Icon(Symbols.refresh),
-            label: Text(AppLocalizations.of(context)!.reload),
-          ),
-        ],
-      ),
-    );
   }
 
   /// Creates the group header showing the [group] of the [item], which

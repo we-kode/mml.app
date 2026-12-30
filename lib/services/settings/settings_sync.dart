@@ -174,7 +174,7 @@ class SettingsSyncService {
       }
 
       if (!state.enabled) {
-        await _api.request(_path, options: _options('DELETE'));
+        await _api.delete(_path, silent: true);
       }
 
       state.confirmedEnabled = state.enabled;
@@ -185,7 +185,7 @@ class SettingsSyncService {
       return;
     }
 
-    final server = (await _api.request(_path, options: _options('GET'))).data;
+    final server = (await _api.get(_path, silent: true)).data;
     // decoded again, so nested objects are typed json objects.
     final payload = jsonDecode(jsonEncode(server['payload']));
     final revision = server['transferRevision'] as int;
@@ -207,10 +207,10 @@ class SettingsSyncService {
     }
 
     try {
-      await _api.request(
+      await _api.put(
         _path,
         data: {'payload': local, 'transferRevision': state.transferRevision},
-        options: _options('PUT'),
+        silent: true,
       );
     } on DioException catch (e) {
       switch (e.response?.statusCode) {
@@ -251,12 +251,6 @@ class SettingsSyncService {
     List() => value.map(_sorted).toList(),
     _ => value,
   };
-
-  Options _options(String method) => Options(
-    method: method,
-    contentType: Headers.jsonContentType,
-    extra: {ApiService.silentErrorsKey: true},
-  );
 
   void _handleError(DioException e) {
     final status = e.response?.statusCode;

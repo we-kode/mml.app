@@ -88,6 +88,19 @@ class RouterService {
         _ => null,
       };
 
+  // A page of the navigation, which fades through the one before.
+  static PageRouteBuilder _rootRoute(
+    String name,
+    NavigationArguments arguments,
+    WidgetBuilder builder,
+  ) => PageRouteBuilder(
+    settings: RouteSettings(name: name, arguments: arguments),
+    pageBuilder: (context, _, _) => builder(context),
+    transitionDuration: wkdFadeThroughDuration,
+    reverseTransitionDuration: wkdFadeThroughDuration,
+    transitionsBuilder: wkdFadeThrough,
+  );
+
   // A page opened from another one, shown at once on a surface of its own,
   // so the ink of the page below does not shine through.
   static PageRouteBuilder _subroute(
@@ -103,101 +116,75 @@ class RouterService {
         Material(color: Theme.of(context).colorScheme.surface, child: child),
   );
 
+  // Pages opened from another one, which need no arguments.
+  static final Map<String, Widget> _subpages = {
+    ServerConnectionViewModel.route: const ServerConnectionScreen(),
+    LicensesOverviewViewModel.route: const LicensesOverviewScreen(),
+    ClientDataViewModel.route: const ClientDataScreen(),
+    SettingsViewModel.shareSettingsRoute: const ShareSettingsScreen(),
+    SettingsViewModel.shareLinksRoute: const ShareLinksScreen(),
+    FAQViewModel.route: const FAQScreen(),
+  };
+
   /// Routes of the nested navigator.
   Map<String, PageRouteBuilder> getNestedRoutes({Object? args}) {
     return {
-      RecordsViewModel.route: PageRouteBuilder(
-        settings: RouteSettings(
-          name: RecordsViewModel.route,
-          arguments: NavigationArguments(
-            FilterAppBar(
-              title: 'records',
-              listAction: SelectedItemsAction(const Icon(Symbols.star_outline)),
-              shareAction: ShareAction(),
-              enableFilter: true,
-              searchHintOf: (locales) =>
-                  TranscriptService.getInstance().supported.value
-                  ? locales.searchTranscriptHint
-                  : locales.search,
-              onShareLink: (context) =>
-                  ShareLinkService.getInstance().shareSearch(context),
-              shareLinkVisible: ShareLinkService.getInstance().searchShareable,
+      RecordsViewModel.route: _rootRoute(
+        RecordsViewModel.route,
+        NavigationArguments(
+          FilterAppBar(
+            title: 'records',
+            listAction: SelectedItemsAction(const Icon(Symbols.star_outline)),
+            shareAction: ShareAction(),
+            enableFilter: true,
+            searchHintOf: (locales) =>
+                TranscriptService.getInstance().supported.value
+                ? locales.searchTranscriptHint
+                : locales.search,
+            onShareLink: (context) =>
+                ShareLinkService.getInstance().shareSearch(context),
+            shareLinkVisible: ShareLinkService.getInstance().searchShareable,
+          ),
+        ),
+        (context) => RecordsScreen(appBar: barOf(context)),
+      ),
+      PlaylistViewModel.route: _rootRoute(
+        PlaylistViewModel.route,
+        PlaylistArguments(
+          appBar: FilterAppBar(
+            title: (args is PlaylistArguments) && args.playlist != null
+                ? args.playlist!.name!
+                : 'playlist',
+            enableBack: (args is PlaylistArguments) && args.playlist != null,
+            enableFilter: true,
+            listAction: SelectedItemsAction(
+              const Icon(Symbols.delete),
+              reload: true,
             ),
+            exportAction: ExportAction(),
           ),
         ),
-        pageBuilder: (context, animation1, animation2) {
-          return RecordsScreen(appBar: barOf(context));
-        },
-        transitionDuration: wkdFadeThroughDuration,
-        reverseTransitionDuration: wkdFadeThroughDuration,
-        transitionsBuilder: wkdFadeThrough,
-      ),
-      PlaylistViewModel.route: PageRouteBuilder(
-        settings: RouteSettings(
-          name: PlaylistViewModel.route,
-          arguments: PlaylistArguments(
-            appBar: FilterAppBar(
-              title: (args is PlaylistArguments) && args.playlist != null
-                  ? args.playlist!.name!
-                  : 'playlist',
-              enableBack: (args is PlaylistArguments) && args.playlist != null,
-              enableFilter: true,
-              listAction: SelectedItemsAction(
-                const Icon(Symbols.delete),
-                reload: true,
-              ),
-              exportAction: ExportAction(),
-            ),
-          ),
+        (context) => PlaylistScreen(
+          appBar: barOf(context),
+          playlistId: (args is PlaylistArguments) ? args.playlist?.id : null,
         ),
-        pageBuilder: (context, animation1, animation2) {
-          return PlaylistScreen(
-            appBar: barOf(context),
-            playlistId: (args is PlaylistArguments) ? args.playlist?.id : null,
-          );
-        },
-        transitionDuration: wkdFadeThroughDuration,
-        reverseTransitionDuration: wkdFadeThroughDuration,
-        transitionsBuilder: wkdFadeThrough,
       ),
-      LivestreamsViewModel.route: PageRouteBuilder(
-        settings: RouteSettings(
-          name: LivestreamsViewModel.route,
-          arguments: NavigationArguments(
-            FilterAppBar(title: 'livestreams', enableFilter: true),
-          ),
+      LivestreamsViewModel.route: _rootRoute(
+        LivestreamsViewModel.route,
+        NavigationArguments(
+          FilterAppBar(title: 'livestreams', enableFilter: true),
         ),
-        pageBuilder: (context, animation1, animation2) {
-          return LivestreamScreen(appBar: barOf(context));
-        },
-        transitionDuration: wkdFadeThroughDuration,
-        reverseTransitionDuration: wkdFadeThroughDuration,
-        transitionsBuilder: wkdFadeThrough,
+        (context) => LivestreamScreen(appBar: barOf(context)),
       ),
-      SettingsViewModel.route: PageRouteBuilder(
-        settings: RouteSettings(
-          name: SettingsViewModel.route,
-          arguments: NavigationArguments(
-            FilterAppBar(title: 'settings', enableFilter: true),
-          ),
+      SettingsViewModel.route: _rootRoute(
+        SettingsViewModel.route,
+        NavigationArguments(
+          FilterAppBar(title: 'settings', enableFilter: true),
         ),
-        pageBuilder: (context, animation1, animation2) {
-          return SettingsScreen(appBar: barOf(context));
-        },
-        transitionDuration: wkdFadeThroughDuration,
-        reverseTransitionDuration: wkdFadeThroughDuration,
-        transitionsBuilder: wkdFadeThrough,
+        (context) => SettingsScreen(appBar: barOf(context)),
       ),
-      ServerConnectionViewModel.route: _subroute(
-        ServerConnectionViewModel.route,
-        args,
-        (_) => const ServerConnectionScreen(),
-      ),
-      LicensesOverviewViewModel.route: _subroute(
-        LicensesOverviewViewModel.route,
-        args,
-        (_) => const LicensesOverviewScreen(),
-      ),
+      for (final MapEntry(key: route, value: page) in _subpages.entries)
+        route: _subroute(route, args, (_) => page),
       LicenseViewModel.route: _subroute(
         LicenseViewModel.route,
         args,
@@ -206,26 +193,6 @@ class RouterService {
               ? args.arg as String
               : args as String,
         ),
-      ),
-      ClientDataViewModel.route: _subroute(
-        ClientDataViewModel.route,
-        args,
-        (_) => const ClientDataScreen(),
-      ),
-      SettingsViewModel.shareSettingsRoute: _subroute(
-        SettingsViewModel.shareSettingsRoute,
-        args,
-        (_) => const ShareSettingsScreen(),
-      ),
-      SettingsViewModel.shareLinksRoute: _subroute(
-        SettingsViewModel.shareLinksRoute,
-        args,
-        (_) => const ShareLinksScreen(),
-      ),
-      FAQViewModel.route: _subroute(
-        FAQViewModel.route,
-        args,
-        (_) => const FAQScreen(),
       ),
     };
   }

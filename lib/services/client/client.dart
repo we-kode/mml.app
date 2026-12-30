@@ -86,7 +86,7 @@ class ClientService {
 
     var publicKey = await _storage.get(StorageKey.rsaPublic);
 
-    var response = await _apiService.request(
+    var response = await _apiService.post(
       '/identity/client/register/${clientRegistration.token}',
       data: {
         'base64PublicKey': (publicKey ?? '')
@@ -96,8 +96,6 @@ class ClientService {
         'displayName': name,
         'deviceIdentifier': deviceIdentifier,
       },
-      options: Options(method: 'POST'),
-      apiVersion: '2.0',
     );
 
     if (response.statusCode == HttpStatus.ok) {
@@ -126,10 +124,9 @@ class ClientService {
       var dio = Dio();
       _apiService.initDio(dio, false);
 
-      var response = await dio.request(
+      var response = await dio.post(
         '/v1.0/identity/client/removeRegistration',
         data: {},
-        options: Options(method: 'POST'),
       );
 
       successful = response.statusCode == HttpStatus.ok;
@@ -162,15 +159,10 @@ class ClientService {
   Future<bool> isClientRegistered({bool handleErrors = true}) async {
     Response response;
 
-    var url = '/identity/client/';
-    var options = Options(method: 'GET');
+    const url = '/identity/client/';
 
     if (handleErrors) {
-      response = await _apiService.request(
-        url,
-        options: options,
-        apiVersion: '2.0',
-      );
+      response = await _apiService.get(url);
     } else {
       var dio = Dio();
       _apiService.initDio(dio, false);
@@ -178,7 +170,7 @@ class ClientService {
         dio.httpClientAdapter = _moveAdapter;
       }
 
-      response = await dio.request('/v2.0$url', options: options);
+      response = await dio.get('/v2.0$url');
     }
 
     final serverName = response.data['serverName'];
@@ -228,12 +220,9 @@ class ClientService {
         return;
       }
 
-      final response = await dio.request(
+      final response = await dio.get(
         '/v2.0/identity/client/',
-        options: Options(
-          method: 'GET',
-          headers: {'Authorization': 'Bearer $token'},
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
       final data = response.data;
       if (data is! Map ||
@@ -287,13 +276,10 @@ class ClientService {
       rsaPrivate ?? '',
     );
 
-    return dio.request(
+    return dio.post(
       '/v1.0/identity/connect/token',
       data: data,
-      options: Options(
-        method: 'POST',
-        contentType: Headers.formUrlEncodedContentType,
-      ),
+      options: Options(contentType: Headers.formUrlEncodedContentType),
     );
   }
 

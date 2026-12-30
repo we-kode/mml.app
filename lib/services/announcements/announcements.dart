@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/announcements/announcement.dart';
 import 'package:mml_app/services/common/api.dart';
@@ -101,12 +100,9 @@ class AnnouncementService {
 
   Future<List<Announcement>?> _load() async {
     try {
-      var response = await _apiService.request(
+      var response = await _apiService.get(
         '/media/notification/active',
-        options: Options(
-          method: 'GET',
-          extra: {ApiService.silentErrorsKey: true},
-        ),
+        silent: true,
       );
       return List<Announcement>.from(
         (response.data as List).map((item) => Announcement.fromJson(item)),
