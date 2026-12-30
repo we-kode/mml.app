@@ -16,7 +16,6 @@ import 'package:mml_app/services/player/playback_resume.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/services/common/secure_storage.dart';
-import 'package:mml_app/components/player/full_player.dart';
 import 'package:mml_app/types/common/storage_key.dart';
 
 /// Service that handles all actions for playing records.
@@ -31,6 +30,14 @@ class PlayerService with WidgetsBindingObserver {
   /// Whether the player is shown, from the first played record until it is
   /// closed.
   final ValueNotifier<bool> isOpen = ValueNotifier(false);
+
+  final StreamController<void> _fullPlayerRequests = StreamController.broadcast(
+    sync: true,
+  );
+
+  /// Notifies, when the full player should be shown, because the user started
+  /// a record.
+  Stream<void> get fullPlayerRequests => _fullPlayerRequests.stream;
 
   /// State if the seek bar is dragged by the user.
   bool _isSeeking = false;
@@ -146,7 +153,7 @@ class PlayerService with WidgetsBindingObserver {
           StorageKey.miniPlayerStart,
         ) &&
         context.mounted) {
-      FullPlayer.open(context);
+      _fullPlayerRequests.add(null);
     }
 
     await _audioHandler.playRecord(

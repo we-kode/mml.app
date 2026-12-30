@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/player/player_title.dart';
 import 'package:mml_app/components/player/cover_accent_theme.dart';
 import 'package:mml_app/components/player/full_player.dart';
 import 'package:mml_app/components/live/live_loudness.dart';
@@ -109,7 +110,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           PlayerTextHero(
-                            tag: FullPlayer.titleTag,
+                            tag: PlayerTitle.titleTag,
                             text: title,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: colors.onSurface,
@@ -125,7 +126,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                   ),
                                 )
                               : PlayerTextHero(
-                                  tag: FullPlayer.artistTag,
+                                  tag: PlayerTitle.artistTag,
                                   text: subtitle,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,

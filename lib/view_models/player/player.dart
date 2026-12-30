@@ -18,6 +18,10 @@ class PlayerViewModel {
   /// Whether the player is shown.
   bool get isOpen => _player.isOpen.value;
 
+  /// Notifies, when the full player should be shown, because the user started
+  /// a record.
+  Stream<void> get fullPlayerRequests => _player.fullPlayerRequests;
+
   /// State of the player or null, until a record is played.
   PlayerState? get state => _player.playerState;
 
