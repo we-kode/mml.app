@@ -2,10 +2,10 @@ import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/extensions/settings_category.dart';
-import 'package:mml_app/models/client_data_report.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/types/settings_category.dart';
+import 'package:mml_app/extensions/settings/settings_category.dart';
+import 'package:mml_app/models/client/client_data_report.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/types/settings/settings_category.dart';
 import 'package:mml_app/view_models/settings/client_data.dart';
 import 'package:provider/provider.dart';
 

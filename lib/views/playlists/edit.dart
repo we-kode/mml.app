@@ -1,7 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
-import 'package:mml_app/extensions/required_label.dart';
+import 'package:mml_app/extensions/common/required_label.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/playlists/edit.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
@@ -114,6 +114,16 @@ class PlaylistEditDialog extends StatelessWidget {
     );
   }
 
+  Future<void> _save(
+    BuildContext context,
+    PlaylistEditDialogViewModel vm,
+  ) async {
+    final navigator = Navigator.of(context);
+    if (await vm.savePlaylist()) {
+      navigator.pop(EditState.save);
+    }
+  }
+
   /// Creates a list of action widgets that should be shown at the bottom of the
   /// edit dialog.
   List<Widget> _createActions(
@@ -132,7 +142,7 @@ class PlaylistEditDialog extends StatelessWidget {
           // the button keeps its width while it shows the progress
           return FilledButton(
             onPressed: value.playlistLoadedSuccessfully && !value.saving
-                ? vm.savePlaylist
+                ? () => _save(context, vm)
                 : null,
             child: Stack(
               alignment: Alignment.center,

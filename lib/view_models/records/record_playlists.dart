@@ -1,9 +1,9 @@
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/common/file.dart';
+import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/messenger.dart';
 
 /// View model of the choice of the playlists, in which records are saved.
 class RecordPlaylistsViewModel {

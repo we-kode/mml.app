@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/models/share_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/share/share_action.dart';
 
 void main() {
   Future<void> show(WidgetTester tester, FilterAppBar appBar) async {

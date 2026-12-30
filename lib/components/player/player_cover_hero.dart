@@ -2,7 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 
 /// Cover of the played [record] with corners of the [radius], which flies
 /// between the mini player and the full player. While it flies, its size and

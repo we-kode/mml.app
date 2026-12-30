@@ -1,5 +1,5 @@
 import 'package:mml_app/models/livestreams/livestream_level.dart';
-import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 
 /// One connection to the livestream hub of the server.
 abstract class LivestreamHubConnection {

@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/api.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/common/api.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/group_visibility.dart';
-import 'package:mml_app/extensions/dio_exception.dart';
+import 'package:mml_app/services/client/group_visibility.dart';
+import 'package:mml_app/extensions/common/dio_exception.dart';
 
 /// Determines the records played before and after a record: from the server
 /// in the filtered list or from the playlist of an offline record.
@@ -42,15 +42,11 @@ class PlayQueue {
     }
 
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.post(
         '/media/stream/${reverse ? 'previous' : 'next'}/${current.recordId!}',
-        queryParameters: {
-          'repeat': repeat,
-          'shuffle': shuffle,
-          'filter': ?filter,
-        },
+        query: {'repeat': repeat, 'shuffle': shuffle, 'filter': ?filter},
         data: await _groupVisibility.filterBody(tagFilter),
-        options: Options(method: 'POST', extra: {ApiService.retryKey: true}),
+        retry: true,
       );
       if (response.data != null) {
         return Record.fromJson(response.data);
@@ -100,14 +96,12 @@ class PlayQueue {
     // servers before the preview answer with not found and show nothing
     final Response response;
     try {
-      response = await _apiService.request(
+      response = await _apiService.post(
         '/media/stream/upcoming/${current.recordId}',
-        queryParameters: {'repeat': repeat, 'count': count, 'filter': ?filter},
+        query: {'repeat': repeat, 'count': count, 'filter': ?filter},
         data: await _groupVisibility.filterBody(tagFilter),
-        options: Options(
-          method: 'POST',
-          extra: {ApiService.silentErrorsKey: true, ApiService.retryKey: true},
-        ),
+        silent: true,
+        retry: true,
       );
     } on DioException catch (e) {
       if (e.isNotFound) {

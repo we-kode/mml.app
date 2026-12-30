@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/share_options_fields.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/share_options.dart';
+import 'package:mml_app/models/share/share_options.dart';
 
 void main() {
   testWidgets('reports every change of the options at once', (tester) async {

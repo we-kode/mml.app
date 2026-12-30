@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/record.dart';
 
 void main() {
   const count = 1000;
@@ -27,7 +27,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: AsyncListView(
-          title: 'records',
           loadData:
               ({String? filter, int? offset, int? take, dynamic subfilter}) {
                 loads.add(offset!);

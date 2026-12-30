@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/common/foreground_observer_state.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
@@ -16,34 +17,25 @@ class FavoriteSyncObserver extends StatefulWidget {
 }
 
 /// State of the [FavoriteSyncObserver].
-class FavoriteSyncObserverState extends State<FavoriteSyncObserver>
-    with WidgetsBindingObserver {
+class FavoriteSyncObserverState
+    extends ForegroundObserverState<FavoriteSyncObserver> {
   final FavoriteSyncViewModel _vm = FavoriteSyncViewModel();
   bool _offering = false;
 
   @override
   void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _vm.start(_offerDownload);
-    _synchronize();
+    super.initState();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _vm.dispose();
     super.dispose();
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _synchronize();
-    }
-  }
-
-  Future _synchronize() async {
+  Future<void> onForeground() async {
     await _vm.synchronize();
     await _offerDownload();
   }
@@ -91,10 +83,5 @@ class FavoriteSyncObserverState extends State<FavoriteSyncObserver>
     } finally {
       _offering = false;
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
   }
 }

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/app_language.dart';
-import 'package:mml_app/services/appearance.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/models/settings/app_language.dart';
+import 'package:mml_app/services/common/messenger.dart';
+import 'package:mml_app/services/common/router.dart';
+import 'package:mml_app/services/settings/appearance.dart';
 
 /// Application for My Media Lib.
 class MMLApp extends StatelessWidget {

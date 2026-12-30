@@ -3,10 +3,10 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:mml_app/models/livestreams/livestream_level.dart';
-import 'package:mml_app/services/client.dart';
+import 'package:mml_app/services/client/client.dart';
 import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
 import 'package:mml_app/services/livestreams/signalr_livestream_hub_connection.dart';
-import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart' show HttpException;
 
 /// Keeps the connection to the livestream hub of the server, while the

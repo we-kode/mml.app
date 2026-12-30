@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/subfilter.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 
 /// A subfilter view for the [AsyncListView].
 abstract class ListSubfilterView extends StatelessWidget {

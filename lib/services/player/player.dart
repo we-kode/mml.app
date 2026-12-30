@@ -5,19 +5,18 @@ import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
-import 'package:mml_app/extensions/duration_double.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/extensions/common/duration_double.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/playback_resume.dart';
+import 'package:mml_app/services/common/messenger.dart';
+import 'package:mml_app/services/player/playback_resume.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/services/router.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/components/player/full_player.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/services/common/router.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// Service that handles all actions for playing records.
 class PlayerService with WidgetsBindingObserver {
@@ -31,6 +30,14 @@ class PlayerService with WidgetsBindingObserver {
   /// Whether the player is shown, from the first played record until it is
   /// closed.
   final ValueNotifier<bool> isOpen = ValueNotifier(false);
+
+  final StreamController<void> _fullPlayerRequests = StreamController.broadcast(
+    sync: true,
+  );
+
+  /// Notifies, when the full player should be shown, because the user started
+  /// a record.
+  Stream<void> get fullPlayerRequests => _fullPlayerRequests.stream;
 
   /// State if the seek bar is dragged by the user.
   bool _isSeeking = false;
@@ -146,7 +153,7 @@ class PlayerService with WidgetsBindingObserver {
           StorageKey.miniPlayerStart,
         ) &&
         context.mounted) {
-      FullPlayer.open(context);
+      _fullPlayerRequests.add(null);
     }
 
     await _audioHandler.playRecord(

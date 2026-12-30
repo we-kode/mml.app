@@ -1,12 +1,13 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/common/empty_state.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/profile_tile.dart';
-import 'package:mml_app/extensions/settings_section.dart';
+import 'package:mml_app/extensions/settings/settings_section.dart';
 import 'package:mml_app/theme/wkd_breakpoint.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/types/settings_section.dart';
+import 'package:mml_app/types/settings/settings_section.dart';
 import 'package:mml_app/view_models/settings/settings.dart';
 import 'package:mml_app/views/settings/settings_entries.dart';
 import 'package:mml_app/views/settings/settings_section_screen.dart';
@@ -63,7 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           load: () => vm.init(context),
           builder: (context, _) {
             return ListenableBuilder(
-              listenable: Listenable.merge([vm, vm.appearance]),
+              listenable: vm.changes,
               builder: (context, _) => LayoutBuilder(
                 builder: (context, constraints) =>
                     constraints.maxWidth >= WkdBreakpoint.expanded
@@ -218,19 +219,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return results.isNotEmpty
         ? results
         : [
-            Padding(
-              padding: const EdgeInsets.all(WkdSpace.s8),
-              child: Column(
-                children: [
-                  const Icon(Symbols.search_off, size: WkdSpace.s12),
-                  const SizedBox(height: WkdSpace.s2),
-                  Text(
-                    vm.locales.settingsNoResults,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ],
-              ),
+            EmptyState(
+              icon: Symbols.search_off,
+              text: vm.locales.settingsNoResults,
             ),
           ];
   }

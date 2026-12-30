@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/player/waveform_clock.dart';
 import 'package:mml_app/components/player/waveform_painter.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_space.dart';
@@ -100,57 +101,17 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
   double get _progress =>
       widget.max > 0 ? (_played() / widget.max).clamp(0.0, 1.0) : 0.0;
 
-  // the last known position, the shown one at a time and its rate
-  double? _known;
-
-  double _from = 0;
-
-  Duration _fromAt = Duration.zero;
-
-  double _rate = 0;
-
-  // a position, that is not reported again, moves on at most that far
-  static const Duration _ahead = Duration(milliseconds: 1500);
-
-  // a smaller difference to a reported position is caught up evenly within
-  // a second instead of a jump
-  static const double _catchUp = 1500;
+  final WaveformClock _clock = WaveformClock(() => WaveformSeekBar.elapsed());
 
   bool get _running => widget.playing && !_dragging;
 
-  double _shownAt(Duration now) =>
-      _from + (now - _fromAt).inMicroseconds / 1000 * _rate;
-
   // the position from the last known one and the time since, while playing
-  double _played() {
-    final known = _dragging ? _drag : _sought ?? widget.value;
-    final now = WaveformSeekBar.elapsed();
-    if (!_running) {
-      _known = known;
-      _from = known;
-      _fromAt = now;
-      _rate = 0;
-      return known;
-    }
-
-    if (known != _known || _rate == 0) {
-      final shown = _shownAt(now);
-      final difference = known - shown;
-      _from = shown;
-      _fromAt = now;
-      _rate = widget.speed + difference / 1000;
-      if (_known == null || difference.abs() > _catchUp || _rate <= 0) {
-        _from = known;
-        _rate = widget.speed;
-      }
-      _known = known;
-    }
-
-    return min(
-      _shownAt(now),
-      min(known + _ahead.inMilliseconds * widget.speed, widget.max),
-    );
-  }
+  double _played() => _clock.position(
+    _dragging ? _drag : _sought ?? widget.value,
+    running: _running,
+    speed: widget.speed,
+    max: widget.max,
+  );
 
   // the chosen position stays shown, until the player reached it, so the
   // played part does not jump back, while a long record is still loading
@@ -325,9 +286,6 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
 
   double _total = 1;
 
-  // how long to wait, when the waveform does not move on by itself
-  static const Duration _idle = Duration(milliseconds: 100);
-
   // keeps the played position in the middle: a jump to another time glides
   // there, while playing the waveform moves on by one device pixel at a
   // time, so only as many frames are drawn as it visibly moves
@@ -356,8 +314,7 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
     _scheduleTick();
   }
 
-  // the next step comes, when the waveform reaches the next device pixel,
-  // so every step takes the same time
+  // the next step comes, when the waveform reaches the next device pixel
   void _scheduleTick() {
     _ticker?.cancel();
     _ticker = null;
@@ -366,19 +323,14 @@ class _WaveformSeekBarState extends State<WaveformSeekBar> {
     }
 
     final played = _played();
-    // ahead of the last known position, the waveform waits for the next
-    final waits = _shownAt(WaveformSeekBar.elapsed()) > played + 1;
-    final pixels = played / widget.max * _total * _pixelRatio;
-    final perMillisecond = _rate * _total / widget.max * _pixelRatio;
-    final wait = perMillisecond > 0 && !waits
-        ? Duration(
-            microseconds: max(
-              1000,
-              ((pixels.floor() + 1 - pixels) / perMillisecond * 1000).ceil(),
-            ),
-          )
-        : _idle;
-    _ticker = Timer(wait > _idle * 10 ? _idle : wait, _onTick);
+    _ticker = Timer(
+      _clock.untilNextPixel(
+        played,
+        pixels: played / widget.max * _total * _pixelRatio,
+        pixelsPerMillisecond: _total / widget.max * _pixelRatio,
+      ),
+      _onTick,
+    );
   }
 
   void _onTick() {

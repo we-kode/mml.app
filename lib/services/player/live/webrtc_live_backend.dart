@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
-import 'package:mml_app/types/live_failure.dart';
+import 'package:mml_app/types/livestreams/live_failure.dart';
 
 /// Plays a livestream in real time with WebRTC. The session is opened with
 /// WHEP and receives audio and, if wanted, video. The jitter buffer is

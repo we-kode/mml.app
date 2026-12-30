@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/extensions/common/share_position.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/transcript.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/records/transcript.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/services/transcript_text.dart';
+import 'package:mml_app/services/records/transcript_text.dart';
 import 'package:mml_app/view_models/records/record_actions.dart';
 
 /// Scrollable text of a record to read along. Section labels in square
@@ -112,14 +113,11 @@ class _TranscriptViewState extends State<TranscriptView> {
   }
 
   Future<void> _share(BuildContext context, String text) async {
-    final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
         text: '${widget.record.title ?? ''}\n\n${TranscriptText.plain(text)}',
         subject: widget.record.title,
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
+        sharePositionOrigin: context.sharePosition,
       ),
     );
   }

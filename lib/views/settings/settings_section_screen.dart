@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/arguments/navigation_arguments.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
-import 'package:mml_app/extensions/settings_section.dart';
-import 'package:mml_app/types/settings_section.dart';
+import 'package:mml_app/extensions/settings/settings_section.dart';
+import 'package:mml_app/types/settings/settings_section.dart';
 import 'package:mml_app/view_models/settings/settings.dart';
 import 'package:mml_app/views/settings/settings_entries.dart';
 import 'package:provider/provider.dart';
@@ -44,7 +44,7 @@ class SettingsSectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.read<SettingsViewModel>();
     return ListenableBuilder(
-      listenable: Listenable.merge([vm, vm.appearance]),
+      listenable: vm.changes,
       builder: (context, _) => ListView(
         children: [
           for (final entry in settingsEntries(context, vm, section)) entry.tile,

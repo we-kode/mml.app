@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/view_models/playing_record.dart';
+import 'package:mml_app/extensions/common/share_position.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/view_models/player/playing_record.dart';
 
 import 'dart:io';
 
@@ -11,37 +12,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/arguments/playlists.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/progress_indicator.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record_export.dart';
-import 'package:mml_app/models/record_view_settings.dart';
-import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/record_export.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
-import 'package:mml_app/services/favorite_sync.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/import.dart';
+import 'package:mml_app/services/playlists/favorite_sync.dart';
+import 'package:mml_app/services/common/file.dart';
+import 'package:mml_app/services/playlists/import.dart';
 import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/services/settings_sync.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/services/settings/settings_sync.dart';
+import 'package:mml_app/services/common/router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model of the playlist view.
 class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
   /// Route of the play list screen.
   static String route = '/playlist';
-
-  late BuildContext _context;
 
   /// Actual selected playlist.
   late int? playlist;
@@ -69,7 +67,6 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
         return false;
       }
 
-      _context = context;
       playlist = playlistId;
       recordViewSettings = await _settingsDBService.loadRecordViewSettings();
       grid = await SecureStorageService.getInstance().getFlag(
@@ -128,9 +125,12 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
     }
   }
 
-  /// Exports the [offlineRecords] from local database.
-  Future exportRecords(List<ModelBase?> offlineRecords) async {
-    final box = _context.findRenderObject() as RenderBox?;
+  /// Exports the [offlineRecords] from local database with the share dialog
+  /// of the system, which opens from the [context].
+  Future exportRecords(
+    List<ModelBase?> offlineRecords,
+    BuildContext context,
+  ) async {
     var tempDir = await getTemporaryDirectory();
     Map<String, List<RecordExport>> itemsMap = {};
     for (var item in offlineRecords) {
@@ -155,14 +155,14 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
       path: fullPath,
     );
 
-    if (!_context.mounted) {
+    if (!context.mounted) {
       return;
     }
 
     final params = ShareParams(
       files: [xFile],
-      text: AppLocalizations.of(_context)!.shareFavoritesText,
-      sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+      text: locales.shareFavoritesText,
+      sharePositionOrigin: context.sharePosition,
     );
 
     await SharePlus.instance.share(params);
@@ -192,19 +192,24 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
     }, ifAbsent: () => [export]);
   }
 
-  /// Imports records from file.
-  Future<List<String>> import(PlatformFile file) async {
+  /// Imports the playlists of the [file], see [ImportService.import].
+  Future<List<String>> import(
+    PlatformFile file, {
+    required DownloadIntoPlaylist download,
+    required bool Function() isActive,
+  }) async {
     final path = file.path;
     final content = path == null
         ? utf8.decode(await file.readAsBytes(), allowMalformed: true)
         : null;
-    if (!_context.mounted) {
+    if (!isActive()) {
       return [];
     }
-    return await ImportService.getInstance().import(
-      path,
-      _context,
-      cnt: content,
+    return ImportService.getInstance().import(
+      path: path,
+      content: content,
+      download: download,
+      isActive: isActive,
     );
   }
 

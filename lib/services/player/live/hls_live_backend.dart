@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
-import 'package:mml_app/types/live_failure.dart';
+import 'package:mml_app/types/livestreams/live_failure.dart';
 
 /// Plays the audio of a livestream with low latency HLS, if WebRTC does not reach the
 /// server. The delay is 1 to 3 seconds.

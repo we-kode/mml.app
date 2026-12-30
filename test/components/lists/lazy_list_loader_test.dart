@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/components/lists/lazy_list_loader.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/album.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/album.dart';
 
 void main() {
   const count = 1000;

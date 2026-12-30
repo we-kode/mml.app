@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:mml_app/extensions/common/dio_exception.dart';
+import 'package:mml_app/models/common/model_list.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/group_visibility.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/services/client/group_visibility.dart';
+import 'package:mml_app/services/common/api.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 class LivestreamService {
   /// Instance of the livestream service.
@@ -54,18 +55,16 @@ class LivestreamService {
   /// [lastHasLivestreams].
   Future<bool?> hasLivestreams() async {
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.post(
         '/media/livestream/list',
-        queryParameters: {
+        query: {
           'take': '1',
           'excludedGroups': await GroupVisibilityService.getInstance()
               .hiddenGroups(),
         },
-        options: Options(
-          method: 'POST',
-          listFormat: ListFormat.multi,
-          extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: true},
-        ),
+        listFormat: ListFormat.multi,
+        silent: true,
+        retry: true,
       );
       final available = (response.data['totalCount'] as int? ?? 0) > 0;
       await SecureStorageService.getInstance().setFlag(
@@ -98,16 +97,13 @@ class LivestreamService {
     }
 
     try {
-      final response = await _apiService.request(
+      final response = await _apiService.get(
         '/media/livestream/capabilities',
-        options: Options(
-          method: 'GET',
-          extra: {ApiService.retryKey: true, ApiService.silentErrorsKey: true},
-        ),
+        silent: true,
       );
       _capabilities = LivestreamCapabilities.fromJson(response.data);
     } on DioException catch (e) {
-      if (e.response?.statusCode != 404) {
+      if (!e.isNotFound) {
         rethrow;
       }
 
@@ -120,10 +116,7 @@ class LivestreamService {
 
   /// Loads stream settings of item by [id].
   Future<Livestream> getLivestream(String id) async {
-    var response = await _apiService.request(
-      '/media/livestream/$id',
-      options: Options(method: 'GET'),
-    );
+    var response = await _apiService.get('/media/livestream/$id');
 
     return Livestream.fromJson(response.data);
   }

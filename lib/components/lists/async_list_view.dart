@@ -1,30 +1,28 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:mml_app/models/common/app_bar_action.dart';
+import 'package:mml_app/components/lists/empty_list.dart';
 import 'package:mml_app/components/common/expandable_fab.dart';
-import 'package:mml_app/components/common/horizontal_spacer.dart';
 import 'package:mml_app/components/lists/lazy_list_loader.dart';
+import 'package:mml_app/components/lists/list_add_button.dart';
 import 'package:mml_app/components/lists/list_group_header.dart';
+import 'package:mml_app/components/lists/list_grouping.dart';
+import 'package:mml_app/components/lists/list_layout.dart';
+import 'package:mml_app/components/lists/measured_list.dart';
 import 'package:mml_app/components/lists/list_entrance.dart';
 import 'package:mml_app/components/lists/list_item_tile.dart';
-import 'package:mml_app/components/lists/list_loading_tile.dart';
 import 'package:mml_app/components/lists/list_subfilter_view.dart';
 import 'package:mml_app/components/dialogs/announcement_banner.dart';
-import 'package:mml_app/components/common/measure_size.dart';
-import 'package:mml_app/components/lists/sliver_offset_list.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/theme/wkd_shape.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/navigation_state.dart';
-import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/subfilter.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/common/navigation_state.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and
 /// loading an amount of [take] data. Also a [subfilter] can be added to filter
@@ -83,9 +81,6 @@ class AsyncListView extends StatefulWidget {
   /// A subfilter widget which can be used to add subfilters like chips for more
   /// filter possibilities.
   final ListSubfilterView? subfilter;
-
-  /// The title shown above the list.
-  final String title;
 
   /// [Filter] to filter the items by display description, e.g. the one of
   /// the search field of the app bar. The list loads again, when it changes.
@@ -150,7 +145,6 @@ class AsyncListView extends StatefulWidget {
   /// Initializes the list view.
   const AsyncListView({
     super.key,
-    required this.title,
     required this.loadData,
     this.subfilter,
     this.filter,
@@ -195,26 +189,16 @@ class _AsyncListViewState extends State<AsyncListView> {
   /// Controller of the list and its scrollbar.
   final ScrollController _scrollController = ScrollController();
 
-  /// Fixed height of one row and of one group header.
-  double? _rowExtent;
-  double? _headerExtent;
+  /// Groups of the items.
+  late final ListGrouping _grouping = ListGrouping(
+    items: () => _loader.items,
+    isShown: () => !(widget.subfilter?.filter.isGrouped ?? false),
+    groupOf: (item) =>
+        widget.groupOf == null ? item.getGroup(context) : widget.groupOf!(item),
+  );
 
-  /// Indicates, whether loaded rows, that were not measured yet, must be
-  /// measured.
-  bool _needsMeasure = true;
-
-  /// Indicates, whether the next measurement replaces the row height instead
-  /// of growing it.
-  bool _remeasure = true;
-
-  /// Items, whose rows were measured.
-  Expando<bool> _measured = Expando();
-
-  /// Indices of the items measured in the current frame.
-  List<int> _measuring = [];
-
-  /// Cached groups of the items.
-  Expando<String> _groups = Expando();
+  /// Heights and positions of the rows.
+  late final ListLayout _layout = ListLayout(_grouping, _scrollController);
 
   /// Number of first rows, which glide in after a load.
   static const int _entranceRows = 12;
@@ -225,10 +209,6 @@ class _AsyncListViewState extends State<AsyncListView> {
   Object _entrance = Object();
 
   DateTime _entranceEnd = DateTime(0);
-
-  /// Start of every row followed by the end of the last row, recomputed
-  /// whenever the items or heights change.
-  List<double> _offsets = [];
 
   /// Indicates, whether the list is currently in multi select mode.
   bool _isInMultiSelectMode = false;
@@ -248,9 +228,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     widget.subfilter?.filter.addListener(_reloadData);
     widget.filter?.addListener(_reloadData);
     widget.reloadTrigger?.addListener(_reloadData);
-    widget.selectedItemsAction?.addListener(_performSelectedItemsAction);
-    widget.exportAction?.addListener(_performSelectedItemsAction);
-    widget.shareAction?.addListener(_performSelectedItemsAction);
+    for (final action in _actions) {
+      action.addListener(_performSelectedItemsAction);
+    }
     widget.navState?.addListener(_backPressed);
     _activeItemId = widget.activeItem?.getIdentifier();
     _onActiveItemChangedSub ??= widget.onActiveItemChanged?.listen((event) {
@@ -270,9 +250,9 @@ class _AsyncListViewState extends State<AsyncListView> {
     widget.subfilter?.filter.removeListener(_reloadData);
     widget.filter?.removeListener(_reloadData);
     widget.reloadTrigger?.removeListener(_reloadData);
-    widget.selectedItemsAction?.removeListener(_performSelectedItemsAction);
-    widget.exportAction?.removeListener(_performSelectedItemsAction);
-    widget.shareAction?.removeListener(_performSelectedItemsAction);
+    for (final action in _actions) {
+      action.removeListener(_performSelectedItemsAction);
+    }
     widget.navState?.removeListener(_backPressed);
     _onActiveItemChangedSub?.cancel();
     _scrollController.dispose();
@@ -283,10 +263,8 @@ class _AsyncListViewState extends State<AsyncListView> {
     super.didChangeDependencies();
     // Measures the rows again, when the text size changes.
     MediaQuery.textScalerOf(context);
-    _needsMeasure = true;
-    _remeasure = true;
-    _measured = Expando();
-    _groups = Expando();
+    _layout.remeasure();
+    _grouping.reset();
   }
 
   /// Lazy loaded items.
@@ -304,10 +282,10 @@ class _AsyncListViewState extends State<AsyncListView> {
           // List, loading indicator or no data widget.
           Expanded(
             child: _loader.isLoading
-                ? _createLoadingWidget()
+                ? const Center(child: CircularProgressIndicator())
                 : (_items!.totalCount > 0
-                      ? _createListViewWidget()
-                      : _createNoDataWidget()),
+                      ? _createList()
+                      : EmptyList(onReload: _reloadData)),
           ),
         ],
       ),
@@ -327,6 +305,13 @@ class _AsyncListViewState extends State<AsyncListView> {
     }
   }
 
+  /// Actions of the app bar for the selected items.
+  List<AppBarAction> get _actions => [
+    ?widget.selectedItemsAction,
+    ?widget.exportAction,
+    ?widget.shareAction,
+  ];
+
   /// Calls the [SelectedItemsAction] if one is provided, when the action is called in the app bar.
   void _performSelectedItemsAction() {
     if (!widget.selectedItemsAction!.enabled) {
@@ -334,38 +319,32 @@ class _AsyncListViewState extends State<AsyncListView> {
       return;
     }
 
-    String? actionId;
-
-    if (widget.selectedItemsAction!.actionPerformed) {
-      actionId = SelectedItemsAction.actionId;
-    } else if (widget.exportAction?.actionPerformed ?? false) {
-      actionId = ExportAction.actionId;
-    } else if (widget.shareAction?.actionPerformed ?? false) {
-      actionId = ShareAction.actionId;
-    }
-
-    if (actionId != null) {
-      var selected = _items?.where(
-        (element) => _selectedItems.any(
-          (item) => item.getIdentifier() == element?.getIdentifier(),
-        ),
-      );
-      widget.onMultiSelect!(actionId, selected?.toList() ?? []).then((value) {
-        widget.selectedItemsAction?.actionPerformedFinished();
-        widget.exportAction?.actionPerformedFinished();
-        widget.shareAction?.actionPerformedFinished();
-        if (value) {
-          widget.selectedItemsAction?.clear();
-          widget.exportAction?.clear();
-          widget.shareAction?.clear();
-          _disableMultiSelectMode();
-          if (widget.selectedItemsAction?.reload ?? false) {
-            _reloadData();
-          }
-        }
-      });
+    final performed = _actions.where((action) => action.actionPerformed);
+    if (performed.isEmpty) {
       return;
     }
+
+    var selected = _items?.where(
+      (element) => _selectedItems.any(
+        (item) => item.getIdentifier() == element?.getIdentifier(),
+      ),
+    );
+    widget.onMultiSelect!(performed.first.id, selected?.toList() ?? []).then((
+      value,
+    ) {
+      for (final action in _actions) {
+        action.actionPerformedFinished();
+      }
+      if (value) {
+        for (final action in _actions) {
+          action.clear();
+        }
+        _disableMultiSelectMode();
+        if (widget.selectedItemsAction?.reload ?? false) {
+          _reloadData();
+        }
+      }
+    });
   }
 
   /// Disables multiselect mode and removes selected items.
@@ -393,58 +372,44 @@ class _AsyncListViewState extends State<AsyncListView> {
     });
   }
 
-  /// Applies a change of the loaded items and keeps the visible items in
-  /// place.
-  void _onItemsChanged(VoidCallback apply) {
+  /// Applies a change of the loaded items.
+  void _onItemsChanged(VoidCallback apply) => _changeLayout(() {
+    apply();
+    if (_loader.isLoading) {
+      _entrance = Object();
+      _entranceEnd = DateTime.now().add(_entranceWindow);
+    }
+    _layout.onItemsChanged(loading: _loader.isLoading);
+  });
+
+  /// Applies a change of the rows and keeps the visible ones in place.
+  void _changeLayout(VoidCallback change) {
     if (!mounted) {
       return;
     }
 
-    final anchor = _scrollAnchor();
-    setState(() {
-      apply();
-      _needsMeasure = true;
-      if (_loader.isLoading) {
-        _entrance = Object();
-        _entranceEnd = DateTime.now().add(_entranceWindow);
-        _rowExtent = null;
-        _remeasure = true;
-        _measured = Expando();
-      }
-      _computeOffsets();
-    });
-    _restoreScrollAnchor(anchor);
+    final anchor = _layout.anchor();
+    setState(change);
+    if (!_loader.isLoading) {
+      _layout.restore(anchor);
+    }
   }
 
-  /// Show a floating action button or an expanding fab.
-  ///
-  /// When no sub action buttons given, only the add action button is shown, when [widget.showAddButton] is true.
-  /// When a list of sub action buttons is provided, an expandable action button will be shown.
+  /// Shows the button to add items or the one with the sub actions.
   Widget _createActionButton() {
+    final subactions = widget.subactions ?? [];
     return Visibility(
       visible:
-          (widget.showAddButton &&
-              widget.subactions != null &&
-              widget.subactions!.isNotEmpty) ||
+          (widget.showAddButton && subactions.isNotEmpty) ||
           widget.addItem != null,
-      child: widget.subactions != null && widget.subactions!.isNotEmpty
-          ? ExpandableFab(children: widget.subactions!)
-          : FloatingActionButton(
-              onPressed: () {
-                if (widget.addItem == null) {
-                  return;
-                }
-
-                widget.addItem!().then((value) {
-                  if (value) {
-                    _reloadData();
-                  }
-                });
-              },
-              tooltip: AppLocalizations.of(context)!.add,
-              child: const Icon(Symbols.add),
-            ),
+      child: ListAddButton(onAdd: _addItem, subactions: subactions),
     );
+  }
+
+  Future<void> _addItem() async {
+    if (await widget.addItem?.call() ?? false) {
+      _reloadData();
+    }
   }
 
   /// Creates the list header with the header and the subfilter.
@@ -463,308 +428,29 @@ class _AsyncListViewState extends State<AsyncListView> {
     );
   }
 
-  /// Creates the list view widget.
-  Widget _createListViewWidget() {
-    return Stack(
-      children: [
-        _rowExtent == null
-            ? _createLoadingWidget()
-            : RefreshIndicator(
-                onRefresh: () async {
-                  _reloadData();
-                },
-                triggerMode: RefreshIndicatorTriggerMode.onEdge,
-                child: Scrollbar(
-                  controller: _scrollController,
-                  interactive: true,
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(context)
-                        .copyWith(scrollbars: false),
-                    child: CustomScrollView(
-                      controller: _scrollController,
-                      slivers: [
-                        SliverOffsetList(
-                          offsets: _offsets,
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) => _createRow(index),
-                            childCount: _items!.length,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-        if (_needsMeasure) _createMeasureWidget(),
-      ],
-    );
-  }
-
-  /// Creates the offstage widget measuring the loaded rows, that were not
-  /// measured yet, a loading row and a group header.
-  Widget _createMeasureWidget() {
-    final items = _items!;
-    _measuring = [];
-    for (var i = 0; i < items.length && _measuring.length < 150; i++) {
-      if (items[i] != null && _measured[items[i]!] == null) {
-        _measuring.add(i);
-      }
-    }
-
-    return Offstage(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_measuring.isNotEmpty)
-            MeasureSize(
-              onHeight: (height) => _headerExtent = height,
-              child: _groupHeader(items[_measuring.first]!, '-', measure: true),
-            ),
-          MeasureSize(
-            onHeight: _onRowsMeasured,
-            child: Stack(
-              children: [
-                const ListLoadingTile(),
-                for (final i in _measuring)
-                  if (_items![i]!.getIdentifier() != null)
-                    _listTile(_items![i]!, i),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Takes over the measured [height] of the rows. The row height only grows,
-  /// unless all rows are measured again.
-  void _onRowsMeasured(double height) {
-    if (!mounted || !_needsMeasure) {
-      return;
-    }
-
-    final anchor = _scrollAnchor();
-    setState(() {
-      for (final i in _measuring) {
-        final item = _items![i];
-        if (item != null) {
-          _measured[item] = true;
-        }
-      }
-      _needsMeasure = _measuring.length == 150;
-      _rowExtent = _remeasure || _rowExtent == null
-          ? height
-          : max(_rowExtent!, height);
-      _remeasure = false;
-      _computeOffsets();
-    });
-    _restoreScrollAnchor(anchor);
-  }
-
-  /// Returns the group of the [item].
-  String _groupOf(ModelBase item) => _groups[item] ??=
-      (widget.groupOf == null
-          ? item.getGroup(context)
-          : widget.groupOf!(item)) ??
-      '';
-
-  /// Indicates whether a group header is shown above the item at [index].
-  bool _hasHeader(int index) {
-    final item = _items![index];
-    if (item == null || (widget.subfilter?.filter.isGrouped ?? false)) {
-      return false;
-    }
-
-    final group = _groupOf(item);
-    final previous = index == 0 ? null : _items![index - 1];
-    return group.isNotEmpty &&
-        (index == 0 || (previous != null && _groupOf(previous) != group));
-  }
-
-  /// Indicates whether the item at [index] is shown as tile.
-  bool _hasTile(int index) =>
-      !_hasHeader(index) || _items![index]!.getIdentifier() != null;
-
-  /// Indicates whether the item at [index] belongs to a shown group, whose
-  /// rows form one block.
-  bool _inGroup(int index) {
-    final item = _items![index];
-    return item != null &&
-        !(widget.subfilter?.filter.isGrouped ?? false) &&
-        _groupOf(item).isNotEmpty;
-  }
-
-  /// Indicates whether the item at [index] is the last one of its group.
-  bool _lastInGroup(int index) =>
-      index + 1 >= _items!.length || _hasHeader(index + 1);
-
-  /// Computes the layout offsets of all rows.
-  void _computeOffsets() {
-    final items = _items;
-    if (items == null || _rowExtent == null) {
-      _offsets = [];
-      return;
-    }
-
-    _offsets = List.filled(items.length + 1, 0);
-    for (var index = 0; index < items.length; index++) {
-      _offsets[index + 1] = _offsets[index] + _extent(index);
-    }
-  }
-
-  /// Returns the height of the row at [index].
-  double _extent(int index) =>
-      (_hasHeader(index) ? _headerExtent ?? 0 : 0) +
-      (_hasTile(index) ? _rowExtent! + _gap(index) : 0);
-
-  /// Returns the space below the row at [index], which separates the rows of
-  /// a group block.
-  double _gap(int index) => !_inGroup(index)
-      ? 0
-      : _lastInGroup(index)
-      ? WkdSpace.s1
-      : _segmentGap;
-
-  /// Space between the rows of a group block.
-  static const double _segmentGap = WkdSpace.s1 / 2;
-
-  /// Returns the index of the first visible row and the scrolled distance
-  /// into it.
-  (int, double)? _scrollAnchor() {
-    if (!_scrollController.hasClients) {
-      return null;
-    }
-
-    final pixels = _scrollController.position.pixels;
-    for (var index = 0; index + 1 < _offsets.length; index++) {
-      if (pixels < _offsets[index + 1]) {
-        return (index, pixels - _offsets[index]);
-      }
-    }
-
-    return null;
-  }
-
-  /// Corrects the scroll position, so that the row of the [anchor] stays in
-  /// place.
-  void _restoreScrollAnchor((int, double)? anchor) {
-    if (anchor == null || _loader.isLoading || !_scrollController.hasClients) {
-      return;
-    }
-
-    final (index, within) = anchor;
-    if (_offsets.isEmpty) {
-      return;
-    }
-
-    final pixels = _offsets[min(index, _offsets.length - 1)] + within;
-
-    final position = _scrollController.position;
-    if (pixels != position.pixels) {
-      position.correctPixels(pixels);
-    }
-  }
-
-  /// Creates the row at [index] with an optional group header and a divider.
-  Widget _createRow(int index) {
-    final isPreviousLoaded = index == 0 || _items![index - 1] != null;
-    if (!isPreviousLoaded) {
-      _loader.request(index - 1);
-    }
-    _loader.request(index);
-
-    final item = _items![index];
-    return Column(
-      children: [
-        if (_hasHeader(index))
-          SizedBox(
-            height: _headerExtent,
-            child: _groupHeader(item!, _groupOf(item)),
-          ),
-        if (_hasTile(index))
-          Expanded(
-            child: _segment(
-              index,
-              OverflowBox(
-                minHeight: 0,
-                maxHeight: double.infinity,
-                child: item == null || !isPreviousLoaded
-                    ? const ListLoadingTile()
-                    : ListEntrance(
-                        key: ValueKey((_entrance, index)),
-                        index: index,
-                        play:
-                            index < _entranceRows &&
-                            DateTime.now().isBefore(_entranceEnd),
-                        child: _listTile(item, index),
-                      ),
-              ),
-            ),
-          ),
-        if (!_inGroup(index))
-          const Divider(height: 0, indent: WkdSpace.s4, endIndent: WkdSpace.s4),
-      ],
-    );
-  }
-
-  /// Puts the [tile] at [index] into the block of its group: rounded at the
-  /// start and end of the group, tight between its rows.
-  Widget _segment(int index, Widget tile) {
-    if (!_inGroup(index)) {
-      return ClipRect(child: tile);
-    }
-
-    Radius corner(bool outer) =>
-        Radius.circular(outer ? WkdShape.medium : WkdShape.extraSmall);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(WkdSpace.s3, 0, WkdSpace.s3, _gap(index)),
-      child: ClipRRect(
-        borderRadius: BorderRadius.vertical(
-          top: corner(_hasHeader(index)),
-          bottom: corner(_lastInGroup(index)),
-        ),
-        child: Material(
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: tile,
-        ),
-      ),
-    );
-  }
-
-  /// Creates a loading indicator widget.
-  Widget _createLoadingWidget() {
-    return const Center(child: CircularProgressIndicator());
-  }
-
-  /// Creates a widget that will be shown, if no data were loaded or an error
-  /// occurred during loading of data.
-  Widget _createNoDataWidget() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(AppLocalizations.of(context)!.noData, softWrap: true),
-          horizontalSpacer,
-          TextButton.icon(
-            onPressed: _reloadData,
-            icon: const Icon(Symbols.refresh),
-            label: Text(AppLocalizations.of(context)!.reload),
-          ),
-        ],
-      ),
-    );
-  }
+  /// Creates the rows of the items.
+  Widget _createList() => MeasuredList(
+    items: _items!,
+    grouping: _grouping,
+    layout: _layout,
+    controller: _scrollController,
+    onRefresh: _reloadData,
+    onRequest: _loader.request,
+    onLayoutChanged: _changeLayout,
+    tileBuilder: _listTile,
+    headerBuilder: _groupHeader,
+  );
 
   /// Creates the group header showing the [group] of the [item], which
   /// filters the list by the group on a tap.
-  Widget _groupHeader(ModelBase item, String group, {bool measure = false}) {
+  Widget _groupHeader(ModelBase item, String group, {bool isMeasured = false}) {
     final filter = widget.subfilter == null || _isInMultiSelectMode
         ? null
         : widget.groupFilterOf?.call(item) ??
               (widget.groupOf == null ? item.getGroupFilter() : null);
     final (label, detail) = widget.groupLinesOf == null
         ? (group, null)
-        : measure
+        : isMeasured
         ? (group, group)
         : widget.groupLinesOf!(item, group);
     return ListGroupHeader(
@@ -784,8 +470,9 @@ class _AsyncListViewState extends State<AsyncListView> {
   }
 
   /// Creates a tile widget for one list [item] at the given [index].
-  Widget _listTile(ModelBase item, int index) {
-    return ListItemTile(
+  /// The first rows glide in after a load, unless they are only measured.
+  Widget _listTile(ModelBase item, int index, {bool isMeasured = false}) {
+    final tile = ListItemTile(
       item: item,
       active: item.getIdentifier() == _activeItemId,
       selecting: _isInMultiSelectMode,
@@ -819,6 +506,15 @@ class _AsyncListViewState extends State<AsyncListView> {
               _onItemChecked(index);
             },
     );
+    return isMeasured
+        ? tile
+        : ListEntrance(
+            key: ValueKey((_entrance, index)),
+            index: index,
+            play:
+                index < _entranceRows && DateTime.now().isBefore(_entranceEnd),
+            child: tile,
+          );
   }
 
   /// Stores the identifier of the item at the [index] or removes it, when

@@ -292,9 +292,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearLogs => 'Clear logs';
 
   @override
-  String get showLogs => 'Show logs';
-
-  @override
   String get livestreams => 'Livestreams';
 
   @override

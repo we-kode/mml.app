@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/cover_accent.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 

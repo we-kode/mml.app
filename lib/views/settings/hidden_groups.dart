@@ -1,12 +1,13 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/settings/record_settings.dart';
+import 'package:mml_app/components/common/empty_state.dart';
 import 'package:mml_app/arguments/navigation_arguments.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/wkd_switch_tile.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/client_group.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/theme/wkd_space.dart';
+import 'package:mml_app/models/client/client_group.dart';
+import 'package:mml_app/models/common/filter.dart';
 import 'package:mml_app/view_models/settings/settings.dart';
 
 /// Page of the settings to choose the groups, whose records and livestreams
@@ -36,9 +37,9 @@ class HiddenGroupsScreen extends StatefulWidget {
 
   /// Opens the page with the groups of the [vm] in the navigator of the
   /// [context], with a back button and a search in the app bar.
-  static Future<void> open(BuildContext context, SettingsViewModel vm) {
+  static Future<void> open(BuildContext context, RecordSettingsViewModel vm) {
     final bar = FilterAppBar(
-      title: vm.locales.visibleGroups,
+      title: AppLocalizations.of(context)!.visibleGroups,
       titleOf: (locales) => locales.visibleGroups,
       enableBack: true,
       enableFilter: true,
@@ -109,19 +110,9 @@ class _HiddenGroupsScreenState extends State<HiddenGroupsScreen> {
     );
 
     if (matching.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(WkdSpace.s8),
-        child: Column(
-          children: [
-            const Icon(Symbols.search_off, size: WkdSpace.s12),
-            const SizedBox(height: WkdSpace.s2),
-            Text(
-              locales.settingsNoResults,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
-        ),
+      return EmptyState(
+        icon: Symbols.search_off,
+        text: locales.settingsNoResults,
       );
     }
 

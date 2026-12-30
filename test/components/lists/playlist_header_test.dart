@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/playlist_header.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 
 void main() {
   Future<void> show(

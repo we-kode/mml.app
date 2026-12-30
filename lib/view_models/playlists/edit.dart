@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/models/playlist.dart';
+import 'package:mml_app/view_models/common/disposable_notifier.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/view_models/playlists/states.dart';
+import 'package:mml_app/services/common/messenger.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// ViewModel of the create/edit dialog for playlists.
-class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
+class PlaylistEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, InitOnce {
   /// [PlaylistDBService] that handles the requests to the database.
   final PlaylistDBService _service = PlaylistDBService.getInstance();
 
@@ -16,9 +17,6 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
 
   /// Name of name field in the errors response.
   final String nameField = 'Name';
-
-  /// Current build context.
-  late BuildContext _context;
 
   /// Playlist model for creation or modification.
   late Playlist playlist;
@@ -36,8 +34,6 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
       initOnce(context, () => _initialize(context, playlistId));
 
   Future<bool> _initialize(BuildContext context, int? playlistId) async {
-    _context = context;
-
     if (playlistId == null) {
       return Future.microtask(() {
         playlist = Playlist();
@@ -47,7 +43,7 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
       });
     }
 
-    var nav = Navigator.of(_context);
+    var nav = Navigator.of(context);
     playlist = await _service.getPlaylist(playlistId);
     if (playlist.id == null) {
       var messenger = MessengerService.getInstance();
@@ -77,27 +73,25 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
   /// Whether the playlist is being saved; the save button shows the progress.
   bool saving = false;
 
-  /// Saves (creates or updates) the playlist and closes the playlist dialog on success.
-  void savePlaylist() async {
-    var nav = Navigator.of(_context);
-
+  /// Saves (creates or updates) the playlist and returns whether it was saved.
+  Future<bool> savePlaylist() async {
     if (saving ||
         !playlistLoadedSuccessfully ||
         !formKey.currentState!.validate()) {
-      return;
+      return false;
     }
 
     formKey.currentState!.save();
     saving = true;
     notifyListeners();
 
-    var shouldClose = false;
+    var saved = false;
 
     try {
       await (playlist.id != null
           ? _service.updatePlaylist(playlist)
           : _service.createPlaylist(playlist));
-      shouldClose = true;
+      saved = true;
     } on DatabaseException catch (e) {
       if (e.isUniqueConstraintError()) {
         errors = Map.from({
@@ -109,12 +103,11 @@ class PlaylistEditDialogViewModel extends ChangeNotifier with InitOnce {
       }
     } finally {
       saving = false;
-      if (shouldClose) {
-        nav.pop(EditState.save);
-      } else if (_context.mounted) {
+      if (!saved) {
         notifyListeners();
       }
     }
+    return saved;
   }
 
   /// Adds errors from backend for passed [fieldName] to the [error] string

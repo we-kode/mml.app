@@ -1,5 +1,6 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/player/player_title.dart';
 import 'package:mml_app/components/player/cover_accent_theme.dart';
 import 'package:mml_app/components/player/full_player.dart';
 import 'package:mml_app/components/live/live_loudness.dart';
@@ -12,7 +13,7 @@ import 'package:mml_app/components/player/player_text_hero.dart';
 import 'package:mml_app/services/player/live/live_levels.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/theme/wkd_motion.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
@@ -109,7 +110,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           PlayerTextHero(
-                            tag: FullPlayer.titleTag,
+                            tag: PlayerTitle.titleTag,
                             text: title,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: colors.onSurface,
@@ -125,7 +126,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                                   ),
                                 )
                               : PlayerTextHero(
-                                  tag: FullPlayer.artistTag,
+                                  tag: PlayerTitle.artistTag,
                                   text: subtitle,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,

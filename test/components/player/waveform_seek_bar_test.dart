@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/waveform_painter.dart';
 import 'package:mml_app/components/player/waveform_seek_bar.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/waveform.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/common/api.dart';
+import 'package:mml_app/services/common/file.dart';
+import 'package:mml_app/services/records/waveform.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 final _record = Record(recordId: 'r', checksum: 'c');
 

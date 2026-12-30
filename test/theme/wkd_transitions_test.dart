@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/theme/wkd_fade_through.dart';
 import 'package:mml_app/view_models/settings/faq.dart';
 import 'package:mml_app/view_models/settings/license.dart';

@@ -1,12 +1,14 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/common/app_bar_action.dart';
+import 'package:mml_app/components/common/empty_state.dart';
 import 'package:mml_app/components/lists/cover_mosaic.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// Playlists as grid of cards with the covers of their records, below the
@@ -75,8 +77,9 @@ class _PlaylistGridState extends State<PlaylistGrid> {
     super.initState();
     widget.filter.addListener(_reload);
     widget.reloadTrigger?.addListener(_reload);
-    widget.selectedItemsAction?.addListener(_selectionActionChanged);
-    widget.exportAction?.addListener(_selectionActionChanged);
+    for (final action in _actions) {
+      action.addListener(_selectionActionChanged);
+    }
     // a selection left open, e.g. when the page was changed, is not shown again
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => widget.selectedItemsAction?.clear(),
@@ -87,8 +90,9 @@ class _PlaylistGridState extends State<PlaylistGrid> {
   void dispose() {
     widget.filter.removeListener(_reload);
     widget.reloadTrigger?.removeListener(_reload);
-    widget.selectedItemsAction?.removeListener(_selectionActionChanged);
-    widget.exportAction?.removeListener(_selectionActionChanged);
+    for (final action in _actions) {
+      action.removeListener(_selectionActionChanged);
+    }
     super.dispose();
   }
 
@@ -116,6 +120,11 @@ class _PlaylistGridState extends State<PlaylistGrid> {
     widget.onSelectionChanged(_selected);
   }
 
+  List<AppBarAction> get _actions => [
+    ?widget.selectedItemsAction,
+    ?widget.exportAction,
+  ];
+
   // the app bar ended the selection or called one of its actions
   Future<void> _selectionActionChanged() async {
     final action = widget.selectedItemsAction;
@@ -127,18 +136,15 @@ class _PlaylistGridState extends State<PlaylistGrid> {
       return;
     }
 
-    final export = widget.exportAction;
-    final actionId = action.actionPerformed
-        ? SelectedItemsAction.actionId
-        : export?.actionPerformed ?? false
-        ? ExportAction.actionId
-        : null;
-    if (actionId == null) {
+    final performed = _actions.where((action) => action.actionPerformed);
+    if (performed.isEmpty) {
       return;
     }
 
-    action.actionPerformedFinished();
-    export?.actionPerformedFinished();
+    final actionId = performed.first.id;
+    for (final action in _actions) {
+      action.actionPerformedFinished();
+    }
     if (await widget.onAction(actionId, _selected) && mounted) {
       action.clear();
       _reload();
@@ -148,7 +154,6 @@ class _PlaylistGridState extends State<PlaylistGrid> {
   @override
   Widget build(BuildContext context) {
     final locales = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return Column(
       children: [
         Expanded(
@@ -162,13 +167,9 @@ class _PlaylistGridState extends State<PlaylistGrid> {
               final playlists = snapshot.data ?? [];
               if (playlists.isEmpty) {
                 return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Symbols.folder_special, size: WkdSpace.s12),
-                      const SizedBox(height: WkdSpace.s2),
-                      Text(locales.noData, style: theme.textTheme.bodyLarge),
-                    ],
+                  child: EmptyState(
+                    icon: Symbols.folder_special,
+                    text: locales.noData,
                   ),
                 );
               }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
@@ -10,12 +11,12 @@ import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/lists/playlist_grid.dart';
 import 'package:mml_app/components/lists/playlist_header.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/subfilter.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 import 'package:mml_app/view_models/playlists/overview.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:mml_app/views/playlists/edit.dart';
@@ -63,7 +64,15 @@ class PlaylistScreen extends StatelessWidget {
                         return;
                       }
 
-                      var notDownloaded = await vm.import(selected);
+                      var notDownloaded = await vm.import(
+                        selected,
+                        download: (records, playlist) => DownloadFlow.download(
+                          records,
+                          context,
+                          playlist: playlist,
+                        ),
+                        isActive: () => context.mounted,
+                      );
                       vm.update();
 
                       if (notDownloaded.isEmpty) {
@@ -128,7 +137,7 @@ class PlaylistScreen extends StatelessWidget {
                   List<ModelBase?> selected,
                 ) async {
                   if (actionId == ExportAction.actionId) {
-                    vm.exportRecords(selected);
+                    vm.exportRecords(selected, context);
                     return true;
                   }
 
@@ -157,7 +166,6 @@ class PlaylistScreen extends StatelessWidget {
                 }
 
                 return AsyncListView(
-                  title: vm.locales.playlist,
                   selectedItemsAction: appBar?.listAction,
                   exportAction: appBar?.exportAction,
                   filter: appBar?.filter,

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/player_progress_hero.dart';
 import 'package:mml_app/components/player/waveform_seek_bar.dart';
-import 'package:mml_app/extensions/duration_double.dart';
+import 'package:mml_app/extensions/common/duration_double.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart';

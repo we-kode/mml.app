@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:mml_app/components/filter/filter_tag_bar.dart';
 import 'package:mml_app/components/filter/filter_tag_chip.dart';
 import 'package:mml_app/components/lists/list_subfilter_view.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
 import 'package:mml_app/view_models/records/record_tag_filter.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';

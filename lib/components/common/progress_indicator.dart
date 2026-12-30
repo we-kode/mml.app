@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/router.dart';
 
 /// Runs the [action] under a progress overlay, which prevents user
 /// interaction until it ends, also if it fails. Never use it while a form is

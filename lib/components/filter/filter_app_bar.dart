@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/models/common/app_bar_action.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
 import 'package:mml_app/components/player/similar_records_sheet.dart';
 import 'package:mml_app/components/player/transcript_sheet.dart';
 import 'package:mml_app/components/filter/wkd_search_bar.dart';
-import 'package:mml_app/models/navigation_state.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/models/common/navigation_state.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/view_models/records/record_actions.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
@@ -98,12 +99,7 @@ class FilterAppBarState extends State<FilterAppBar> {
     // a bar shown again, e.g. after going back, keeps its search open
     _searching = widget.filter.textFilter?.isNotEmpty ?? false;
     widget.filter.addListener(_filterChanged);
-    widget.pageActions.addListener(_updateState);
-    widget.selectionActions.addListener(_updateState);
-    widget.listAction?.addListener(_updateState);
-    widget.shareAction?.addListener(_updateState);
-    widget.navigationState.addListener(_updateState);
-    widget.selectedRecord.addListener(_updateState);
+    _listenables(widget).addListener(_updateState);
     super.initState();
   }
 
@@ -117,54 +113,26 @@ class FilterAppBarState extends State<FilterAppBar> {
       _filterChanged();
     }
 
-    if (oldWidget.pageActions != widget.pageActions) {
-      oldWidget.pageActions.removeListener(_updateState);
-      widget.pageActions.addListener(_updateState);
-    }
-
-    if (oldWidget.selectionActions != widget.selectionActions) {
-      oldWidget.selectionActions.removeListener(_updateState);
-      widget.selectionActions.addListener(_updateState);
-    }
-
-    if (oldWidget.listAction != widget.listAction) {
-      oldWidget.listAction?.removeListener(_updateState);
-      widget.listAction?.addListener(_updateState);
-    }
-
-    if (oldWidget.navigationState != widget.navigationState) {
-      oldWidget.navigationState.removeListener(_updateState);
-      widget.navigationState.addListener(_updateState);
-    }
-
-    if (oldWidget.selectedRecord != widget.selectedRecord) {
-      oldWidget.selectedRecord.removeListener(_updateState);
-      widget.selectedRecord.addListener(_updateState);
-    }
-
-    if (oldWidget.exportAction != widget.exportAction) {
-      oldWidget.exportAction?.removeListener(_updateState);
-      widget.exportAction?.addListener(_updateState);
-    }
-
-    if (oldWidget.shareAction != widget.shareAction) {
-      oldWidget.shareAction?.removeListener(_updateState);
-      widget.shareAction?.addListener(_updateState);
-    }
+    _listenables(oldWidget).removeListener(_updateState);
+    _listenables(widget).addListener(_updateState);
   }
 
   @override
-  void dispose() async {
-    super.dispose();
+  void dispose() {
     widget.filter.removeListener(_filterChanged);
-    widget.pageActions.removeListener(_updateState);
-    widget.selectionActions.removeListener(_updateState);
-    widget.listAction?.removeListener(_updateState);
-    widget.shareAction?.removeListener(_updateState);
-    widget.exportAction?.removeListener(_updateState);
-    widget.navigationState.removeListener(_updateState);
-    widget.selectedRecord.removeListener(_updateState);
+    _listenables(widget).removeListener(_updateState);
+    super.dispose();
   }
+
+  Listenable _listenables(FilterAppBar bar) => Listenable.merge([
+    bar.pageActions,
+    bar.selectionActions,
+    bar.listAction,
+    bar.shareAction,
+    bar.exportAction,
+    bar.navigationState,
+    bar.selectedRecord,
+  ]);
 
   /// Updates the state if the [SelectedItemsAction] state changed.
   void _updateState() {
@@ -221,10 +189,8 @@ class FilterAppBarState extends State<FilterAppBar> {
       backgroundColor: Theme.of(context).colorScheme.surface,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: widget.listAction != null && widget.listAction!.enabled
-          ? 104
-          : null,
-      leading: widget.listAction != null && widget.listAction!.enabled
+      leadingWidth: idle ? null : 104,
+      leading: !idle
           ? Row(
               children: [
                 IconButton(
@@ -256,7 +222,7 @@ class FilterAppBarState extends State<FilterAppBar> {
             )
           : null,
       title: Visibility(
-        visible: widget.listAction == null || !widget.listAction!.enabled,
+        visible: idle,
         child: Text(
           widget.navigationState.path ?? _getLocalizedString(context),
           maxLines: 1,
@@ -362,38 +328,24 @@ class FilterAppBarState extends State<FilterAppBar> {
 
   /// Creates the actions of the app bar.
   List<Widget> _createActions() {
-    var selecting = widget.listAction?.enabled ?? false;
-    return widget.listAction == null &&
-            widget.exportAction == null &&
-            widget.onShareLink == null
-        ? []
-        : [
-            if (widget.onShareLink != null && !selecting)
-              _shareLinkButton(context),
-            if (selecting) ..._selectedRecordActions(),
-            if (selecting && (widget.shareAction?.visible ?? false))
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.shareAction!.actionPerformed = true;
-                }),
-                icon: widget.shareAction!.icon,
-                tooltip: AppLocalizations.of(context)!.shareDownloadLink,
-              ),
-            if (widget.exportAction != null && widget.listAction!.enabled)
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.exportAction!.actionPerformed = true;
-                }),
-                icon: widget.exportAction!.icon,
-                tooltip: AppLocalizations.of(context)!.share,
-              ),
-            if (widget.listAction != null && widget.listAction!.enabled)
-              IconButton(
-                onPressed: () => setState(() {
-                  widget.listAction!.actionPerformed = true;
-                }),
-                icon: widget.listAction!.icon,
-              ),
-          ];
+    final locales = AppLocalizations.of(context)!;
+    if (!(widget.listAction?.enabled ?? false)) {
+      return [if (widget.onShareLink != null) _shareLinkButton(context)];
+    }
+
+    return [
+      ..._selectedRecordActions(),
+      if (widget.shareAction case final share? when share.visible)
+        _actionButton(share, locales.shareDownloadLink),
+      if (widget.exportAction case final export?)
+        _actionButton(export, locales.share),
+      _actionButton(widget.listAction!),
+    ];
   }
+
+  Widget _actionButton(AppBarAction action, [String? tooltip]) => IconButton(
+    onPressed: () => setState(() => action.actionPerformed = true),
+    icon: action.icon,
+    tooltip: tooltip,
+  );
 }

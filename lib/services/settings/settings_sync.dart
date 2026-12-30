@@ -1,0 +1,207 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:mml_app/services/common/sync_scheduler.dart';
+import 'package:mml_app/types/settings/settings_category.dart';
+import 'package:mml_app/types/settings/settings_sync_state.dart';
+import 'package:mml_app/services/common/api.dart';
+import 'package:mml_app/services/settings/appearance.dart';
+import 'package:mml_app/services/settings/local_settings.dart';
+import 'package:mml_app/services/client/privacy_consent.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
+
+/// Service that backs up the chosen categories of the personal settings on the server and applies settings transferred to this client.
+///
+/// The device is the source of its settings. The server keeps a copy, which an admin can transfer to a new device of the user.
+class SettingsSyncService {
+  /// Instance of the service.
+  static final SettingsSyncService _instance = SettingsSyncService._();
+
+  /// Version of the format of the settings on the server.
+  static const int version = 1;
+
+  static const String _path = '/media/clientSettings';
+
+  final ApiService _api;
+  final SecureStorageService _store;
+  final LocalSettingsService _local;
+  final Future<bool> Function() _consentAnswered;
+
+  late final SyncScheduler _scheduler = SyncScheduler(_sync);
+  bool _started = false;
+
+  SettingsSyncService._([
+    ApiService? api,
+    SecureStorageService? store,
+    LocalSettingsService? local,
+    Future<bool> Function()? consentAnswered,
+  ]) : _api = api ?? ApiService.getInstance(),
+       _store = store ?? SecureStorageService.getInstance(),
+       _local = local ?? LocalSettingsService.getInstance(),
+       _consentAnswered =
+           consentAnswered ??
+           (() => PrivacyConsentService.getInstance().isAnswered());
+
+  /// Creates a service, that accesses the server with [api], stores its state in [store] and reads and applies the settings with
+  /// [local]. [consentAnswered] returns, whether the user answered the privacy consent.
+  @visibleForTesting
+  factory SettingsSyncService.withDependencies(
+    ApiService api,
+    SecureStorageService store,
+    LocalSettingsService local,
+    Future<bool> Function() consentAnswered,
+  ) {
+    return SettingsSyncService._(api, store, local, consentAnswered);
+  }
+
+  /// Returns the singleton instance of the [SettingsSyncService].
+  static SettingsSyncService getInstance() {
+    return _instance;
+  }
+
+  /// Sends changes of the appearance after a short delay.
+  void start() {
+    if (!_started) {
+      _started = true;
+      AppearanceService.getInstance().addListener(changed);
+    }
+  }
+
+  /// Loads the state of the backup.
+  Future<SettingsSyncState> loadState() async =>
+      SettingsSyncState.fromJson(await _store.getJson(StorageKey.settingsSync));
+
+  Future<void> _save(SettingsSyncState state) =>
+      _store.setJson(StorageKey.settingsSync, state.toJson());
+
+  /// Saves whether the settings are stored on the server. The server is updated, after the setting stayed unchanged for
+  /// [SyncScheduler.settingDelay].
+  Future<void> setEnabled(bool enabled) async {
+    final state = await loadState();
+    state
+      ..enabled = enabled
+      ..changedAt = DateTime.now();
+    await _save(state);
+    _scheduler.changed(SyncScheduler.settingDelay);
+  }
+
+  /// Saves whether the [category] is stored on the server and sends the change after a short delay.
+  Future<void> setCategory(SettingsCategory category, bool enabled) async {
+    final state = await loadState();
+    enabled
+        ? state.categories.add(category)
+        : state.categories.remove(category);
+    await _save(state);
+    changed();
+  }
+
+  /// Sends the settings after a short delay, e.g. after the user changed a setting.
+  void changed() => _scheduler.changed();
+
+  /// Synchronizes the settings with the server. Errors are not shown, failed attempts are repeated later.
+  Future<void> sync() => _scheduler.run();
+
+  Future<void> _sync() async {
+    if (!await _consentAnswered()) {
+      return;
+    }
+
+    final state = await loadState();
+    final clientId = await _store.get(StorageKey.clientId);
+    if (clientId != state.clientId) {
+      // the state of a former registration does not apply to this client, which may already have transferred settings on the server.
+      state
+        ..clientId = clientId
+        ..confirmedEnabled = true
+        ..transferRevision = 0;
+      await _save(state);
+    }
+
+    if (state.enabled != state.confirmedEnabled) {
+      if (_scheduler.postpone(state.changedAt)) {
+        return;
+      }
+
+      if (!state.enabled) {
+        await _api.delete(_path, silent: true);
+      }
+
+      state.confirmedEnabled = state.enabled;
+      await _save(state);
+    }
+
+    if (!state.enabled) {
+      return;
+    }
+
+    final server = (await _api.get(_path, silent: true)).data;
+    // decoded again, so nested objects are typed json objects.
+    final payload = jsonDecode(jsonEncode(server['payload']));
+    final revision = server['transferRevision'] as int;
+    if (revision != state.transferRevision) {
+      if (payload is Map<String, dynamic>) {
+        await _receive(payload, state);
+      }
+      state.transferRevision = revision;
+      await _save(state);
+    }
+
+    final local = {
+      'version': version,
+      'categories': state.categories.map((c) => c.name).toList(),
+      'values': await _local.collect(state.categories),
+    };
+    if (_canonical(local) == _canonical(payload)) {
+      return;
+    }
+
+    try {
+      await _api.put(
+        _path,
+        data: {'payload': local, 'transferRevision': state.transferRevision},
+        silent: true,
+      );
+    } on DioException catch (e) {
+      switch (e.response?.statusCode) {
+        case HttpStatus.conflict:
+          // settings were transferred to this client meanwhile.
+          _scheduler.repeat();
+        case HttpStatus.badRequest:
+          // rejected settings are not sent again until they change.
+          break;
+        default:
+          rethrow;
+      }
+    }
+  }
+
+  Future<void> _receive(
+    Map<String, dynamic> payload,
+    SettingsSyncState state,
+  ) async {
+    final categories = payload['categories'];
+    final values = payload['values'];
+    if (categories is! List || values is! Map<String, dynamic>) {
+      return;
+    }
+
+    state.categories = categories.map(SettingsCategory.parse).nonNulls.toSet();
+    await _local.apply(values, state.categories);
+  }
+
+  /// Encodes [value] with sorted keys, so equal settings are equal regardless of the key order.
+  static String _canonical(Object? value) => jsonEncode(_sorted(value));
+
+  static Object? _sorted(Object? value) => switch (value) {
+    Map() => {
+      for (final key in value.keys.map((k) => '$k').toList()..sort())
+        key: _sorted(value[key]),
+    },
+    List() => value.map(_sorted).toList(),
+    _ => value,
+  };
+}

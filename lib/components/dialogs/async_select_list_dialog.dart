@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/lists/empty_list.dart';
 import 'package:mml_app/components/lists/list_loading_tile.dart';
 import 'package:mml_app/components/filter/wkd_search_bar.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/components/filter/filter_dialog_frame.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:mml_app/components/common/horizontal_spacer.dart';
 import 'package:mml_app/components/lists/lazy_list_loader.dart';
-import 'package:mml_app/models/model_list.dart';
+import 'package:mml_app/models/common/model_list.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and
@@ -94,7 +94,7 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
               ? _createLoadingWidget()
               : (_items!.totalCount > 0
                     ? _createListViewWidget()
-                    : _createNoDataWidget()),
+                    : EmptyList(onReload: _reloadData)),
         ),
       ],
     );
@@ -146,25 +146,6 @@ class _AsyncSelectListDialogState extends State<AsyncSelectListDialog> {
   /// Creates a loading indicator widget.
   Widget _createLoadingWidget() {
     return const Center(child: CircularProgressIndicator());
-  }
-
-  /// Creates a widget that will be shown, if no data were loaded or an error
-  /// occurred during loading of data.
-  Widget _createNoDataWidget() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(AppLocalizations.of(context)!.noData, softWrap: true),
-          horizontalSpacer,
-          TextButton.icon(
-            onPressed: _reloadData,
-            icon: const Icon(Symbols.refresh),
-            label: Text(AppLocalizations.of(context)!.reload),
-          ),
-        ],
-      ),
-    );
   }
 
   /// Creates the list header widget with filter and remove action buttons.

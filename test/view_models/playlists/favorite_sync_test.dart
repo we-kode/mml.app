@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/pending_favorite.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/playlists/pending_favorite.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/db/favorite_db.dart';
-import 'package:mml_app/services/favorite_sync.dart';
-import 'package:mml_app/services/record.dart';
+import 'package:mml_app/services/playlists/favorite_sync.dart';
+import 'package:mml_app/services/records/record.dart';
 import 'package:mml_app/view_models/playlists/favorite_sync.dart';
 
 class _Db extends Fake implements FavoriteDBService {

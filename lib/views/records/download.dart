@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/common/model_base.dart';
 import 'package:mml_app/view_models/records/download.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
@@ -32,11 +32,17 @@ class RecordDownloadDialog extends StatelessWidget {
           listen: false,
         );
         var locales = AppLocalizations.of(context)!;
+        final navigator = Navigator.of(context);
 
         return AlertDialog(
           title: Text(locales.download),
           content: FutureBuilder(
-            future: vm.init(context, records, playlists),
+            future: vm.init(
+              context,
+              records,
+              playlists,
+              onFinished: navigator.pop,
+            ),
             builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
               if (!snapshot.hasData) {
                 return const Column(

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:mml_app/extensions/bool.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/record_view_settings.dart';
+import 'package:mml_app/extensions/common/bool.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
 import 'package:mml_app/services/db/db.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -64,7 +64,7 @@ class RecordViewSettingsDBService {
   /// Saves the ID3 tag [filter] of the [key].
   Future saveID3Filter(String key, String filter) async {
     final db = await _database;
-    db.insert(DBService.tID3Filters, {
+    await db.insert(DBService.tID3Filters, {
       'key': key,
       'filter': filter,
     }, conflictAlgorithm: ConflictAlgorithm.replace);

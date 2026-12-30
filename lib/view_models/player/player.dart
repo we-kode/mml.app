@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/waveform.dart';
+import 'package:mml_app/services/records/waveform.dart';
 
 /// View model of the player. It keeps no state of its own, so widgets create
 /// it, whenever they are built.
@@ -17,6 +17,10 @@ class PlayerViewModel {
 
   /// Whether the player is shown.
   bool get isOpen => _player.isOpen.value;
+
+  /// Notifies, when the full player should be shown, because the user started
+  /// a record.
+  Stream<void> get fullPlayerRequests => _player.fullPlayerRequests;
 
   /// State of the player or null, until a record is played.
   PlayerState? get state => _player.playerState;

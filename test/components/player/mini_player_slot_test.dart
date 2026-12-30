@@ -6,7 +6,7 @@ import 'package:mml_app/components/player/full_player.dart';
 import 'package:mml_app/components/player/mini_player.dart';
 import 'package:mml_app/components/player/mini_player_slot.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';

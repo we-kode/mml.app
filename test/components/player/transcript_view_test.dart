@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/transcript_view.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/transcript.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/transcript.dart';
 
 void main() {
   testWidgets('shows labels as bold headings larger than the text', (

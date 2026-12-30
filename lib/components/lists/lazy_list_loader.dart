@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/model_list.dart';
+import 'package:mml_app/models/common/model_list.dart';
 
 /// Function loading [take] items of a list starting from [offset].
 typedef LoadWindowFunction = Future<ModelList> Function(int offset, int take);

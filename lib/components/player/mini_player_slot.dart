@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/full_player.dart';
@@ -9,7 +11,8 @@ import 'package:mml_app/theme/wkd_motion.dart';
 /// Place of the [MiniPlayer] above the navigation. The pill rises out of the
 /// navigation, when the player opens, and sinks into it, when the playback
 /// ends, while its place closes. Ended from the full player, which covers
-/// the pill, it disappears at once.
+/// the pill, it disappears at once. It also opens the [FullPlayer], when the
+/// user starts a record.
 class MiniPlayerSlot extends StatefulWidget {
   /// Initializes the place.
   const MiniPlayerSlot({super.key});
@@ -42,18 +45,28 @@ class _MiniPlayerSlotState extends State<MiniPlayerSlot>
 
   PlayerState? _state;
 
+  late final StreamSubscription<void> _requests;
+
   @override
   void initState() {
     super.initState();
     _state = _vm.state;
     _open.addListener(_changed);
+    _requests = _vm.fullPlayerRequests.listen((_) => _openFullPlayer());
   }
 
   @override
   void dispose() {
+    _requests.cancel();
     _open.removeListener(_changed);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _openFullPlayer() {
+    if (mounted) {
+      FullPlayer.open(context);
+    }
   }
 
   void _changed() {

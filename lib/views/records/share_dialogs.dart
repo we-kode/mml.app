@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/components/dialogs/share_options_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/share_check.dart';
-import 'package:mml_app/models/share_options.dart';
+import 'package:mml_app/models/share/share_check.dart';
+import 'package:mml_app/models/share/share_options.dart';
 
 /// Dialogs of sharing a download link of the selected records.
 abstract final class ShareDialogs {

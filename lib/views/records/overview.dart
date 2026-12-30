@@ -4,13 +4,13 @@ import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_folder.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/subfilter.dart';
-import 'package:mml_app/types/record_grouping.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_folder.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/common/subfilter.dart';
+import 'package:mml_app/types/records/record_grouping.dart';
 import 'package:mml_app/view_models/records/overview.dart';
 import 'package:mml_app/views/records/record_tag_filter.dart';
 import 'package:provider/provider.dart';
@@ -36,7 +36,6 @@ class RecordsScreen extends StatelessWidget {
           builder: (context, _) {
             final grouping = vm.grouping;
             return AsyncListView(
-              title: vm.locales.records,
               subfilter: RecordTagFilter(tagFilter: vm.tagFilter),
               groupOf: grouping == RecordGrouping.dateAndAlbum
                   ? null
