@@ -3,9 +3,9 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/live/live_badge.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 import 'package:mml_app/theme/wkd_size.dart';
 
 part 'livestream.g.dart';

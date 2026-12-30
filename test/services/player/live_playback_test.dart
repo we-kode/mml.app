@@ -9,10 +9,10 @@ import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
 import 'package:mml_app/services/player/live/live_playback.dart';
-import 'package:mml_app/types/live_failure.dart';
-import 'package:mml_app/types/live_playback_state.dart';
-import 'package:mml_app/types/live_way.dart';
-import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/types/livestreams/live_failure.dart';
+import 'package:mml_app/types/livestreams/live_playback_state.dart';
+import 'package:mml_app/types/livestreams/live_way.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 
 class FakeBackend implements LiveBackend {
   @override

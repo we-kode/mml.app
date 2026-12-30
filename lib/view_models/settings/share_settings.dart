@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/share_options.dart';
-import 'package:mml_app/services/settings_sync.dart';
-import 'package:mml_app/services/share.dart';
+import 'package:mml_app/models/share/share_options.dart';
+import 'package:mml_app/services/settings/settings_sync.dart';
+import 'package:mml_app/services/share/share.dart';
 
 /// View model of the page with the defaults of share links.
 class ShareSettingsViewModel extends ChangeNotifier {

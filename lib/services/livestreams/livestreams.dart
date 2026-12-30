@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:mml_app/models/common/model_list.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/group_visibility.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/services/client/group_visibility.dart';
+import 'package:mml_app/services/common/api.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 class LivestreamService {
   /// Instance of the livestream service.

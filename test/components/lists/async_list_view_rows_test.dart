@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/model_list.dart';
+import 'package:mml_app/models/common/model_list.dart';
 import 'package:shimmer/shimmer.dart';
 
 void main() {

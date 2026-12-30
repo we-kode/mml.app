@@ -7,8 +7,8 @@ import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/components/dialogs/announcement_sheet.dart';
 import 'package:mml_app/components/intro/page_dots.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/announcement.dart';
-import 'package:mml_app/models/announcement_severity.dart';
+import 'package:mml_app/models/announcements/announcement.dart';
+import 'package:mml_app/models/announcements/announcement_severity.dart';
 import 'package:mml_app/view_models/announcements/banner.dart';
 
 /// Banner with a fixed height and the width of the list content showing the

@@ -6,7 +6,7 @@ import 'package:mml_app/components/filter/filter_dialog_frame.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/common/horizontal_spacer.dart';
 import 'package:mml_app/components/lists/lazy_list_loader.dart';
-import 'package:mml_app/models/model_list.dart';
+import 'package:mml_app/models/common/model_list.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and

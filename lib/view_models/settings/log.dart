@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/view_models/init_once.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
 
 /// View model of a license detail screen.
 class LogViewModel extends ChangeNotifier with InitOnce {

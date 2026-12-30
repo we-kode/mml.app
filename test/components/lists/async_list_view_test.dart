@@ -7,13 +7,13 @@ import 'package:mml_app/components/dialogs/announcement_banner.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/components/lists/list_subfilter_view.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/announcement.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/services/announcements.dart';
+import 'package:mml_app/models/announcements/announcement.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/services/announcements/announcements.dart';
 
 class _TagFilter extends ListSubfilterView {
   const _TagFilter(ID3TagFilter filter) : super(filter: filter);

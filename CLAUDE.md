@@ -10,6 +10,7 @@ Flutter client for Android and iOS. It authenticates a registered client, stream
 - `lib/views`, `lib/components`, and `lib/view_models` implement the UI and presentation state. Components are grouped by purpose (`player`, `live`, `lists`, `filter`, `dialogs`, `intro`, `common`); views and view models by area (e.g. `settings`, `records`). Enums live in `lib/types`.
 - `lib/services` owns backend, authentication, playback, and platform integrations.
 - `lib/models` contains API/domain models.
+- `views`, `view_models`, `services`, `models`, `types`, `extensions`, and the tests are grouped by the same modules: `announcements`, `client` (registration, server connection, privacy, online status), `livestreams`, `player`, `playlists` (favorites and import included), `records`, `settings`, `share`, `main`, and `common` for everything used by several modules. Put new files into the module, never directly into the folder of the layer.
 - `lib/services/db` owns the local `sqflite` database: `DBService` opens and migrates it (`migrations/`), `PlaylistDBService`, `RecordViewSettingsDBService` and `FavoriteDBService` store offline playlists, view settings and the favorites sync.
 - `lib/manager`, `lib/util`, `lib/extensions`, `lib/l10n`, and `lib/gen` provide shared infrastructure, localization, and generated code.
 

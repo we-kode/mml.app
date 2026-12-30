@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mml_app/components/common/profile_tile.dart';
-import 'package:mml_app/models/settings_entry.dart';
+import 'package:mml_app/models/settings/settings_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

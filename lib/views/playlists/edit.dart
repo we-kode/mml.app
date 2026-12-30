@@ -1,7 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
-import 'package:mml_app/extensions/required_label.dart';
+import 'package:mml_app/extensions/common/required_label.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/playlists/edit.dart';
 import 'package:mml_app/view_models/playlists/states.dart';

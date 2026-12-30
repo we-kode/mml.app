@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/api.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/common/api.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/group_visibility.dart';
-import 'package:mml_app/extensions/dio_exception.dart';
+import 'package:mml_app/services/client/group_visibility.dart';
+import 'package:mml_app/extensions/common/dio_exception.dart';
 
 /// Determines the records played before and after a record: from the server
 /// in the filtered list or from the playlist of an offline record.

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/view_models/records/record_playlists.dart';
 import 'package:mml_app/views/records/download.dart';
 

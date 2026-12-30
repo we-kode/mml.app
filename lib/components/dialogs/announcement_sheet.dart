@@ -6,8 +6,8 @@ import 'package:mml_app/components/common/measure_size.dart';
 import 'package:mml_app/components/intro/page_dots.dart';
 import 'package:mml_app/components/common/vertical_spacer.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/announcement.dart';
-import 'package:mml_app/models/announcement_severity.dart';
+import 'package:mml_app/models/announcements/announcement.dart';
+import 'package:mml_app/models/announcements/announcement_severity.dart';
 
 /// Bottom sheet showing the full text of [announcements], one announcement
 /// per page.

@@ -4,8 +4,8 @@ import 'package:mml_app/arguments/navigation_arguments.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/wkd_switch_tile.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/client_group.dart';
-import 'package:mml_app/models/filter.dart';
+import 'package:mml_app/models/client/client_group.dart';
+import 'package:mml_app/models/common/filter.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/settings/settings.dart';
 

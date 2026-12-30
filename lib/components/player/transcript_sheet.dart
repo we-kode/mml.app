@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/player/transcript_view.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/transcript.dart';
-import 'package:mml_app/services/share.dart';
-import 'package:mml_app/services/transcript.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/transcript.dart';
+import 'package:mml_app/services/records/transcript.dart';
+import 'package:mml_app/services/share/share.dart';
 
 /// Bottom sheet showing the text of a record to read along, see
 /// [TranscriptView].

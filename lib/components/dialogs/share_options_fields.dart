@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/share_options.dart';
+import 'package:mml_app/models/share/share_options.dart';
 import 'package:mml_app/components/common/wkd_switch_tile.dart';
 
 /// Fields to choose validity and usage of a share link. The fields change the

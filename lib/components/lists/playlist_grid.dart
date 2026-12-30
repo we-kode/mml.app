@@ -2,11 +2,11 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/cover_mosaic.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 
 /// Playlists as grid of cards with the covers of their records, below the

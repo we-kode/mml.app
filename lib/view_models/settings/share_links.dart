@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/share_link_info.dart';
-import 'package:mml_app/services/share.dart';
+import 'package:mml_app/models/share/share_link_info.dart';
+import 'package:mml_app/services/share/share.dart';
 
 /// View model of the page with the active share links of the user.
 class ShareLinksViewModel extends ChangeNotifier {

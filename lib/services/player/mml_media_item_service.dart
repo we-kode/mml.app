@@ -5,22 +5,22 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_view_settings.dart';
-import 'package:mml_app/services/album.dart';
-import 'package:mml_app/services/artist.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
+import 'package:mml_app/services/records/album.dart';
+import 'package:mml_app/services/records/artist.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/genre.dart';
-import 'package:mml_app/services/language.dart';
+import 'package:mml_app/services/records/genre.dart';
+import 'package:mml_app/services/records/language.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/services/livestreams/livestreams.dart';
-import 'package:mml_app/services/record.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/services/records/record.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 class MMLMediaItemService {
   /// Instance of the [MMLMediaItemService].

@@ -3,10 +3,10 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/playlist_grid.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
 
 void main() {
   late SelectedItemsAction selection;

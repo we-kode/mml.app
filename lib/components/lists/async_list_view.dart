@@ -17,14 +17,14 @@ import 'package:mml_app/components/common/measure_size.dart';
 import 'package:mml_app/components/lists/sliver_offset_list.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/navigation_state.dart';
-import 'package:mml_app/models/selected_items_action.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/subfilter.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/common/navigation_state.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 
 /// Function to load data with the passed [filter], starting from [offset] and
 /// loading an amount of [take] data. Also a [subfilter] can be added to filter

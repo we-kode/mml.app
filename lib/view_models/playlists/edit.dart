@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/models/playlist.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:sqflite/sqflite.dart';
 

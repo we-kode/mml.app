@@ -8,21 +8,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mml_app/models/livestreams/livestream.dart';
 import 'package:mml_app/models/livestreams/livestream_capabilities.dart';
-import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/client.dart';
+import 'package:mml_app/services/client/client.dart';
+import 'package:mml_app/services/common/api.dart';
+import 'package:mml_app/services/common/network.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
 import 'package:mml_app/services/livestreams/livestream_hub.dart';
-import 'package:mml_app/services/network.dart';
 import 'package:mml_app/services/player/live/hls_live_backend.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
 import 'package:mml_app/services/player/live/video_hls_live_backend.dart';
 import 'package:mml_app/services/player/live/webrtc_live_backend.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/live_failure.dart';
-import 'package:mml_app/types/live_playback_state.dart';
-import 'package:mml_app/types/live_way.dart';
-import 'package:mml_app/types/livestream_state.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
+import 'package:mml_app/types/livestreams/live_failure.dart';
+import 'package:mml_app/types/livestreams/live_playback_state.dart';
+import 'package:mml_app/types/livestreams/live_way.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 
 /// Plays livestreams in real time with WebRTC and falls back to HLS without
 /// telling the listener. After WebRTC failed in a type of network, HLS is

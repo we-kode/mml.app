@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
-import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/common/model_base.dart';
 import 'package:mml_app/view_models/records/download.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';

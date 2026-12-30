@@ -2,7 +2,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/constants/app_config.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/services/links.dart';
+import 'package:mml_app/services/common/links.dart';
 
 /// Button, which opens the privacy policy. It is hidden without a policy.
 class PrivacyPolicyLink extends StatelessWidget {

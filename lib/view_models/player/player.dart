@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/waveform.dart';
+import 'package:mml_app/services/records/waveform.dart';
 
 /// View model of the player. It keeps no state of its own, so widgets create
 /// it, whenever they are built.

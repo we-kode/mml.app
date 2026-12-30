@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/waveform.dart';
+import 'package:mml_app/services/common/file.dart';
+import 'package:mml_app/services/records/waveform.dart';
 
 /// ViewModel of the uplaod dialog for records.
 class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {

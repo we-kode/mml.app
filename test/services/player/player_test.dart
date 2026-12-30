@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_state.dart' as mml;
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/router.dart';
 
 class _Handler extends Fake implements MMLAudioHandler {
   final StreamController<bool> playing = StreamController.broadcast();

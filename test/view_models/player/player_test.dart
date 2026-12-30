@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';

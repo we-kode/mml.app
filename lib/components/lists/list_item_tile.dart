@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/model_base.dart';
+import 'package:mml_app/models/common/model_base.dart';
 import 'package:mml_app/theme/wkd_shape.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/theme/wkd_size.dart';

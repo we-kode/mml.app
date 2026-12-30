@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:mml_app/models/favorite_change.dart';
-import 'package:mml_app/models/favorite_change_type.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_view_settings.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/playlists/favorite_change.dart';
+import 'package:mml_app/models/playlists/favorite_change_type.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
 import 'package:mml_app/services/db/db.dart';
 import 'package:mml_app/services/db/favorite_db.dart';
 import 'package:sqflite/sqflite.dart';

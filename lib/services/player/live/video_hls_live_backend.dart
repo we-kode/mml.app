@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mml_app/services/player/live/live_backend.dart';
 import 'package:mml_app/services/player/live/live_exception.dart';
-import 'package:mml_app/types/live_failure.dart';
+import 'package:mml_app/types/livestreams/live_failure.dart';
 import 'package:video_player/video_player.dart';
 
 /// Plays a livestream with video with low latency HLS, if WebRTC does not

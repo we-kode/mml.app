@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:mml_app/services/import.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/services/common/messenger.dart';
+import 'package:mml_app/services/playlists/import.dart';
 
 /// View model of the import of files, with which the app was opened.
 class ImportViewModel {

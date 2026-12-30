@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/client_data_report.dart';
-import 'package:mml_app/services/client_data.dart';
-import 'package:mml_app/view_models/init_once.dart';
+import 'package:mml_app/models/client/client_data_report.dart';
+import 'package:mml_app/services/client/client_data.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// View model of the screen, which shows the data the server stores about the

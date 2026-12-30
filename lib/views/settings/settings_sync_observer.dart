@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/services/settings_sync.dart';
+import 'package:mml_app/services/settings/settings_sync.dart';
 
 /// Observer, which synchronizes the personal settings with the server on start and resume.
 class SettingsSyncObserver extends StatefulWidget {

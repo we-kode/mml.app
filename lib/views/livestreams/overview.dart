@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/subfilter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
 import 'package:provider/provider.dart';
 

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:mml_app/services/cover_file_service.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/services/records/cover_file_service.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// Custom image cache manager for the app to load images from the api.
 class ImageCacheManager extends CacheManager {

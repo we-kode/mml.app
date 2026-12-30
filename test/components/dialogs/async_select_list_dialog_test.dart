@@ -3,7 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/async_select_list_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/model_list.dart';
+import 'package:mml_app/models/common/model_list.dart';
 
 void main() {
   Future<Object? Function()> open(WidgetTester tester, bool? excluded) async {

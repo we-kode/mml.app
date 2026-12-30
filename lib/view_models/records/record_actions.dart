@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/transcript.dart';
-import 'package:mml_app/services/playlist.dart';
-import 'package:mml_app/services/share.dart';
-import 'package:mml_app/services/share_link.dart';
-import 'package:mml_app/services/transcript.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/transcript.dart';
+import 'package:mml_app/services/playlists/playlist.dart';
+import 'package:mml_app/services/records/transcript.dart';
+import 'package:mml_app/services/share/share.dart';
+import 'package:mml_app/services/share/share_link.dart';
 
 /// View model of the actions, which are offered for a record. It keeps no
 /// state of its own, so widgets create it, whenever they are built.

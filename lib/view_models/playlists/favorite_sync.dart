@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:mml_app/models/download_result.dart';
-import 'package:mml_app/models/pending_favorite.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/models/playlists/pending_favorite.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/services/db/favorite_db.dart';
-import 'package:mml_app/services/favorite_sync.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/playlist.dart';
-import 'package:mml_app/services/record.dart';
+import 'package:mml_app/services/playlists/favorite_sync.dart';
+import 'package:mml_app/services/playlists/playlist.dart';
+import 'package:mml_app/services/records/record.dart';
 
 /// View model of the synchronization of the favorites, which downloads the
 /// favorites transferred to this client.

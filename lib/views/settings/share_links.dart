@@ -4,8 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/share_link_info.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/share/share_link_info.dart';
 import 'package:mml_app/view_models/settings/share_links.dart';
 import 'package:mml_app/theme/wkd_space.dart';
 

@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:mml_app/arguments/subroute_arguments.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/router.dart';
 import 'package:mml_app/view_models/settings/license.dart';
 
 /// Overview screen of all licenses of the used packaged.

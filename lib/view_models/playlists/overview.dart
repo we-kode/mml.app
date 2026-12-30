@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/view_models/playing_record.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/view_models/player/playing_record.dart';
 
 import 'dart:io';
 
@@ -14,27 +14,27 @@ import 'package:mml_app/arguments/playlists.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/progress_indicator.dart';
-import 'package:mml_app/models/action_export.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/local_record.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/models/record_export.dart';
-import 'package:mml_app/models/record_view_settings.dart';
-import 'package:mml_app/models/selected_items_action.dart';
+import 'package:mml_app/models/common/action_export.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/local_record.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/record_export.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
+import 'package:mml_app/models/common/selected_items_action.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
-import 'package:mml_app/services/favorite_sync.dart';
-import 'package:mml_app/services/file.dart';
-import 'package:mml_app/services/import.dart';
+import 'package:mml_app/services/playlists/favorite_sync.dart';
+import 'package:mml_app/services/common/file.dart';
+import 'package:mml_app/services/playlists/import.dart';
 import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/services/settings_sync.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/services/settings/settings_sync.dart';
+import 'package:mml_app/services/common/router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model of the playlist view.
 class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {

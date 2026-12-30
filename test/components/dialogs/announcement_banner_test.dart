@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/dialogs/announcement_banner.dart';
 import 'package:mml_app/components/dialogs/announcement_sheet.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/announcement.dart';
-import 'package:mml_app/models/announcement_severity.dart';
-import 'package:mml_app/services/announcements.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/models/announcements/announcement.dart';
+import 'package:mml_app/models/announcements/announcement_severity.dart';
+import 'package:mml_app/services/announcements/announcements.dart';
+import 'package:mml_app/services/common/messenger.dart';
 
 void main() {
   final visible = AnnouncementService.getInstance().visible;

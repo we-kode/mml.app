@@ -1,27 +1,27 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/share_check.dart';
-import 'package:mml_app/models/share_options.dart';
-import 'package:mml_app/view_models/init_once.dart';
-import 'package:mml_app/view_models/playing_record.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_view_settings.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/share_link.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/services/share.dart';
-import 'package:mml_app/services/share_link.dart';
+import 'package:mml_app/models/share/share_check.dart';
+import 'package:mml_app/models/share/share_options.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/view_models/player/playing_record.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/share/share_link.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/services/share/share.dart';
+import 'package:mml_app/services/share/share_link.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/record.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/record_grouping.dart';
+import 'package:mml_app/services/records/record.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/records/record_grouping.dart';
 import 'package:mml_app/view_models/records/share_selection.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model of the records screen.
 class RecordsViewModel extends ChangeNotifier with InitOnce, PlayingRecord {

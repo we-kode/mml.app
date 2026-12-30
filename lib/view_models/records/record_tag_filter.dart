@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/services/album.dart';
-import 'package:mml_app/services/artist.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
 import 'package:mml_app/services/db/record_view_settings_db.dart';
-import 'package:mml_app/services/genre.dart';
-import 'package:mml_app/services/language.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/services/records/album.dart';
+import 'package:mml_app/services/records/artist.dart';
+import 'package:mml_app/services/records/genre.dart';
+import 'package:mml_app/services/records/language.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model for the records tag filter.
 class RecordTagFilterViewModel extends ChangeNotifier {

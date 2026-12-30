@@ -1,9 +1,9 @@
 import 'package:mml_app/models/livestreams/livestream_level.dart';
 import 'package:mml_app/services/livestreams/livestream_hub_connection.dart';
-import 'package:mml_app/services/secure_storage.dart';
-import 'package:mml_app/types/livestream_state.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/livestreams/livestream_state.dart';
 import 'package:signalr_pure/signalr_pure.dart';
-import 'package:mml_app/types/storage_key.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// Connection to the livestream hub of the server with SignalR, authenticated
 /// with the current access token.

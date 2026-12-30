@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/common/progress_indicator.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_folder.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/share_check.dart';
-import 'package:mml_app/models/share_options.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/share.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_folder.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/share/share_check.dart';
+import 'package:mml_app/models/share/share_options.dart';
+import 'package:mml_app/services/common/messenger.dart';
+import 'package:mml_app/services/share/share.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Checks which of the selected records the user may share and shares them as

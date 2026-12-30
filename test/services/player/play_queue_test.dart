@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/services/api.dart';
-import 'package:mml_app/services/group_visibility.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/services/client/group_visibility.dart';
+import 'package:mml_app/services/common/api.dart';
 import 'package:mml_app/services/player/play_queue.dart';
 
 class _Server extends Fake implements ApiService {
