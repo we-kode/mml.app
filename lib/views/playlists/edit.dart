@@ -114,6 +114,16 @@ class PlaylistEditDialog extends StatelessWidget {
     );
   }
 
+  Future<void> _save(
+    BuildContext context,
+    PlaylistEditDialogViewModel vm,
+  ) async {
+    final navigator = Navigator.of(context);
+    if (await vm.savePlaylist()) {
+      navigator.pop(EditState.save);
+    }
+  }
+
   /// Creates a list of action widgets that should be shown at the bottom of the
   /// edit dialog.
   List<Widget> _createActions(
@@ -132,7 +142,7 @@ class PlaylistEditDialog extends StatelessWidget {
           // the button keeps its width while it shows the progress
           return FilledButton(
             onPressed: value.playlistLoadedSuccessfully && !value.saving
-                ? vm.savePlaylist
+                ? () => _save(context, vm)
                 : null,
             child: Stack(
               alignment: Alignment.center,

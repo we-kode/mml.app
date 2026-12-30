@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/extensions/common/share_position.dart';
 import 'package:mml_app/components/common/progress_indicator.dart';
 import 'package:mml_app/models/common/model_base.dart';
 import 'package:mml_app/models/records/record.dart';
@@ -186,14 +187,8 @@ class RecordShareSelection {
       return false;
     }
 
-    final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
-      ShareParams(
-        uri: url,
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
-      ),
+      ShareParams(uri: url, sharePositionOrigin: context.sharePosition),
     );
     return true;
   }

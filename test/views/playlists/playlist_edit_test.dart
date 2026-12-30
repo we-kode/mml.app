@@ -15,6 +15,8 @@ void main() {
   const channel = MethodChannel('com.tekartik.sqflite');
   late AppLocalizations locales;
   EditState? result;
+  // whether the database rejects a name, which exists already
+  var nameExists = false;
 
   setUpAll(() async {
     databaseFactory = databaseFactorySqflitePlugin;
@@ -32,7 +34,10 @@ void main() {
     await roboto.load();
   });
 
-  setUp(() => result = null);
+  setUp(() {
+    result = null;
+    nameExists = false;
+  });
 
   Future<void> open(WidgetTester tester, String language, int? id) async {
     tester.view.devicePixelRatio = 1;
@@ -50,6 +55,11 @@ void main() {
         'query' => [
           {'id': 1, 'name': 'test'},
         ],
+        'update' when nameExists => throw PlatformException(
+          code: 'sqlite_error',
+          message: 'UNIQUE constraint failed: Playlists.name',
+        ),
+        'update' => 1,
         _ => null,
       },
     );
@@ -117,5 +127,24 @@ void main() {
 
     expect(find.text(locales.addPlaylist), findsOneWidget);
     expect(find.byTooltip(locales.remove), findsNothing);
+  });
+
+  testWidgets('closes after saving, but not with a name used already', (
+    tester,
+  ) async {
+    nameExists = true;
+    await open(tester, 'de', 1);
+    await tester.enterText(find.byType(TextFormField), 'other');
+    await tester.tap(find.text(locales.save));
+    await tester.pumpAndSettle();
+    expect(find.text(locales.playlistUniqueConstraintFailed), findsOneWidget);
+    expect(result, isNull);
+
+    nameExists = false;
+    await tester.enterText(find.byType(TextFormField), 'another');
+    await tester.tap(find.text(locales.save));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaylistEditDialog), findsNothing);
+    expect(result, EditState.save);
   });
 }

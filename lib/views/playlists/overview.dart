@@ -137,7 +137,7 @@ class PlaylistScreen extends StatelessWidget {
                   List<ModelBase?> selected,
                 ) async {
                   if (actionId == ExportAction.actionId) {
-                    vm.exportRecords(selected);
+                    vm.exportRecords(selected, context);
                     return true;
                   }
 

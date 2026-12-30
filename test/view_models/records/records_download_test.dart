@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/l10n/mml_app_localizations.dart';
+import 'package:mml_app/models/records/download_result.dart';
 import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/common/file.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
@@ -158,5 +161,37 @@ void main() {
 
     expect(db.added, ['a']);
     expect(ids(result.failed), ['b', 'c']);
+  });
+
+  testWidgets('tells the result once, unless it was cancelled', (tester) async {
+    for (final cancelled in [false, true]) {
+      final results = <DownloadResult>[];
+      final files = _Files();
+      final vm = RecordsDownloadDialogViewModel(
+        files: files,
+        db: _Db(),
+        waveform: _Waveform(),
+      );
+      if (cancelled) {
+        files.onDownload = vm.cancel;
+      }
+      Widget screen() => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          key: UniqueKey(),
+          builder: (context) {
+            vm.init(context, records('ab'), [1], onFinished: results.add);
+            return const SizedBox();
+          },
+        ),
+      );
+      await tester.pumpWidget(screen());
+      await tester.pumpWidget(screen());
+      await tester.pump();
+
+      expect(results, hasLength(cancelled ? 0 : 1));
+      expect(files.downloaded, cancelled ? ['a'] : ['a', 'b']);
+    }
   });
 }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/view_models/common/disposable_notifier.dart';
 import 'package:mml_app/models/records/download_result.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:mml_app/models/common/model_base.dart';
@@ -9,10 +10,8 @@ import 'package:mml_app/services/common/file.dart';
 import 'package:mml_app/services/records/waveform.dart';
 
 /// ViewModel of the uplaod dialog for records.
-class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
-  /// The [BuildContext] of this view model.
-  late BuildContext _context;
-
+class RecordsDownloadDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, InitOnce {
   /// Service to download the files of the records.
   final FileService _files;
 
@@ -43,36 +42,34 @@ class RecordsDownloadDialogViewModel extends ChangeNotifier with InitOnce {
   /// Initializes the ViewModel and starts the downloading process.
   ///
   /// [records] will be downloaded and added to [playlists]. Repeated calls
-  /// return the first result and do not start another download.
+  /// return the first result and do not start another download. [onFinished] is
+  /// called with the result, unless the download was cancelled.
   Future<bool> init(
     BuildContext context,
     List<ModelBase?> records,
-    List<dynamic> playlists,
-  ) => initOnce(context, () => _initialize(context, records, playlists));
-
-  Future<bool> _initialize(
-    BuildContext context,
-    List<ModelBase?> records,
-    List<dynamic> playlists,
-  ) async {
-    _context = context;
-    return Future<bool>.microtask(() {
-      _download(records, playlists);
+    List<dynamic> playlists, {
+    required void Function(DownloadResult result) onFinished,
+  }) => initOnce(
+    context,
+    () => Future.microtask(() {
+      _download(records, playlists, onFinished);
       return true;
-    });
-  }
+    }),
+  );
 
   /// Stops the download after the current record. The dialog is closed by the caller.
   void cancel() {
     _cancelled = true;
   }
 
-  /// Downloads the [records] and adds them to the [playlists] and closes the dialog with the [DownloadResult].
-  Future _download(List<ModelBase?> records, List<dynamic> playlists) async {
-    final nav = Navigator.of(_context);
+  Future<void> _download(
+    List<ModelBase?> records,
+    List<dynamic> playlists,
+    void Function(DownloadResult result) onFinished,
+  ) async {
     final result = await download(records, playlists, locales.unknown);
     if (!_cancelled) {
-      nav.pop(result);
+      onFinished(result);
     }
   }
 

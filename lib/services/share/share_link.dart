@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:mml_app/extensions/common/share_position.dart';
 import 'package:mml_app/extensions/common/dio_exception.dart';
 import 'package:mml_app/components/dialogs/delete_dialog.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
@@ -169,13 +170,10 @@ class ShareLinkService {
       return;
     }
 
-    final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
         uri: createUri(serverName),
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
+        sharePositionOrigin: context.sharePosition,
       ),
     );
   }

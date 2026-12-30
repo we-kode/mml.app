@@ -32,11 +32,17 @@ class RecordDownloadDialog extends StatelessWidget {
           listen: false,
         );
         var locales = AppLocalizations.of(context)!;
+        final navigator = Navigator.of(context);
 
         return AlertDialog(
           title: Text(locales.download),
           content: FutureBuilder(
-            future: vm.init(context, records, playlists),
+            future: vm.init(
+              context,
+              records,
+              playlists,
+              onFinished: navigator.pop,
+            ),
             builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
               if (!snapshot.hasData) {
                 return const Column(

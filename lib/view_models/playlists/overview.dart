@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:mml_app/extensions/common/share_position.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
 import 'package:mml_app/view_models/player/playing_record.dart';
 
@@ -11,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/arguments/playlists.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
 import 'package:mml_app/components/filter/filter_app_bar.dart';
 import 'package:mml_app/components/common/progress_indicator.dart';
 import 'package:mml_app/models/common/action_export.dart';
@@ -41,8 +41,6 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
   /// Route of the play list screen.
   static String route = '/playlist';
 
-  late BuildContext _context;
-
   /// Actual selected playlist.
   late int? playlist;
 
@@ -69,7 +67,6 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
         return false;
       }
 
-      _context = context;
       playlist = playlistId;
       recordViewSettings = await _settingsDBService.loadRecordViewSettings();
       grid = await SecureStorageService.getInstance().getFlag(
@@ -128,9 +125,12 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
     }
   }
 
-  /// Exports the [offlineRecords] from local database.
-  Future exportRecords(List<ModelBase?> offlineRecords) async {
-    final box = _context.findRenderObject() as RenderBox?;
+  /// Exports the [offlineRecords] from local database with the share dialog
+  /// of the system, which opens from the [context].
+  Future exportRecords(
+    List<ModelBase?> offlineRecords,
+    BuildContext context,
+  ) async {
     var tempDir = await getTemporaryDirectory();
     Map<String, List<RecordExport>> itemsMap = {};
     for (var item in offlineRecords) {
@@ -155,14 +155,14 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
       path: fullPath,
     );
 
-    if (!_context.mounted) {
+    if (!context.mounted) {
       return;
     }
 
     final params = ShareParams(
       files: [xFile],
-      text: AppLocalizations.of(_context)!.shareFavoritesText,
-      sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+      text: locales.shareFavoritesText,
+      sharePositionOrigin: context.sharePosition,
     );
 
     await SharePlus.instance.share(params);

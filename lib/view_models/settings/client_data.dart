@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/extensions/common/share_position.dart';
 import 'package:mml_app/models/client/client_data_report.dart';
 import 'package:mml_app/services/client/client_data.dart';
 import 'package:mml_app/view_models/common/init_once.dart';
@@ -68,7 +69,6 @@ class ClientDataViewModel extends ChangeNotifier with InitOnce {
       return;
     }
 
-    final box = context.findRenderObject() as RenderBox?;
     final name =
         'mml-data-${DateFormat('yyyy-MM-dd_HHmmss').format(data.loadedAt)}.json';
     await SharePlus.instance.share(
@@ -83,9 +83,7 @@ class ClientDataViewModel extends ChangeNotifier with InitOnce {
           ),
         ],
         fileNameOverrides: [name],
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
+        sharePositionOrigin: context.sharePosition,
       ),
     );
   }
