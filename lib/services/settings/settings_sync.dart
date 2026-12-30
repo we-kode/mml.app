@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mml_app/services/common/sync_scheduler.dart';
 import 'package:mml_app/types/settings/settings_category.dart';
 import 'package:mml_app/types/settings/settings_sync_state.dart';
 import 'package:mml_app/services/common/api.dart';
@@ -23,19 +24,6 @@ class SettingsSyncService {
   /// Version of the format of the settings on the server.
   static const int version = 1;
 
-  /// Time the backup setting must stay unchanged before it is applied on the server.
-  static const Duration settingDelay = Duration(seconds: 30);
-
-  /// Time to wait after a local change before sending it.
-  static const Duration changeDelay = Duration(seconds: 5);
-
-  /// Times to wait before the next attempts after failures.
-  static const List<Duration> retryDelays = [
-    Duration(seconds: 5),
-    Duration(seconds: 30),
-    Duration(minutes: 2),
-  ];
-
   static const String _path = '/media/clientSettings';
 
   final ApiService _api;
@@ -43,12 +31,8 @@ class SettingsSyncService {
   final LocalSettingsService _local;
   final Future<bool> Function() _consentAnswered;
 
-  bool _running = false;
-  bool _again = false;
-  bool _unsupported = false;
+  late final SyncScheduler _scheduler = SyncScheduler(_sync);
   bool _started = false;
-  int _failures = 0;
-  Timer? _timer;
 
   SettingsSyncService._([
     ApiService? api,
@@ -95,15 +79,14 @@ class SettingsSyncService {
       _store.setJson(StorageKey.settingsSync, state.toJson());
 
   /// Saves whether the settings are stored on the server. The server is updated, after the setting stayed unchanged for
-  /// [settingDelay].
+  /// [SyncScheduler.settingDelay].
   Future<void> setEnabled(bool enabled) async {
     final state = await loadState();
     state
       ..enabled = enabled
       ..changedAt = DateTime.now();
     await _save(state);
-    _failures = 0;
-    _schedule(settingDelay);
+    _scheduler.changed(SyncScheduler.settingDelay);
   }
 
   /// Saves whether the [category] is stored on the server and sends the change after a short delay.
@@ -117,38 +100,10 @@ class SettingsSyncService {
   }
 
   /// Sends the settings after a short delay, e.g. after the user changed a setting.
-  void changed() {
-    _failures = 0;
-    _schedule(changeDelay);
-  }
+  void changed() => _scheduler.changed();
 
   /// Synchronizes the settings with the server. Errors are not shown, failed attempts are repeated later.
-  Future<void> sync() async {
-    if (_unsupported) {
-      return;
-    }
-
-    if (_running) {
-      _again = true;
-      return;
-    }
-
-    _running = true;
-    _timer?.cancel();
-    try {
-      do {
-        _again = false;
-        await _sync();
-      } while (_again);
-      _failures = 0;
-    } on DioException catch (e) {
-      _handleError(e);
-    } catch (_) {
-      _retry();
-    } finally {
-      _running = false;
-    }
-  }
+  Future<void> sync() => _scheduler.run();
 
   Future<void> _sync() async {
     if (!await _consentAnswered()) {
@@ -167,9 +122,7 @@ class SettingsSyncService {
     }
 
     if (state.enabled != state.confirmedEnabled) {
-      final wait = state.changedAt.add(settingDelay).difference(DateTime.now());
-      if (wait > Duration.zero) {
-        _schedule(wait);
+      if (_scheduler.postpone(state.changedAt)) {
         return;
       }
 
@@ -216,7 +169,7 @@ class SettingsSyncService {
       switch (e.response?.statusCode) {
         case HttpStatus.conflict:
           // settings were transferred to this client meanwhile.
-          _again = true;
+          _scheduler.repeat();
         case HttpStatus.badRequest:
           // rejected settings are not sent again until they change.
           break;
@@ -251,34 +204,4 @@ class SettingsSyncService {
     List() => value.map(_sorted).toList(),
     _ => value,
   };
-
-  void _handleError(DioException e) {
-    final status = e.response?.statusCode;
-    if (status == HttpStatus.notFound) {
-      // the server does not support the backup of settings yet.
-      _unsupported = true;
-      return;
-    }
-
-    if (status == HttpStatus.tooManyRequests) {
-      final seconds = int.tryParse(
-        e.response?.headers.value('retry-after') ?? '',
-      );
-      _schedule(Duration(seconds: seconds ?? 60));
-      return;
-    }
-
-    _retry();
-  }
-
-  void _retry() {
-    if (_failures < retryDelays.length) {
-      _schedule(retryDelays[_failures++]);
-    }
-  }
-
-  void _schedule(Duration delay) {
-    _timer?.cancel();
-    _timer = Timer(delay, sync);
-  }
 }

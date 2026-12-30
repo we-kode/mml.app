@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_app/services/common/sync_scheduler.dart';
 import 'package:mml_app/models/playlists/favorite_change.dart';
 import 'package:mml_app/models/playlists/favorite_change_type.dart';
 import 'package:mml_app/types/playlists/favorite_sync_state.dart';
@@ -455,7 +456,7 @@ void main() {
     test('deletes the favorites on the server, when turned off', () async {
       db
         ..enabled = false
-        ..changedAt = DateTime.now().subtract(FavoriteSyncService.settingDelay);
+        ..changedAt = DateTime.now().subtract(SyncScheduler.settingDelay);
       db.addChange(
         FavoriteChange(type: FavoriteChangeType.deleteList, listId: 'a'),
       );

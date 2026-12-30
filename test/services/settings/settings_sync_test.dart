@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mml_app/services/common/sync_scheduler.dart';
 import 'package:mml_app/types/settings/settings_category.dart';
 import 'package:mml_app/services/common/api.dart';
 import 'package:mml_app/services/settings/local_settings.dart';
@@ -234,7 +235,7 @@ void main() {
       ...(await service.loadState()).toJson(),
       'enabled': false,
       'changedAt': DateTime.now()
-          .subtract(SettingsSyncService.settingDelay)
+          .subtract(SyncScheduler.settingDelay)
           .millisecondsSinceEpoch,
     });
 

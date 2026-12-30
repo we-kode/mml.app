@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mml_app/services/common/sync_scheduler.dart';
 import 'package:mml_app/models/playlists/favorite_change.dart';
 import 'package:mml_app/models/playlists/favorite_change_type.dart';
 import 'package:mml_app/models/playlists/pending_favorite.dart';
@@ -22,19 +23,6 @@ class FavoriteSyncService {
   /// Largest number of changes sent at once.
   static const int blockSize = 500;
 
-  /// Time the setting must stay unchanged before it is applied on the server.
-  static const Duration settingDelay = Duration(seconds: 30);
-
-  /// Time to wait after a local change before sending it.
-  static const Duration changeDelay = Duration(seconds: 5);
-
-  /// Times to wait before the next attempts after failures.
-  static const List<Duration> retryDelays = [
-    Duration(seconds: 5),
-    Duration(seconds: 30),
-    Duration(minutes: 2),
-  ];
-
   /// Service to access the local database.
   final FavoriteDBService _db;
 
@@ -47,11 +35,7 @@ class FavoriteSyncService {
   /// Notifies, when favorites transferred to this client were received from the server.
   final StreamController<void> received = StreamController<void>.broadcast();
 
-  bool _running = false;
-  bool _again = false;
-  bool _unsupported = false;
-  int _failures = 0;
-  Timer? _timer;
+  late final SyncScheduler _scheduler = SyncScheduler(_sync);
   StreamSubscription<void>? _changes;
 
   /// Private constructor of the service.
@@ -83,60 +67,31 @@ class FavoriteSyncService {
 
   /// Starts to send local changes after a short delay.
   void start() {
-    _changes ??= _db.favoritesChanged.stream.listen((_) {
-      _failures = 0;
-      _schedule(changeDelay);
-    });
+    _changes ??= _db.favoritesChanged.stream.listen(
+      (_) => _scheduler.changed(),
+    );
   }
 
   /// Returns whether the favorites are stored on the server.
   Future<bool> isEnabled() async => (await _db.loadFavoriteSync()).enabled;
 
-  /// Saves whether the favorites are stored on the server. The server is updated, after the setting stayed unchanged for [settingDelay].
+  /// Saves whether the favorites are stored on the server. The server is updated, after the setting stayed unchanged for [SyncScheduler.settingDelay].
   Future setEnabled(bool enabled) async {
     await _db.setFavoriteSyncEnabled(enabled);
-    _failures = 0;
-    _schedule(settingDelay);
+    _scheduler.changed(SyncScheduler.settingDelay);
   }
 
   /// Synchronizes the favorites with the server. Errors are not shown, failed attempts are repeated later.
-  Future sync() async {
-    if (_unsupported) {
-      return;
-    }
+  Future<void> sync() => _scheduler.run();
 
-    if (_running) {
-      _again = true;
-      return;
-    }
-
-    _running = true;
-    _timer?.cancel();
-    try {
-      do {
-        _again = false;
-        await _sync();
-      } while (_again);
-      _failures = 0;
-    } on DioException catch (e) {
-      _handleError(e);
-    } catch (_) {
-      _retry();
-    } finally {
-      _running = false;
-    }
-  }
-
-  Future _sync() async {
+  Future<void> _sync() async {
     if (!await _consentAnswered()) {
       return;
     }
 
     var state = await _db.loadFavoriteSync();
     if (state.enabled != state.confirmedEnabled) {
-      final wait = state.changedAt.add(settingDelay).difference(DateTime.now());
-      if (wait > Duration.zero) {
-        _schedule(wait);
+      if (_scheduler.postpone(state.changedAt)) {
         return;
       }
 
@@ -288,42 +243,12 @@ class FavoriteSyncService {
       );
       final state = await _db.loadFavoriteSync();
       if (response.data['transferRevision'] != state.transferRevision) {
-        _again = true;
+        _scheduler.repeat();
       }
     } on DioException catch (e) {
       if (e.response?.statusCode != HttpStatus.badRequest) {
         rethrow;
       }
     }
-  }
-
-  void _handleError(DioException e) {
-    final status = e.response?.statusCode;
-    if (status == HttpStatus.notFound) {
-      // the server does not support favorites yet.
-      _unsupported = true;
-      return;
-    }
-
-    if (status == HttpStatus.tooManyRequests) {
-      final seconds = int.tryParse(
-        e.response?.headers.value('retry-after') ?? '',
-      );
-      _schedule(Duration(seconds: seconds ?? 60));
-      return;
-    }
-
-    _retry();
-  }
-
-  void _retry() {
-    if (_failures < retryDelays.length) {
-      _schedule(retryDelays[_failures++]);
-    }
-  }
-
-  void _schedule(Duration delay) {
-    _timer?.cancel();
-    _timer = Timer(delay, sync);
   }
 }
