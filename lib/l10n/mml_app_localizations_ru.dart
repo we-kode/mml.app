@@ -293,9 +293,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearLogs => 'Очистить лог';
 
   @override
-  String get showLogs => 'Показывать лог';
-
-  @override
   String get livestreams => 'Трансляции';
 
   @override

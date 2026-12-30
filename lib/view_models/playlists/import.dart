@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/services/playlists/import.dart';
 
@@ -23,8 +22,14 @@ class ImportViewModel {
     }
   }
 
-  /// Imports the [content] of a file and returns the titles of the records,
-  /// which were not downloaded.
-  Future<List<String>> import(BuildContext context, String content) =>
-      ImportService.getInstance().import(null, context, cnt: content);
+  /// Imports the [content] of a file, see [ImportService.import].
+  Future<List<String>> import(
+    String content, {
+    required DownloadIntoPlaylist download,
+    required bool Function() isActive,
+  }) => ImportService.getInstance().import(
+    content: content,
+    download: download,
+    isActive: isActive,
+  );
 }

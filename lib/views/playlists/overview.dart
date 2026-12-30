@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 import 'package:mml_app/components/lists/async_content.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:mml_app/components/lists/async_list_view.dart';
@@ -63,7 +64,15 @@ class PlaylistScreen extends StatelessWidget {
                         return;
                       }
 
-                      var notDownloaded = await vm.import(selected);
+                      var notDownloaded = await vm.import(
+                        selected,
+                        download: (records, playlist) => DownloadFlow.download(
+                          records,
+                          context,
+                          playlist: playlist,
+                        ),
+                        isActive: () => context.mounted,
+                      );
                       vm.update();
 
                       if (notDownloaded.isEmpty) {

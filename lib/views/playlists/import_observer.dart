@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mml_app/components/common/foreground_observer_state.dart';
 import 'package:mml_app/view_models/playlists/import.dart';
 import 'package:mml_app/views/playlists/not_downloaded.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 
 /// Observer to handle imports from mml files when clicked extern.
 class ImportObserver extends StatefulWidget {
@@ -23,7 +24,12 @@ class ImportObserverState extends ForegroundObserverState<ImportObserver> {
       return;
     }
 
-    final notDownloaded = await _vm.import(context, content);
+    final notDownloaded = await _vm.import(
+      content,
+      download: (records, playlist) =>
+          DownloadFlow.download(records, context, playlist: playlist),
+      isActive: () => mounted,
+    );
     if (notDownloaded.isEmpty || !mounted) {
       return;
     }

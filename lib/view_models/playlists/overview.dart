@@ -192,19 +192,24 @@ class PlaylistViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
     }, ifAbsent: () => [export]);
   }
 
-  /// Imports records from file.
-  Future<List<String>> import(PlatformFile file) async {
+  /// Imports the playlists of the [file], see [ImportService.import].
+  Future<List<String>> import(
+    PlatformFile file, {
+    required DownloadIntoPlaylist download,
+    required bool Function() isActive,
+  }) async {
     final path = file.path;
     final content = path == null
         ? utf8.decode(await file.readAsBytes(), allowMalformed: true)
         : null;
-    if (!_context.mounted) {
+    if (!isActive()) {
       return [];
     }
-    return await ImportService.getInstance().import(
-      path,
-      _context,
-      cnt: content,
+    return ImportService.getInstance().import(
+      path: path,
+      content: content,
+      download: download,
+      isActive: isActive,
     );
   }
 

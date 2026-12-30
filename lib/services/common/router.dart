@@ -18,7 +18,6 @@ import 'package:mml_app/view_models/client/intro.dart';
 import 'package:mml_app/view_models/settings/license.dart';
 import 'package:mml_app/view_models/settings/licenses_overview.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
-import 'package:mml_app/view_models/settings/log.dart';
 import 'package:mml_app/view_models/main/main.dart';
 import 'package:mml_app/view_models/playlists/overview.dart';
 import 'package:mml_app/view_models/records/overview.dart';
@@ -264,7 +263,6 @@ class RouterService {
         LicenseViewModel.route: settings,
         FAQViewModel.route: settings,
         ClientDataViewModel.route: settings,
-        LogViewModel.route: settings,
       });
   }
 }

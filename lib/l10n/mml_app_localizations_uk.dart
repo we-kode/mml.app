@@ -288,9 +288,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get clearLogs => 'Очистити журнали';
 
   @override
-  String get showLogs => 'Показати журнали';
-
-  @override
   String get livestreams => 'Прямі трансляції';
 
   @override

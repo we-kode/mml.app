@@ -1,13 +1,22 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/views/records/download_flow.dart';
+import 'package:flutter/foundation.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/models/records/download_result.dart';
+import 'package:mml_app/models/common/model_base.dart';
 import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/models/records/record_export.dart';
 import 'package:mml_app/services/db/playlist_db.dart';
 import 'package:mml_app/services/common/messenger.dart';
 import 'package:mml_app/services/records/record.dart';
+
+/// Downloads the [records] into the [playlist] and returns null, if it was
+/// cancelled.
+typedef DownloadIntoPlaylist = Future<DownloadResult?> Function(
+  List<ModelBase?> records,
+  Playlist playlist,
+);
 
 /// Service handles import of .mml files.
 class ImportService {
@@ -23,35 +32,41 @@ class ImportService {
   final MessengerService _messengerService = MessengerService.getInstance();
 
   /// [RecordService] used to load data for the records upload dialog.
-  final RecordService _recordService = RecordService.getInstance();
+  final RecordService _recordService;
 
   /// DB service to update settings in db.
-  final PlaylistDBService _dbService = PlaylistDBService.getInstance();
+  final PlaylistDBService _dbService;
 
   /// Private constructor of the service.
-  ImportService._();
+  ImportService._([RecordService? records, PlaylistDBService? db])
+    : _recordService = records ?? RecordService.getInstance(),
+      _dbService = db ?? PlaylistDBService.getInstance();
 
-  /// Imports records from file.
-  Future<List<String>> import(
-    String? url,
-    BuildContext context, {
-    String? cnt,
+  /// Creates a service, that loads the records with [records] and saves the
+  /// playlists with [db].
+  @visibleForTesting
+  factory ImportService.withDependencies(
+    RecordService records,
+    PlaylistDBService db,
+  ) => ImportService._(records, db);
+
+  /// Imports the playlists in the file at the [path], which is deleted
+  /// afterwards, or in the [content] of a file and downloads their records with
+  /// [download]. Stops without a result, once [isActive] returns false, e.g.
+  /// because the page was closed. Returns the titles of the records, which were
+  /// not downloaded.
+  Future<List<String>> import({
+    String? path,
+    String? content,
+    required DownloadIntoPlaylist download,
+    required bool Function() isActive,
   }) async {
-    Map<String, dynamic> savedPlaylists;
-    List<RecordExport> notAvailable = List.empty(growable: true);
-    String content;
-    File? file;
+    final notAvailable = <RecordExport>[];
     try {
-      if (url != null && url.isNotEmpty) {
-        file = File(url);
-        content = file.readAsStringSync();
-      } else if (cnt != null && cnt.isNotEmpty) {
-        content = cnt;
-      } else {
-        throw Exception("No content or file provided.");
-      }
-
-      savedPlaylists = jsonDecode(content);
+      final file = path == null || path.isEmpty ? null : File(path);
+      final Map<String, dynamic> savedPlaylists = jsonDecode(
+        file?.readAsStringSync() ?? content ?? '',
+      );
       for (var entryKey in savedPlaylists.keys) {
         var exportedRecords = List.from(savedPlaylists[entryKey])
             .map((entry) => RecordExport.fromJson(entry));
@@ -68,15 +83,11 @@ class ImportService {
           ),
         );
 
-        if (!context.mounted) {
+        if (!isActive()) {
           return List.empty();
         }
 
-        final result = await DownloadFlow.download(
-          records,
-          context,
-          playlist: playlist,
-        );
+        final result = await download(records, playlist);
         notAvailable.addAll(
           (result?.failed ?? []).map(
             (r) => RecordExport(checksum: r.checksum, title: r.title),
@@ -86,9 +97,7 @@ class ImportService {
           break;
         }
       }
-      if (file != null) {
-        await file.delete();
-      }
+      await file?.delete();
     } catch (e) {
       _messengerService.showMessage(_messengerService.notCompatibleFile);
       return List.empty();

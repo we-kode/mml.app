@@ -618,12 +618,6 @@ abstract class AppLocalizations {
   /// **'Logs löschen'**
   String get clearLogs;
 
-  /// No description provided for @showLogs.
-  ///
-  /// In de, this message translates to:
-  /// **'Logs anzeigen'**
-  String get showLogs;
-
   /// No description provided for @livestreams.
   ///
   /// In de, this message translates to:

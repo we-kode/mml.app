@@ -16,6 +16,8 @@ Flutter client for Android and iOS. It authenticates a registered client, stream
 
 Requests go through `ApiService.get/post/put/delete` with `silent` and `retry`. Invisible widgets, which work when the app comes to the foreground, extend `ForegroundObserverState`; synchronizations with the server run in a `SyncScheduler`. `AsyncListView` loads and selects, `MeasuredList`, `ListLayout` and `ListGrouping` show the rows.
 
+Services do not open views: `PlayerService.fullPlayerRequests` asks the `MiniPlayerSlot` to open the full player, and `ImportService` gets the download as function. `MMLAudioHandler` plays, `PlaybackControls` builds the controls of the notification, and `MediaBrowsing` serves the browsing of the system, e.g. Android Auto.
+
 ## Local commands
 
 ```bash
