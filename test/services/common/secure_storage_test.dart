@@ -56,6 +56,19 @@ void main() {
     expect(await storage.get(StorageKey.themeMode), 'dark');
   });
 
+  test('keeps the stored values, when the key to read them fails', () {
+    expect(storage.androidOptions.toMap()['resetOnError'], 'false');
+  });
+
+  test('a reset deletes all values', () async {
+    FlutterSecureStorage.setMockInitialValues({'a': 'token', 'crypto': '7'});
+
+    await storage.reset();
+
+    expect(await storage.get(StorageKey.accessToken), isNull);
+    expect(await storage.get(StorageKey.crypto), isNull);
+  });
+
   test('the stored names of the keys stay those of older versions', () {
     expect(StorageKey.accessToken.key, 'a');
     expect(StorageKey.folderView.key, 'isFolderView');

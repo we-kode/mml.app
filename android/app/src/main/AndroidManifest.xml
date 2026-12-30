@@ -19,7 +19,7 @@
 
    <application
         android:label="@string/app_title"
-        android:name="${applicationName}"
+        android:name=".MmlApplication"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
         <activity

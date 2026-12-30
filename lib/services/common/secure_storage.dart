@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mml_app/types/common/storage_key.dart';
 import 'package:mml_app/util/xor_encryptor.dart';
@@ -15,8 +14,9 @@ class SecureStorageService {
   /// secure storage.
   final _storage = const FlutterSecureStorage();
 
-  /// Option to for encrypted shared preferences, required by android 14.
-  final androidOptions = const AndroidOptions();
+  /// Option to keep the stored values, if the key to read them fails. By
+  /// default the plugin deletes all of them, even on a temporary failure.
+  final androidOptions = const AndroidOptions(resetOnError: false);
 
   /// Option to allow secure storage access the keychain of ios when phone is locked and app runs in background.
   final iOSOptions = const IOSOptions(
@@ -57,45 +57,10 @@ class SecureStorageService {
     return _cache[key.key];
   }
 
-  // Since flutter_secure_storage 10 reads only match items with the configured
-  // accessibility, items stored with another one are read without it and
-  // migrated to the configured accessibility.
-  Future<String?> _readIOS(String key) async {
-    final value = await _storage.read(key: key, iOptions: iOSOptions);
-    if (value != null) {
-      return value;
-    }
-
-    final legacyValue = await _storage.read(
-      key: key,
-      iOptions: _anyAccessibilityOptions,
-    );
-    if (legacyValue != null &&
-        await _storage.isCupertinoProtectedDataAvailable() == true) {
-      await _migrateIOS(key, legacyValue);
-    }
-    return legacyValue;
-  }
-
-  // An item can only get another accessibility by deleting and adding it, so
-  // it is restored with the default accessibility, if adding it fails.
-  Future<void> _migrateIOS(String key, String value) async {
-    try {
-      await _storage.delete(key: key, iOptions: iOSOptions);
-      await _storage.write(key: key, value: value, iOptions: iOSOptions);
-    } on PlatformException {
-      try {
-        await _storage.write(
-          key: key,
-          value: value,
-          iOptions: _anyAccessibilityOptions,
-        );
-      } on PlatformException {
-        // The value stays cached for this session and is migrated again on
-        // the next start, if it is still stored.
-      }
-    }
-  }
+  // The value stays stored with its accessibility until it is written again.
+  Future<String?> _readIOS(String key) async =>
+      await _storage.read(key: key, iOptions: iOSOptions) ??
+      await _storage.read(key: key, iOptions: _anyAccessibilityOptions);
 
   /// Returns a boolean, that indicates whether a value is persisted under
   /// the given [key] or not.
@@ -108,26 +73,12 @@ class SecureStorageService {
     if (Platform.isIOS) {
       _cache[key.key] = value;
     }
-    try {
-      return await _storage.write(
-        key: key.key,
-        value: value,
-        iOptions: iOSOptions,
-        aOptions: androidOptions,
-      );
-    } on PlatformException {
-      if (!Platform.isIOS) {
-        rethrow;
-      }
-
-      // An item stored with another accessibility blocks adding the new one.
-      await _storage.delete(key: key.key, iOptions: iOSOptions);
-      return await _storage.write(
-        key: key.key,
-        value: value,
-        iOptions: iOSOptions,
-      );
-    }
+    return await _storage.write(
+      key: key.key,
+      value: value,
+      iOptions: iOSOptions,
+      aOptions: androidOptions,
+    );
   }
 
   /// Returns the json object persisted under the given [key] or an empty map,
@@ -177,6 +128,16 @@ class SecureStorageService {
     if (await get(StorageKey.crypto) == null) {
       await set(StorageKey.crypto, XorEncryptor.generateKey().toString());
     }
+  }
+
+  /// Deletes all values, also those that can not be read anymore, so new ones
+  /// can be stored.
+  Future<void> reset() async {
+    _cache.clear();
+    await _storage.deleteAll(
+      iOptions: iOSOptions,
+      aOptions: const AndroidOptions(),
+    );
   }
 
   /// Deletes the registration with all its tokens and keys.
