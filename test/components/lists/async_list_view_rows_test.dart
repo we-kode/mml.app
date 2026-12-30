@@ -16,7 +16,6 @@ void main() {
     Route<void> page(Widget child) =>
         PageRouteBuilder(pageBuilder: (_, _, _) => child);
     final list = AsyncListView(
-      title: 'items',
       loadData: ({String? filter, int? offset, int? take, dynamic subfilter}) =>
           load(offset!, take!),
     );

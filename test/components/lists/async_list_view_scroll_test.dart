@@ -27,7 +27,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: AsyncListView(
-          title: 'records',
           loadData:
               ({String? filter, int? offset, int? take, dynamic subfilter}) {
                 loads.add(offset!);

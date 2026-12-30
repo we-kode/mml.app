@@ -36,7 +36,6 @@ class RecordsScreen extends StatelessWidget {
           builder: (context, _) {
             final grouping = vm.grouping;
             return AsyncListView(
-              title: vm.locales.records,
               subfilter: RecordTagFilter(tagFilter: vm.tagFilter),
               groupOf: grouping == RecordGrouping.dateAndAlbum
                   ? null

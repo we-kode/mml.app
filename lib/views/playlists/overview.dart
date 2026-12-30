@@ -157,7 +157,6 @@ class PlaylistScreen extends StatelessWidget {
                 }
 
                 return AsyncListView(
-                  title: vm.locales.playlist,
                   selectedItemsAction: appBar?.listAction,
                   exportAction: appBar?.exportAction,
                   filter: appBar?.filter,

@@ -27,7 +27,6 @@ class LivestreamScreen extends StatelessWidget {
           load: () => vm.init(context),
           builder: (context, _) {
             return AsyncListView(
-              title: vm.locales.livestreams,
               activeItem: vm.playingRecord,
               onActiveItemChanged: vm.playingRecordChanges,
               loadData: vm.load,

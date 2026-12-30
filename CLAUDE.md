@@ -14,6 +14,8 @@ Flutter client for Android and iOS. It authenticates a registered client, stream
 - `lib/services/db` owns the local `sqflite` database: `DBService` opens and migrates it (`migrations/`), `PlaylistDBService`, `RecordViewSettingsDBService` and `FavoriteDBService` store offline playlists, view settings and the favorites sync.
 - `lib/manager`, `lib/util`, `lib/extensions`, `lib/l10n`, and `lib/gen` provide shared infrastructure, localization, and generated code.
 
+Requests go through `ApiService.get/post/put/delete` with `silent` and `retry`. Invisible widgets, which work when the app comes to the foreground, extend `ForegroundObserverState`; synchronizations with the server run in a `SyncScheduler`. `AsyncListView` loads and selects, `MeasuredList`, `ListLayout` and `ListGrouping` show the rows.
+
 ## Local commands
 
 ```bash

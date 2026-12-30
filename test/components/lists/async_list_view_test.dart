@@ -42,7 +42,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: AsyncListView(
-          title: 'records',
           subfilter: withSubfilter ? _TagFilter(tagFilter) : null,
           filter: textFilter,
           selectedItemsAction: action,
