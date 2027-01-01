@@ -1,4 +1,8 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mml_app/components/dialogs/delete_dialog.dart';
+import 'package:mml_app/extensions/common/required_label.dart';
+import 'package:mml_app/theme/wkd_space.dart';
 import 'package:mml_app/view_models/playlists/edit.dart';
 import 'package:mml_app/view_models/playlists/states.dart';
 import 'package:provider/provider.dart';
@@ -25,9 +29,14 @@ class PlaylistEditDialog extends StatelessWidget {
         var locales = AppLocalizations.of(context)!;
 
         return AlertDialog(
-          title: Text(
-            playlistId != null ? locales.editPlaylist : locales.addPlaylist,
-          ),
+          title: playlistId == null
+              ? Text(locales.addPlaylist)
+              : Row(
+                  children: [
+                    Expanded(child: Text(locales.editPlaylist)),
+                    _deleteButton(context),
+                  ],
+                ),
           content: FutureBuilder(
             future: vm.init(context, playlistId),
             builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
@@ -49,6 +58,28 @@ class PlaylistEditDialog extends StatelessWidget {
     );
   }
 
+  Widget _deleteButton(BuildContext context) {
+    var locales = AppLocalizations.of(context)!;
+    return Consumer<PlaylistEditDialogViewModel>(
+      builder: (context, vm, child) => IconButton(
+        tooltip: locales.remove,
+        color: Theme.of(context).colorScheme.error,
+        icon: const Icon(Symbols.delete),
+        onPressed: vm.playlistLoadedSuccessfully && !vm.saving
+            ? () async {
+                var delete = await showDeleteDialog(
+                  context,
+                  message: locales.playlistDeleteConfirmation,
+                );
+                if (delete && context.mounted) {
+                  Navigator.pop(context, EditState.delete);
+                }
+              }
+            : null,
+      ),
+    );
+  }
+
   /// Creates the edit form that should be shown in the dialog.
   Widget _createEditForm(BuildContext context, PlaylistEditDialogViewModel vm) {
     return Form(
@@ -61,9 +92,9 @@ class PlaylistEditDialog extends StatelessWidget {
             builder: (context, value, child) {
               return TextFormField(
                 initialValue: vm.playlist.name,
+                autofocus: true,
                 decoration: InputDecoration(
-                  labelText: vm.locales.playlist,
-                  errorMaxLines: 5,
+                  labelText: vm.locales.playlistName.required,
                 ),
                 onSaved: (String? name) {
                   vm.clearBackendErrors(vm.nameField);
@@ -83,6 +114,16 @@ class PlaylistEditDialog extends StatelessWidget {
     );
   }
 
+  Future<void> _save(
+    BuildContext context,
+    PlaylistEditDialogViewModel vm,
+  ) async {
+    final navigator = Navigator.of(context);
+    if (await vm.savePlaylist()) {
+      navigator.pop(EditState.save);
+    }
+  }
+
   /// Creates a list of action widgets that should be shown at the bottom of the
   /// edit dialog.
   List<Widget> _createActions(
@@ -92,31 +133,33 @@ class PlaylistEditDialog extends StatelessWidget {
     var locales = AppLocalizations.of(context)!;
 
     return [
-      if (playlistId != null)
-        Consumer<PlaylistEditDialogViewModel>(
-          builder: (context, value, child) {
-            return TextButton(
-              onPressed: value.playlistLoadedSuccessfully
-                  ? () => Navigator.pop(context, EditState.delete)
-                  : null,
-              child: Text(
-                locales.remove,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            );
-          },
-        ),
       TextButton(
         onPressed: () => Navigator.pop(context, EditState.cancel),
         child: Text(locales.cancel),
       ),
       Consumer<PlaylistEditDialogViewModel>(
         builder: (context, value, child) {
-          return TextButton(
-            onPressed: value.playlistLoadedSuccessfully
-                ? vm.savePlaylist
+          // the button keeps its width while it shows the progress
+          return FilledButton(
+            onPressed: value.playlistLoadedSuccessfully && !value.saving
+                ? () => _save(context, vm)
                 : null,
-            child: Text(locales.save),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(
+                  opacity: value.saving ? 0 : 1,
+                  child: Text(locales.save),
+                ),
+                if (value.saving)
+                  const SizedBox.square(
+                    dimension: WkdSpace.s4,
+                    child: CircularProgressIndicator(
+                      strokeWidth: WkdSpace.s1 / 2,
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),

@@ -56,6 +56,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationSuccess => 'Device has been successfully registered!';
 
   @override
+  String get approvalTitle => 'Waiting for approval';
+
+  @override
+  String get approvalHint =>
+      'Your device is registered. An admin still has to approve it, then the app continues by itself.';
+
+  @override
+  String get approvalCodeHint =>
+      'Your device is registered. Show this code to the admin to get it approved. Then the app continues by itself.';
+
+  @override
+  String get approvalCode => 'Your code';
+
+  @override
+  String get approvalOffline =>
+      'No connection to the server. The app keeps trying.';
+
+  @override
+  String get approvalCancel => 'Cancel registration';
+
+  @override
+  String get approvalCancelTitle => 'Cancel registration?';
+
+  @override
+  String get approvalCancelHint =>
+      'Your device is removed from the server again. You need a new QR code for another registration.';
+
+  @override
+  String get approvalKeepWaiting => 'Keep waiting';
+
+  @override
+  String get registrationRejected => 'The registration was rejected.';
+
+  @override
   String get registrationProgress => 'Device registration is running...';
 
   @override
@@ -76,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get playlist => 'Saved tracks';
+  String get playlist => 'Saved';
 
   @override
   String get next => 'Next';
@@ -134,6 +168,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateConnectionSettingsProgress => 'Changing settings...';
 
   @override
+  String get changeServer => 'Connect';
+
+  @override
+  String changeServerConfirmation(String serverName) {
+    return 'Connect to the server $serverName?';
+  }
+
+  @override
+  String changeServerWarning(String serverName) {
+    return 'This QR code is not proven to come from your server. It leads to $serverName. Only connect if you got it directly from your admin and the address is correct. Otherwise a foreign server could pretend to be your device.';
+  }
+
+  @override
   String get introTitleRegister => 'Register';
 
   @override
@@ -141,18 +188,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Scan the QR code in the administration to register your device.';
 
   @override
-  String get introTitleRecords => 'Listen';
+  String get introTitleRecords => 'Discover and listen';
 
   @override
   String get introTextRecords =>
-      'Access available audio recordings, filter them as you like and listen to them.';
+      'Search and filter the recordings and listen to them right in the player.';
 
   @override
   String get introTitlePlaylist => 'Take with you';
 
   @override
   String get introTextPlaylist =>
-      'Add your favorite recordings to offline playlists and listen to them even if there is no Internet at the moment.';
+      'Mark favorites with a star and save recordings to playlists to listen to them without Internet.';
 
   @override
   String get unknown => 'Unknown';
@@ -185,16 +232,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filter => 'Filter';
 
   @override
+  String get filterByGroup => 'Filter by this group';
+
+  @override
   String get add => 'Add';
 
   @override
   String get notFound => 'The requested record wasn\'t found!';
 
   @override
-  String get editPlaylist => 'Edit playlist';
+  String get editPlaylist => 'Edit list';
 
   @override
-  String get addPlaylist => 'Add playlist';
+  String get playlistDeleteConfirmation =>
+      'Delete the list with its downloaded records? Records, which are also in other lists, are kept.';
+
+  @override
+  String get playlistName => 'Name';
+
+  @override
+  String get importPlaylist => 'Import list';
+
+  @override
+  String get addPlaylist => 'New list';
 
   @override
   String get invalidDisplayName => 'Please enter a name!';
@@ -279,9 +339,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearLogs => 'Clear logs';
 
   @override
-  String get showLogs => 'Show logs';
-
-  @override
   String get livestreams => 'Livestreams';
 
   @override
@@ -313,6 +370,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get livestreamShort => 'Live';
+
+  @override
+  String get livestreamWaiting => 'Waiting for livestream';
+
+  @override
+  String get livestreamFullscreen => 'Full screen';
+
+  @override
+  String get livestreamFullscreenExit => 'Leave full screen';
+
+  @override
+  String get livestreamUnreachable => 'Not receivable in this network';
+
+  @override
+  String get livestreamUnreachableWhy => 'Why?';
+
+  @override
+  String get livestreamUnreachableHint =>
+      'Your network does not let the real time connection through, e.g. because of a firewall. The iPhone supports the fallback only from iOS 17 on. This is not an error of the app. Try it in the mobile network or another WLAN, or update to iOS 17. The playback starts by itself as soon as possible.';
+
+  @override
+  String get faqLivestreamNetwork =>
+      'Why does a livestream not play in some networks?';
+
+  @override
+  String get livestreamPlay => 'Play';
+
+  @override
+  String get livestreamPause => 'Pause';
+
+  @override
+  String get livestreamLive => 'Live';
+
+  @override
+  String get livestreamOffline => 'Offline';
+
+  @override
+  String get livestreamAudio => 'Audio';
+
+  @override
+  String get livestreamVideo => 'Video';
+
+  @override
+  String get livestreamOfflineHint =>
+      'The livestream is not sending right now.';
 
   @override
   String get discover => 'Discover';
@@ -365,6 +467,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cacheRemoveTime => 'Clear after';
 
   @override
+  String get cacheRemoveTimeInfo =>
+      'Cached data like covers is cleared after this time. Downloaded records are kept.';
+
+  @override
+  String get cacheRemoveConfirmation =>
+      'Clear cached data like covers? It is loaded again when needed. Downloaded records are kept.';
+
+  @override
   String get cacheRangeWeek => '1 Week';
 
   @override
@@ -389,13 +499,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcements => 'Announcements';
 
   @override
-  String get showAnnouncementsOnStart => 'Show announcements on start';
+  String get showAnnouncementBanner => 'Show announcement banner';
 
   @override
   String get noAnnouncements => 'There are no current announcements.';
-
-  @override
-  String get doNotShowAgain => 'Do not show again';
 
   @override
   String get close => 'Close';
@@ -406,7 +513,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get previous => 'Back';
+  String get hideAnnouncement => 'Hide announcement';
+
+  @override
+  String get announcementHidden => 'Announcement hidden.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get more => 'More';
 
   @override
   String get showAnnouncements => 'Show current announcements';
@@ -415,10 +531,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
-  String get shareSearchLink => 'Share link to the search';
+  String get shareSearchLink => 'Share filter link';
 
   @override
-  String get sharePlayLink => 'Share link to the playback';
+  String get shareSearchLinkInfo =>
+      'The link opens this search with all filters in the app. It contains no recordings. Recipients need the app and only see recordings they have permission for.';
+
+  @override
+  String get sharePlayLink => 'Share app link';
+
+  @override
+  String get sharePlayLinkInfo =>
+      'The link opens this recording at the current position in the app. The recording itself is not sent. Recipients need the app and the permission for this recording.';
 
   @override
   String get shareDownloadLink => 'Share download link';
@@ -449,10 +573,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'The link can be opened for download only once.';
 
   @override
+  String get shareAllowListening => 'Allow listening in the browser';
+
+  @override
+  String get shareAllowListeningHint =>
+      'The records can be listened to on the page of the link in the browser.';
+
+  @override
+  String get shareListening => 'Listening';
+
+  @override
   String get shareUseAsDefault => 'Use as default and do not ask again';
 
   @override
-  String get shareSettings => 'Download links';
+  String get shareSettings => 'Share links';
+
+  @override
+  String get shareSettingsHint => 'Validity and limits of shared links';
+
+  @override
+  String get shareMyLinksInfo => 'View and delete the links you created';
 
   @override
   String get shareMyLinks => 'My active links';
@@ -509,12 +649,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumePlayback => 'Continue playback';
 
   @override
+  String get resumePlaybackHint =>
+      'When the app starts again, the last record you listened to is ready at the same position.';
+
+  @override
   String get faqShareLinks =>
-      'How do I share a search or the current playback?';
+      'How do I share a filter link or the current playback?';
 
   @override
   String get faqShareLinksDescription =>
-      'In the list of records tap the link icon at the top right to share the current search with all filters. The icon only appears if a search text or a filter is set. In the player the icon shares the playing record at the current position. Whoever opens the link lands in the app with the same search or listens to the record at the same position. The app must be installed and set up for the same server. Records someone has no permission for are not shown or played.';
+      'In the list of records tap the chain icon at the top right to share a filter link. It opens the current search with all filters in the app and contains no recordings. The icon only appears if a search text or a filter is set. In the player the chain icon shares an app link to the playing record at the current position. The recording itself is not sent then either. Whoever opens a link needs the app, set up for the same server. Records someone has no permission for are not shown or played.';
 
   @override
   String get faqShareDownload => 'How do I share records for download?';
@@ -535,4 +679,514 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareTooMany(int limit) {
     return 'A link can contain $limit records at most. Select fewer records or a smaller folder and create several links if needed.';
   }
+
+  @override
+  String get favoriteBackup => 'Back up favorites on server';
+
+  @override
+  String get favoriteBackupHint =>
+      'Store the favorites for a new device. Turning off removes them there.';
+
+  @override
+  String get showOnlineStatus => 'Share online status';
+
+  @override
+  String get showOnlineStatusHint =>
+      'Admins only see whether you are online and listening.';
+
+  @override
+  String get privacySection => 'Privacy & data protection';
+
+  @override
+  String get settingsBackup => 'Back up settings on server';
+
+  @override
+  String get settingsBackupHint =>
+      'Store the chosen settings for a new device. Turning off removes them there.';
+
+  @override
+  String get settingsCategoryAppearance => 'Display';
+
+  @override
+  String get settingsCategoryList => 'List view';
+
+  @override
+  String get settingsCategoryPlayback => 'Playback & filters';
+
+  @override
+  String get settingsCategoryPrivacy => 'Online status & announcements';
+
+  @override
+  String get settingsCategorySharing => 'Download links';
+
+  @override
+  String get transferredFavorites => 'Transferred favorites';
+
+  @override
+  String downloadTransferredFavorites(int count) {
+    return 'Download $count records of transferred favorites?';
+  }
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get favoritesDownloadFailed =>
+      'The download could not be completed. It will be tried again at the next start.';
+
+  @override
+  String get shareFavoritesText =>
+      'Open with My Media Lib to import the favorites.';
+
+  @override
+  String get faqShareFavorites => 'How do I share favorites?';
+
+  @override
+  String get faqShareFavoritesDescription =>
+      'In “Saved tracks” long press a folder or a record and select more. Then tap the share icon at the top right. This creates an .mml file, which you send e.g. by messenger or email. Whoever opens the file with My Media Lib imports the favorites and downloads the records they are allowed to access.';
+
+  @override
+  String get faqFavoriteBackup => 'How do my favorites get to a new device?';
+
+  @override
+  String get faqFavoriteBackupDescription =>
+      'If “Back up favorites on server” is turned on in the settings, your favorites are stored on the server. Changes made without connection are sent as soon as the server can be reached again. When a new device is registered, the administrator can transfer the favorites of the old device. The new device then asks whether the records shall be downloaded now or later. Turning it off removes the favorites from the server, they stay on the device.';
+
+  @override
+  String downloadPartlyFailed(int failed, int total) {
+    return '$failed of $total records could not be downloaded.';
+  }
+
+  @override
+  String get themeMode => 'Mode';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get colors => 'Colors';
+
+  @override
+  String get paletteWekode => 'Default';
+
+  @override
+  String get paletteSystem => 'System colors';
+
+  @override
+  String get paletteOcean => 'Ocean';
+
+  @override
+  String get paletteForest => 'Forest';
+
+  @override
+  String get paletteViolet => 'Violet';
+
+  @override
+  String get paletteCoral => 'Coral';
+
+  @override
+  String get paletteAmber => 'Amber';
+
+  @override
+  String get paletteRose => 'Rose';
+
+  @override
+  String get languageSystem => 'System language';
+
+  @override
+  String get paletteSky => 'Sky';
+
+  @override
+  String get paletteIndigo => 'Indigo';
+
+  @override
+  String get paletteOlive => 'Olive';
+
+  @override
+  String get paletteSun => 'Sun';
+
+  @override
+  String get paletteGraphite => 'Graphite';
+
+  @override
+  String get paletteCocoa => 'Cocoa';
+
+  @override
+  String get clientData => 'My stored data';
+
+  @override
+  String get clientDataHint =>
+      'The server stores this data about this device. Export gives you a complete copy as JSON file.';
+
+  @override
+  String get clientDataInfo =>
+      'View and export what the server stores about this device';
+
+  @override
+  String get clientDataIncomplete =>
+      'Some of the data could not be loaded. The export contains only the loaded data.';
+
+  @override
+  String get clientDataNotLoaded =>
+      'The data could not be loaded. Please check the connection to the server.';
+
+  @override
+  String get clientDataTooManyRequests =>
+      'You requested your data too often. Please try again in a few minutes.';
+
+  @override
+  String get clientDataRegistration => 'Registration';
+
+  @override
+  String get clientDataRegistered => 'Registered on';
+
+  @override
+  String get clientDataLastActivity => 'Last connected to the server';
+
+  @override
+  String get clientDataBackups => 'Backed up on the server';
+
+  @override
+  String get clientDataFavorites => 'Favorites';
+
+  @override
+  String clientDataFavoritesCount(int lists, int entries) {
+    return '$lists lists, $entries entries';
+  }
+
+  @override
+  String get clientDataSettings => 'Settings';
+
+  @override
+  String get clientDataStatistics =>
+      'The server stores the listening statistics only anonymously, without reference to this device. The online status is not stored permanently.';
+
+  @override
+  String get clientDataExport => 'Export';
+
+  @override
+  String get removeRegistrationConfirmation =>
+      'The registration and all data of this device are deleted, including the favorites, settings and share links backed up on the server. Without connection to the server only the data on the device is deleted; the administrator deletes the data on the server then. Continue?';
+
+  @override
+  String get showTranscript => 'Show text';
+
+  @override
+  String get transcript => 'Text';
+
+  @override
+  String get noTranscript => 'There is no text for this record.';
+
+  @override
+  String get similarRecords => 'Similar records';
+
+  @override
+  String get noSimilarRecords => 'No similar records found.';
+
+  @override
+  String get searchTranscriptHint => 'Title, lyrics or question';
+
+  @override
+  String get shareTranscript => 'Share text';
+
+  @override
+  String get excludeSelectionDescription =>
+      'Invert: show entries matching none of the selected values';
+
+  @override
+  String excludedTag(String label) {
+    return 'Not $label';
+  }
+
+  @override
+  String get groups => 'Groups';
+
+  @override
+  String get visibleGroups => 'Visible groups';
+
+  @override
+  String get hiddenGroupsNone => 'All groups visible';
+
+  @override
+  String hiddenGroupsCount(int count) {
+    return '$count hidden';
+  }
+
+  @override
+  String get hiddenGroupsMinimum => 'At least one group must stay visible.';
+
+  @override
+  String get clientDataGroups => 'Groups';
+
+  @override
+  String get clientDataNoGroups => 'No group';
+
+  @override
+  String get playerUpNext => 'Up next';
+
+  @override
+  String get playerUpNextShuffle =>
+      'With shuffle, what plays next can\'t be predicted.';
+
+  @override
+  String get playerNoUpcoming => 'No record follows.';
+
+  @override
+  String get playerTranscript => 'Text';
+
+  @override
+  String get playerSimilar => 'Similar';
+
+  @override
+  String get playerMinimize => 'Minimize player';
+
+  @override
+  String get playerOpen => 'Open player';
+
+  @override
+  String get playerStop => 'Stop playback';
+
+  @override
+  String get playerPlay => 'Play';
+
+  @override
+  String get playerPause => 'Pause';
+
+  @override
+  String get playerNext => 'Next record';
+
+  @override
+  String get playerPrevious => 'Previous record';
+
+  @override
+  String get playerRewind => 'Back 10 seconds';
+
+  @override
+  String get playerForward => 'Forward 10 seconds';
+
+  @override
+  String get playerSpeed => 'Speed';
+
+  @override
+  String get playerSave => 'Save record';
+
+  @override
+  String get loadFailed => 'Could not be loaded.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get removeAllFilters => 'Remove all filters';
+
+  @override
+  String get groupingDateAlbum => 'Date + album';
+
+  @override
+  String get groupingDate => 'Date';
+
+  @override
+  String get groupingMonth => 'Month';
+
+  @override
+  String get groupingYear => 'Year';
+
+  @override
+  String get groupingAlbum => 'Album';
+
+  @override
+  String get groupingArtist => 'Artist';
+
+  @override
+  String get groupingGenre => 'Genre';
+
+  @override
+  String get groupingLanguage => 'Language';
+
+  @override
+  String get groupingNone => 'None';
+
+  @override
+  String get withoutAlbum => 'Without album';
+
+  @override
+  String get withoutArtist => 'Without artist';
+
+  @override
+  String get withoutGenre => 'Without genre';
+
+  @override
+  String get withoutLanguage => 'Without language';
+
+  @override
+  String get grouping => 'Group by';
+
+  @override
+  String get groupAlbumFirst => 'Show album before date';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance & language';
+
+  @override
+  String get settingsSectionAppearanceHint => 'Theme, colors and language';
+
+  @override
+  String get settingsSectionRecordsHint =>
+      'Display, grouping and filters of the list';
+
+  @override
+  String get settingsSectionPlayback => 'Playback';
+
+  @override
+  String get settingsSectionPlaybackHint => 'Player and resuming';
+
+  @override
+  String get settingsSectionSharing => 'Sharing';
+
+  @override
+  String get settingsSectionSharingHint => 'Links and sharing options';
+
+  @override
+  String get settingsSectionAnnouncementsHint => 'Messages from the server';
+
+  @override
+  String get settingsSectionPrivacy => 'Privacy & backup';
+
+  @override
+  String get settingsSectionPrivacyHint =>
+      'Online status, backup and stored data';
+
+  @override
+  String get settingsSectionStorage => 'Memory management';
+
+  @override
+  String get settingsSectionStorageHint => 'Cache of the covers';
+
+  @override
+  String get settingsSectionConnection => 'Connection';
+
+  @override
+  String get settingsSectionConnectionHint =>
+      'Change server or remove registration';
+
+  @override
+  String get settingsSectionInfo => 'Help & info';
+
+  @override
+  String get settingsSectionInfoHint => 'FAQ, legal, licenses and version';
+
+  @override
+  String get settingsNoResults => 'No setting found.';
+
+  @override
+  String get miniPlayerStart => 'Start in the mini player';
+
+  @override
+  String get miniPlayerStartHint => 'Otherwise a record opens the full player.';
+
+  @override
+  String get plainSeekBar => 'Plain seek bar';
+
+  @override
+  String get plainSeekBarHint =>
+      'Instead of the waveform, once the server provides it.';
+
+  @override
+  String get profileUnknown => 'My device';
+
+  @override
+  String get playlistPlay => 'Play';
+
+  @override
+  String get playlistShuffle => 'Shuffle';
+
+  @override
+  String get showAsGrid => 'Show as grid';
+
+  @override
+  String get showAsList => 'Show as list';
+
+  @override
+  String playlistRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get introBack => 'Back';
+
+  @override
+  String introPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get introTitleWelcome => 'Welcome';
+
+  @override
+  String get introTextWelcome =>
+      'Here you find the recordings shared with you and listen to them whenever and wherever you like.';
+
+  @override
+  String get introStart => 'Get started';
+
+  @override
+  String get shareStatistics => 'Share listening statistics';
+
+  @override
+  String get shareStatisticsHint =>
+      'Played records and listening time. The server stores anonymous counters only.';
+
+  @override
+  String get consentTitle => 'Your data';
+
+  @override
+  String get consentHint =>
+      'The app shares some things with the server only if you agree. You can change it in the settings at any time.';
+
+  @override
+  String get consentRequired => 'The server always stores this';
+
+  @override
+  String get consentRequiredHint =>
+      'Name, device, registration and last activity. How many devices listen at which time is counted anonymously.';
+
+  @override
+  String get consentCustomizeHint =>
+      'Only what you choose is turned on. Without a backup, favorites and settings an admin moved from your old device are deleted on the server.';
+
+  @override
+  String get consentAgree => 'Agree';
+
+  @override
+  String get consentCustomize => 'Customize';
+
+  @override
+  String get consentDone => 'Done';
+
+  @override
+  String get clientDataConsent => 'Privacy consent';
+
+  @override
+  String get clientDataConsentNone => 'Nothing shared';
 }

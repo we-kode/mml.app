@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/async_list_view.dart';
-import 'package:mml_app/components/filter_app_bar.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/subfilter.dart';
-import 'package:mml_app/services/player/player.dart';
+import 'package:mml_app/components/lists/async_content.dart';
+import 'package:mml_app/components/lists/async_list_view.dart';
+import 'package:mml_app/components/filter/filter_app_bar.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/subfilter.dart';
 import 'package:mml_app/view_models/livestreams/overview.dart';
 import 'package:provider/provider.dart';
 
@@ -23,20 +23,15 @@ class LivestreamScreen extends StatelessWidget {
       builder: (context, _) {
         var vm = Provider.of<LivestreamsViewModel>(context, listen: false);
 
-        return FutureBuilder(
-          future: vm.init(context),
-          builder: (BuildContext context, AsyncSnapshot<bool> snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
+        return AsyncContent<bool>(
+          load: () => vm.init(context),
+          builder: (context, _) {
             return AsyncListView(
-              title: vm.locales.livestreams,
-              activeItem:
-                  PlayerService.getInstance().playerState?.currentRecord,
-              onActiveItemChanged:
-                  PlayerService.getInstance().onRecordChanged.stream,
+              activeItem: vm.playingRecord,
+              onActiveItemChanged: vm.playingRecordChanges,
               loadData: vm.load,
+              filter: appBar?.filter,
+              reloadTrigger: vm.reloadTrigger,
               openItemFunction:
                   (ModelBase item, String? filter, Subfilter? subfilter) {
                     vm.playRecord(item, filter, null);

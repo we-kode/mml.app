@@ -4,17 +4,19 @@ import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:mml_app/components/player_sheet.dart';
 import 'package:mml_app/constants/mml_media_constants.dart';
-import 'package:mml_app/extensions/duration_double.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/record.dart';
+import 'package:mml_app/extensions/common/duration_double.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/records/record.dart';
 import 'package:mml_app/services/player/mml_audio_handler.dart';
 import 'package:mml_app/services/player/player_repeat_mode.dart';
 import 'package:mml_app/services/player/player_state.dart';
-import 'package:mml_app/services/playback_resume.dart';
+import 'package:mml_app/services/common/messenger.dart';
+import 'package:mml_app/services/player/playback_resume.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/services/router.dart';
+import 'package:mml_app/services/common/router.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// Service that handles all actions for playing records.
 class PlayerService with WidgetsBindingObserver {
@@ -25,9 +27,17 @@ class PlayerService with WidgetsBindingObserver {
   /// notification bar.
   late MMLAudioHandler _audioHandler;
 
-  /// Controller of the current showed bottom sheet, used to close the bottom
-  /// sheet when necessary.
-  PersistentBottomSheetController? _controller;
+  /// Whether the player is shown, from the first played record until it is
+  /// closed.
+  final ValueNotifier<bool> isOpen = ValueNotifier(false);
+
+  final StreamController<void> _fullPlayerRequests = StreamController.broadcast(
+    sync: true,
+  );
+
+  /// Notifies, when the full player should be shown, because the user started
+  /// a record.
+  Stream<void> get fullPlayerRequests => _fullPlayerRequests.stream;
 
   /// State if the seek bar is dragged by the user.
   bool _isSeeking = false;
@@ -36,7 +46,8 @@ class PlayerService with WidgetsBindingObserver {
   PlayerState? playerState;
 
   /// Event stream, when actual playing record changes.
-  StreamController<Record?> onRecordChanged = StreamController.broadcast();
+  final StreamController<Record?> onRecordChanged =
+      StreamController.broadcast();
 
   final List<StreamSubscription> _subscriptions = [];
 
@@ -57,6 +68,12 @@ class PlayerService with WidgetsBindingObserver {
   /// Sets the [handler] without initializing the audio service.
   @visibleForTesting
   set audioHandler(MMLAudioHandler handler) => _audioHandler = handler;
+
+  /// Starts the audio service with the [config] and returns its handler.
+  @visibleForTesting
+  Future<MMLAudioHandler> Function(AudioServiceConfig config)
+  startAudioService = (config) =>
+      AudioService.init(builder: MMLAudioHandler.new, config: config);
 
   /// Sets the repeat mode to the given [value].
   set repeat(PlayerRepeatMode value) {
@@ -81,20 +98,21 @@ class PlayerService with WidgetsBindingObserver {
     playerState?.update();
   }
 
-  /// Stops the music and closes the player bottom sheet.
+  /// Stops the music and closes the player.
   Future closePlayer({bool stopAudioHandler = true}) async {
     _rememberPosition(force: true);
     if (stopAudioHandler) {
       await _audioHandler.stop();
     }
 
-    _controller?.close();
+    isOpen.value = false;
     await _reset();
   }
 
-  /// Plays the given [record] starting at [startAt] and opens the bottom
-  /// [PlayerSheet] if not already done. The record is only prepared and paused,
-  /// if [autoPlay] is false.
+  /// Plays the given [record] starting at [startAt] and opens the player if
+  /// not already done. The record is only prepared and paused,
+  /// if [autoPlay] is false. A player already shown keeps its size, so the
+  /// mini player stays small while records are chosen in the list.
   Future play(
     Record record,
     String? filter,
@@ -108,18 +126,35 @@ class PlayerService with WidgetsBindingObserver {
       return;
     }
 
+    try {
+      await initializeAudioHandler(context);
+    } catch (e) {
+      final messenger = MessengerService.getInstance();
+      messenger.showMessage(messenger.unexpectedError(e.toString()));
+      return;
+    }
+
+    if (!context.mounted) {
+      return;
+    }
+
     _audioHandler.filter = filter;
     _audioHandler.tagFilter = tagFilter;
 
     playerState ??= PlayerState(_audioHandler);
 
-    _controller ??= showBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        return const PlayerSheet();
-      },
-      enableDrag: false,
-    );
+    final wasOpen = isOpen.value;
+    isOpen.value = true;
+    // a record the user starts opens the full player, unless a player is shown
+    // already or the mini player is chosen in the settings
+    if (autoPlay &&
+        !wasOpen &&
+        !await SecureStorageService.getInstance().getFlag(
+          StorageKey.miniPlayerStart,
+        ) &&
+        context.mounted) {
+      _fullPlayerRequests.add(null);
+    }
 
     await _audioHandler.playRecord(
       record,
@@ -128,6 +163,11 @@ class PlayerService with WidgetsBindingObserver {
     );
     initializeListeners();
   }
+
+  /// Plays the [record] from the records played next, so the playback
+  /// continues in the same filtered list.
+  Future playUpcoming(Record record) =>
+      play(record, _audioHandler.filter, _audioHandler.tagFilter);
 
   /// Pauses the playback.
   void pause() {
@@ -147,6 +187,11 @@ class PlayerService with WidgetsBindingObserver {
     await _audioHandler.skipToNext();
     playerState?.update();
   }
+
+  /// Returns up to [count] records, that follow the current record in the
+  /// order they are played, empty while shuffle is on.
+  Future<List<Record>> upcoming({int count = 10}) =>
+      _audioHandler.upcoming(count: count);
 
   /// Plays the previous record in the filtered record list.
   Future playPrevious() async {
@@ -256,7 +301,6 @@ class PlayerService with WidgetsBindingObserver {
     playerState?.update();
     onRecordChanged.add(playerState?.currentRecord);
     playerState = null;
-    _controller = null;
   }
 
   /// Activates the state, that the seek bar is actually be dragged by the user.
@@ -264,33 +308,44 @@ class PlayerService with WidgetsBindingObserver {
     _isSeeking = true;
   }
 
-  /// Resets the Stream controller for actual playing records.
-  Future resetOnRecordChange() async {
-    await onRecordChanged.close();
-    onRecordChanged = StreamController.broadcast();
+  Future<void>? _audioHandlerInit;
+
+  /// Initializes the audio background service with the theme and locales of
+  /// the [context]. A running or successful initialization is reused, a
+  /// failed one is started again on the next call.
+  Future<void> initializeAudioHandler(BuildContext context) {
+    return _audioHandlerInit ??= _initializeAudioHandler(
+      Theme.of(context).colorScheme.inverseSurface,
+      AppLocalizations.of(context)!,
+    );
   }
 
-  Future initializeAudioHandler(BuildContext context) async {
-    var notificationColor = Theme.of(context).colorScheme.inverseSurface;
-
-    _audioHandler = await AudioService.init(
-      builder: () => MMLAudioHandler(context),
-      config: AudioServiceConfig(
-        androidNotificationChannelId: "de.wekode.mml.audio",
-        androidNotificationChannelName: AppLocalizations.of(context)!.appTitle,
-        androidNotificationOngoing: false,
-        androidStopForegroundOnPause: true,
-        androidResumeOnClick: false,
-        androidBrowsableRootExtras: {
-          MMLMediaConstants.mediaBrowseSupported: true,
-          MMLMediaConstants.mediaPlayableContentKey:
-              MMLMediaConstants.mediaPlayableContentGridItemValue,
-        },
-        notificationColor: notificationColor,
-        androidNotificationIcon: 'mipmap/ic_notification',
-        fastForwardInterval: const Duration(seconds: 10),
-        rewindInterval: const Duration(seconds: 10),
-      ),
-    );
+  Future<void> _initializeAudioHandler(
+    Color notificationColor,
+    AppLocalizations locales,
+  ) async {
+    try {
+      _audioHandler = await startAudioService(
+        AudioServiceConfig(
+          androidNotificationChannelId: "de.wekode.mml.audio",
+          androidNotificationChannelName: locales.appTitle,
+          androidNotificationOngoing: false,
+          androidStopForegroundOnPause: true,
+          androidResumeOnClick: false,
+          androidBrowsableRootExtras: {
+            MMLMediaConstants.mediaBrowseSupported: true,
+            MMLMediaConstants.mediaPlayableContentKey:
+                MMLMediaConstants.mediaPlayableContentGridItemValue,
+          },
+          notificationColor: notificationColor,
+          androidNotificationIcon: 'mipmap/ic_notification',
+          fastForwardInterval: const Duration(seconds: 10),
+          rewindInterval: const Duration(seconds: 10),
+        ),
+      );
+    } catch (_) {
+      _audioHandlerInit = null;
+      rethrow;
+    }
   }
 }

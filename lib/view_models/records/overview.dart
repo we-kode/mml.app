@@ -1,41 +1,50 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_base.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/models/record.dart';
-import 'package:mml_app/models/record_view_settings.dart';
-import 'package:mml_app/models/share_action.dart';
-import 'package:mml_app/models/share_link.dart';
-import 'package:mml_app/models/filter.dart';
-import 'package:mml_app/services/share.dart';
-import 'package:mml_app/services/share_link.dart';
-import 'package:mml_app/services/db.dart';
+import 'package:mml_app/models/share/share_check.dart';
+import 'package:mml_app/models/share/share_options.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/view_models/player/playing_record.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/models/common/model_base.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/record.dart';
+import 'package:mml_app/models/records/record_view_settings.dart';
+import 'package:mml_app/models/share/share_action.dart';
+import 'package:mml_app/models/share/share_link.dart';
+import 'package:mml_app/models/common/filter.dart';
+import 'package:mml_app/services/share/share.dart';
+import 'package:mml_app/services/share/share_link.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
 import 'package:mml_app/services/player/player.dart';
-import 'package:mml_app/services/record.dart';
-import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/services/records/record.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/records/record_grouping.dart';
 import 'package:mml_app/view_models/records/share_selection.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model of the records screen.
-class RecordsViewModel extends ChangeNotifier {
+class RecordsViewModel extends ChangeNotifier with InitOnce, PlayingRecord {
   /// Route of the records screen.
   static String route = '/records';
-
-  /// App locales.
-  late AppLocalizations locales;
 
   /// [RecordService] used to load data for the records upload dialog.
   final RecordService _service = RecordService.getInstance();
 
   /// DB service to update settings in db.
-  final DBService _dbService = DBService.getInstance();
+  final RecordViewSettingsDBService _dbService =
+      RecordViewSettingsDBService.getInstance();
 
   /// Indicates if the folder view is active or not.
   bool isFolderView = false;
 
   late ID3TagFilter tagFilter;
+
+  /// Grouping of the list, which the user chooses in the settings.
+  RecordGrouping grouping = RecordGrouping.dateAndAlbum;
+
+  /// Whether the headers of the date and album groups show the album first.
+  bool groupAlbumFirst = false;
 
   /// settings for the records view.
   late RecordViewSettings recordViewSettings;
@@ -47,8 +56,12 @@ class RecordsViewModel extends ChangeNotifier {
   final RecordShareSelection _shareSelection = RecordShareSelection();
 
   /// Initializes the view model. A search link the app was opened with is
-  /// applied to the [textFilter] and the tag filter.
-  Future<bool> init(BuildContext context, {Filter? textFilter}) {
+  /// applied to the [textFilter] and the tag filter. Repeated calls return the
+  /// first result.
+  Future<bool> init(BuildContext context, {Filter? textFilter}) =>
+      initOnce(context, () => _initialize(context, textFilter));
+
+  Future<bool> _initialize(BuildContext context, Filter? textFilter) {
     return Future.microtask(() async {
       if (!context.mounted) {
         return false;
@@ -57,13 +70,18 @@ class RecordsViewModel extends ChangeNotifier {
       ShareService.getInstance().supported.addListener(_updateSearchShareable);
       ShareLinkService.getInstance().currentSearch = () =>
           ShareLink(filter: _textFilter?.textFilter, tagFilter: tagFilter);
-      locales = AppLocalizations.of(context)!;
-      isFolderView =
-          (await SecureStorageService.getInstance().get(
-            SecureStorageService.folderViewStorageKey,
-          ))?.toLowerCase() ==
-          'true';
+      isFolderView = await SecureStorageService.getInstance().getFlag(
+        StorageKey.folderView,
+      );
       tagFilter = await _dbService.loadID3Filter();
+      grouping = RecordGrouping.parse(
+        await SecureStorageService.getInstance().get(StorageKey.recordGrouping),
+      );
+      groupAlbumFirst = await SecureStorageService.getInstance().getFlag(
+        StorageKey.groupAlbumFirst,
+      );
+      // the list, next and previous follow the order of the grouping
+      tagFilter.sort = grouping.sort;
       if (isFolderView) {
         var startDate = tagFilter.startDate;
         var endDate = tagFilter.endDate;
@@ -131,11 +149,21 @@ class RecordsViewModel extends ChangeNotifier {
     _shareSelection.selectionChanged(selected, action);
   }
 
-  /// Shares a download link of the [selected] items. Returns whether the
-  /// selection should be reset.
-  Future<bool> share(List<ModelBase?> selected, BuildContext context) {
-    return _shareSelection.share(selected, context);
-  }
+  /// Shares a download link of the [selected] items, see
+  /// [RecordShareSelection.share]. Returns whether the selection should be
+  /// reset.
+  Future<bool> share(
+    List<ModelBase?> selected,
+    BuildContext context, {
+    required Future<bool> Function(ShareCheck check) confirmPartial,
+    required Future<(ShareOptions, bool)?> Function(ShareOptions options)
+    chooseOptions,
+  }) => _shareSelection.share(
+    selected,
+    context,
+    confirmPartial: confirmPartial,
+    chooseOptions: chooseOptions,
+  );
 
   /// Loads the records with the passing [filter] starting at [offset] and loading
   /// [take] data.
@@ -220,9 +248,6 @@ class RecordsViewModel extends ChangeNotifier {
   }
 
   Future<bool> isFilterPersistActive() async {
-    return (await SecureStorageService.getInstance().get(
-          SecureStorageService.saveFiltersStorageKey,
-        ))?.toLowerCase() ==
-        'true';
+    return SecureStorageService.getInstance().getFlag(StorageKey.saveFilters);
   }
 }

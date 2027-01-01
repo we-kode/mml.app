@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:mml_app/services/cover_file_service.dart';
-import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/services/records/cover_file_service.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// Custom image cache manager for the app to load images from the api.
 class ImageCacheManager extends CacheManager {
@@ -16,6 +17,9 @@ class ImageCacheManager extends CacheManager {
 
   /// Cache Key for the cache manager.
   static const _key = "mml_wekode_image_cache";
+
+  /// The cache remove times in days the user can choose from.
+  static const List<int> durationChoices = [7, 30, 365, 3650];
 
   /// The cache remove time in days.
   int durationLimit = 0;
@@ -32,14 +36,17 @@ class ImageCacheManager extends CacheManager {
     return _instance!;
   }
 
-  /// Inits the cache manager with the limits from the secure storage or defaults.
+  /// Inits the cache manager with the limits from the secure storage or
+  /// defaults, if none are stored or can be read.
   static Future<void> init() async {
+    String? duration;
+    try {
+      duration = await _storage.get(StorageKey.cacheDuration);
+    } catch (_) {
+      // An unreadable storage must not prevent the start of the app.
+    }
     final staleDays =
-        int.tryParse(
-          await _storage.get(SecureStorageService.cacheDurationStorageKey) ??
-              "",
-        ) ??
-        3650; // 10 years as default
+        int.tryParse(duration ?? "") ?? 3650; // 10 years as default
 
     _instance = ImageCacheManager._internal(
       maxNrOfCacheObjects: _maxObjects,
@@ -103,16 +110,12 @@ class ImageCacheManager extends CacheManager {
       return;
     }
 
-    await _storage.set(
-      SecureStorageService.cacheDurationStorageKey,
-      maxCacheTime.toString(),
-    );
+    await _storage.set(StorageKey.cacheDuration, maxCacheTime.toString());
     final oldInstance = _instance;
     if (oldInstance != null) {
       await oldInstance.dispose();
     }
 
-    _instance = null;
     await init();
   }
 

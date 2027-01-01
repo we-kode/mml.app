@@ -87,3 +87,8 @@ kotlin {
 flutter {
     source '../..'
 }
+
+dependencies {
+    // The version flutter_secure_storage already uses, to read the storage of the app versions before 3.0.9.
+    implementation 'com.google.crypto.tink:tink-android:1.23.0'
+}

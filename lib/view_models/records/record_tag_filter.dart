@@ -1,14 +1,15 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
-import 'package:mml_app/models/model_list.dart';
-import 'package:mml_app/services/album.dart';
-import 'package:mml_app/services/artist.dart';
-import 'package:mml_app/services/db.dart';
-import 'package:mml_app/services/genre.dart';
-import 'package:mml_app/services/language.dart';
-import 'package:mml_app/services/secure_storage.dart';
+import 'package:mml_app/models/common/model_list.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
+import 'package:mml_app/services/common/secure_storage.dart';
+import 'package:mml_app/services/db/record_view_settings_db.dart';
+import 'package:mml_app/services/records/album.dart';
+import 'package:mml_app/services/records/artist.dart';
+import 'package:mml_app/services/records/genre.dart';
+import 'package:mml_app/services/records/language.dart';
+import 'package:mml_app/types/common/storage_key.dart';
 
 /// View model for the records tag filter.
 class RecordTagFilterViewModel extends ChangeNotifier {
@@ -18,8 +19,9 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   /// [SecureStorageService] used to load and save data to secure store.
   final SecureStorageService _storage = SecureStorageService.getInstance();
 
-  /// [DBService] used to persist data.
-  final DBService _dbService = DBService.getInstance();
+  /// [RecordViewSettingsDBService] used to persist data.
+  final RecordViewSettingsDBService _dbService =
+      RecordViewSettingsDBService.getInstance();
 
   /// Initializes the view model.
   RecordTagFilterViewModel(this.tagFilter) {
@@ -38,11 +40,11 @@ class RecordTagFilterViewModel extends ChangeNotifier {
     await _dbService.clearID3Filter(
       identifier == ID3TagFilters.folderView ? ID3TagFilters.date : identifier,
     );
+    if (ID3TagFilters.invertible.contains(identifier)) {
+      await _saveInverted();
+    }
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        false.toString(),
-      );
+      await _storage.setFlag(StorageKey.folderView, false);
     }
     notifyListeners();
   }
@@ -51,25 +53,22 @@ class RecordTagFilterViewModel extends ChangeNotifier {
   void clearAll() async {
     tagFilter.clearAll();
     await _dbService.clearID3Filter();
-    await _storage.set(
-      SecureStorageService.folderViewStorageKey,
-      false.toString(),
-    );
+    await _storage.setFlag(StorageKey.folderView, false);
     notifyListeners();
   }
 
-  /// Updates the tag filter [identifier] with the [selectedValues].
-  Future updateFilter(String identifier, dynamic selectedValues) async {
+  /// Updates the tag filter [identifier] with the [selectedValues]. Records
+  /// matching none of the values are returned, if [inverted] is set.
+  Future updateFilter(
+    String identifier,
+    dynamic selectedValues, {
+    bool inverted = false,
+  }) async {
+    tagFilter.setInverted(identifier, inverted);
     tagFilter[identifier] = selectedValues;
     if (identifier == ID3TagFilters.folderView) {
-      await _storage.set(
-        SecureStorageService.folderViewStorageKey,
-        (selectedValues as bool).toString(),
-      );
-    } else if ((await _storage.get(
-          SecureStorageService.saveFiltersStorageKey,
-        ))?.toLowerCase() ==
-        'true') {
+      await _storage.setFlag(StorageKey.folderView, selectedValues as bool);
+    } else if (await _storage.getFlag(StorageKey.saveFilters)) {
       if (identifier == ID3TagFilters.date) {
         await _dbService.saveID3Filter(
           identifier,
@@ -85,9 +84,19 @@ class RecordTagFilterViewModel extends ChangeNotifier {
           identifier,
           jsonEncode(tagFilter[identifier]),
         );
+        await _saveInverted();
       }
     }
     notifyListeners();
+  }
+
+  Future<void> _saveInverted() async {
+    if (await _storage.getFlag(StorageKey.saveFilters)) {
+      await _dbService.saveID3Filter(
+        ID3TagFilters.inverted,
+        jsonEncode(tagFilter.inverted),
+      );
+    }
   }
 
   /// Loads data by [identifier] function.

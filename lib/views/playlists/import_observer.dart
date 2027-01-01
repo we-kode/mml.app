@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:mml_app/services/import.dart';
-import 'package:mml_app/services/messenger.dart';
+import 'package:mml_app/components/common/foreground_observer_state.dart';
+import 'package:mml_app/view_models/playlists/import.dart';
 import 'package:mml_app/views/playlists/not_downloaded.dart';
+import 'package:mml_app/views/records/download_flow.dart';
 
 /// Observer to handle imports from mml files when clicked extern.
 class ImportObserver extends StatefulWidget {
@@ -13,78 +13,31 @@ class ImportObserver extends StatefulWidget {
 }
 
 /// State of the [ImportObserver].
-class ImportObserverState extends State<ImportObserver>
-    with WidgetsBindingObserver {
-  static const platform = MethodChannel("de.wekode.mml");
+class ImportObserverState extends ForegroundObserverState<ImportObserver> {
+  final ImportViewModel _vm = ImportViewModel();
 
+  /// Imports the file the app was opened with.
   @override
-  void initState() {
-    super.initState();
-    getOpenFileUrl();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    WidgetsBinding.instance.removeObserver(this);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      getOpenFileUrl();
-    }
-  }
-
-  /// reads the file content.
-  void getOpenFileUrl() async {
-    dynamic content;
-    try {
-      content = await platform.invokeMethod("getOpenFileUrl");
-    } on PlatformException catch (e) {
-      var messenger = MessengerService.getInstance();
-      messenger.showMessage(
-        e.code == 'fileTooLarge'
-            ? messenger.fileTooLarge(e.details as int? ?? 0)
-            : messenger.notCompatibleFile,
-      );
+  Future<void> onForeground() async {
+    final content = await _vm.openedFile();
+    if (content == null || !mounted) {
       return;
     }
 
-    if (content != null) {
-      if (!mounted) {
-        return;
-      }
-
-      var notDownloaded = await ImportService.getInstance().import(
-        null,
-        context,
-        cnt: content,
-      );
-
-      if (notDownloaded.isEmpty) {
-        return;
-      }
-
-      if (!mounted) {
-        return;
-      }
-
-      await showDialog(
-        barrierDismissible: false,
-        context: context,
-        builder: (BuildContext context) {
-          return NotDownloadedDialog(records: notDownloaded);
-        },
-      );
-
-      setState(() {});
+    final notDownloaded = await _vm.import(
+      content,
+      download: (records, playlist) =>
+          DownloadFlow.download(records, context, playlist: playlist),
+      isActive: () => mounted,
+    );
+    if (notDownloaded.isEmpty || !mounted) {
+      return;
     }
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    await showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (context) => NotDownloadedDialog(records: notDownloaded),
+    );
   }
 }

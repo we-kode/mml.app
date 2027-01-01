@@ -16,14 +16,6 @@ echo "Replacing icons"
 cp -a "./config/icons/android/." "$DIR/android/app/src/main/res/"
 cp -a "./config/icons/ios/." "$DIR/ios/Runner/"
 
-# replace color schema
-COLOR_SCHEME=./config/lib_color_schemes.g.dart
-if test -f "$COLOR_SCHEME"; then
-    echo "Replacing color scheme"
-    cp "$COLOR_SCHEME" "$DIR/lib/lib_color_schemes.g.dart"
-    sed -i -E "s#package:flutter/material.dart#package:material_ui/material_ui.dart#" "$DIR/lib/lib_color_schemes.g.dart"
-fi
-
 # replace titles
 echo "Replacing titles"
 input="./config/app.cfg"
@@ -37,6 +29,10 @@ do
 	appTitle_ru)
 		sed -i -E "s/\"appTitle\": \".*\"/\"appTitle\": \"$value\"/" "$DIR/lib/l10n/mml_app_ru.arb"
 		sed -i -E "s/    <string name=\"app_title\">.*<\/string>/    <string name=\"app_title\">$value<\/string>/" "$DIR/android/app/src/main/res/values-ru/strings.xml"
+		;;
+	appTitle_uk)
+		sed -i -E "s/\"appTitle\": \".*\"/\"appTitle\": \"$value\"/" "$DIR/lib/l10n/mml_app_uk.arb"
+		sed -i -E "s/    <string name=\"app_title\">.*<\/string>/    <string name=\"app_title\">$value<\/string>/" "$DIR/android/app/src/main/res/values-uk/strings.xml"
 		;;
 	appTitle_de)
 		sed -i -E "s/\"appTitle\": \".*\"/\"appTitle\": \"$value\"/" "$DIR/lib/l10n/mml_app_de.arb"
@@ -54,21 +50,15 @@ do
         sed -i -E "s/				PRODUCT_BUNDLE_IDENTIFIER = de.wekode.mmlApp;/				PRODUCT_BUNDLE_IDENTIFIER = $value;/" "$DIR/ios/Runner.xcodeproj/project.pbxproj"
         sed -i -E "s/                \.authority\(\"de.wekode.mml_app\"\)/                \.authority\(\"$value\"\)/" "$DIR/android/app/src/main/kotlin/de/wekode/mml_app/AlbumArtContentProvider.kt"
 		sed -i -E "s/    private val CHANNEL = \"de.wekode.mml\"/    private val CHANNEL = \"$value\"/" "$DIR/android/app/src/main/kotlin/de/wekode/mml_app/MainActivity.kt"
-        sed -i -E "s/    let fileChannel = FlutterMethodChannel\(name: \"de.wekode.mml\", binaryMessenger: controller as! FlutterBinaryMessenger\)/    let fileChannel = FlutterMethodChannel\(name: \"$value\", binaryMessenger: controller as! FlutterBinaryMessenger\)/" "$DIR/ios/Runner/AppDelegate.swift"
-        sed -i -E "s/  static const platform = MethodChannel\(\"de.wekode.mml\"\);/  static const platform = MethodChannel\(\"$value\"\);/" "$DIR/lib/models/model_base.dart"
-        sed -i -E "s/  static const platform = MethodChannel\(\"de.wekode.mml\"\);/  static const platform = MethodChannel\(\"$value\"\);/" "$DIR/lib/views/playlists/import_observer.dart"
+        sed -i -E "s/    let channel = FlutterMethodChannel\(name: \"de.wekode.mml\", binaryMessenger: registrar.messenger\(\)\)/    let channel = FlutterMethodChannel\(name: \"$value\", binaryMessenger: registrar.messenger\(\)\)/" "$DIR/ios/Runner/FileOpenHandler.swift"
+        grep -rl "MethodChannel(['\"]de.wekode.mml['\"])" "$DIR/lib" | xargs sed -i -E "s/MethodChannel\((['\"])de\.wekode\.mml['\"]\)/MethodChannel(\1$value\1)/"
         sed -i -E "s/				<string>de.wekode.mml<\/string>/				<string>$value<\/string>/" "$DIR/ios/Runner/Info.plist"
         sed -i -E "s/			<string>de.wekode.mml<\/string>/			<string>$value<\/string>/" "$DIR/ios/Runner/Info.plist"
 		sed -i -E "s/  static const _key = .*/  static const _key = \"${value//./_}_image_cache\";/" "$DIR/lib/manager/image_cache_manager.dart"
 		;;
-	privacyUrl)
-		sed -i -E "s/  final String privacyLink = \".*\";/  final String privacyLink = \"$value\";/" "$DIR/lib/view_models/settings.dart"
-		;;
-	legalInfoUrl)
-		sed -i -E "s/  final String legalInfoLink = \".*\";/  final String legalInfoLink = \"$value\";/" "$DIR/lib/view_models/settings.dart"
-		;;
-	supportEMail)
-		sed -i -E "s/  final String supportEMail = \"\";/  final String supportEMail = \"$value\";/" "$DIR/lib/view_models/settings.dart"
+	privacyUrl|legalInfoUrl|supportEMail)
+		value=$(printf '%s' "$value" | sed -E 's/[|&]/\\&/g')
+		sed -i -E "s|  static const String $key = \".*\";|  static const String $key = \"$value\";|" "$DIR/lib/constants/app_config.dart"
 		;;
 	*)
 		echo "Not known key: $key"

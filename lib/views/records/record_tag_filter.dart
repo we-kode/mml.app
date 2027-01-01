@@ -1,11 +1,11 @@
-import 'dart:math';
-
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:mml_app/components/filter/date_filter_dialog.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/async_select_list_dialog.dart';
-import 'package:mml_app/components/horizontal_spacer.dart';
-import 'package:mml_app/components/list_subfilter_view.dart';
-import 'package:mml_app/models/id3_tag_filter.dart';
+import 'package:mml_app/components/dialogs/async_select_list_dialog.dart';
+import 'package:intl/intl.dart';
+import 'package:mml_app/components/filter/filter_tag_bar.dart';
+import 'package:mml_app/components/filter/filter_tag_chip.dart';
+import 'package:mml_app/components/lists/list_subfilter_view.dart';
+import 'package:mml_app/models/records/id3_tag_filter.dart';
 import 'package:mml_app/view_models/records/record_tag_filter.dart';
 import 'package:provider/provider.dart';
 import 'package:mml_app/l10n/mml_app_localizations.dart';
@@ -24,33 +24,13 @@ class RecordTagFilter extends ListSubfilterView {
   @visibleForTesting
   static Future<List<DateTime?>?> showDateRangeDialog(
     BuildContext context,
-    List<DateTime?> value,
-  ) {
-    final locales = AppLocalizations.of(context)!;
-    final color = Theme.of(context).colorScheme.primary;
-    final screen = MediaQuery.sizeOf(context);
-    final isLow = screen.height < _dateDialogHeight + 48;
-    return showCalendarDatePicker2Dialog(
-      context: context,
-      config: CalendarDatePicker2WithActionButtonsConfig(
-        calendarType: CalendarDatePicker2Type.range,
-        lastDate: DateTime.now(),
-        useAbbrLabelForMonthModePicker: true,
-        dayMaxWidth: isLow ? 30 : null,
-        controlsHeight: isLow ? 40 : null,
-        cancelButton: Text(locales.cancel, style: TextStyle(color: color)),
-        okButton: Text(locales.save, style: TextStyle(color: color)),
-      ),
-      dialogSize: Size(
-        min(screen.width - 32, 360),
-        min(_dateDialogHeight, screen.height - 48),
-      ),
-      borderRadius: BorderRadius.circular(0),
-      value: value,
-    );
-  }
-
-  static const double _dateDialogHeight = 410;
+    List<DateTime?> value, {
+    String? title,
+  }) => showDialog<List<DateTime?>>(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) => DateFilterDialog(initial: value, title: title),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -59,79 +39,53 @@ class RecordTagFilter extends ListSubfilterView {
       builder: (context, _) {
         var locales = AppLocalizations.of(context)!;
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              Consumer<RecordTagFilterViewModel>(
-                builder: (context, vm, child) {
-                  final brightness = Theme.of(context).brightness;
-                  final isDarkMode = brightness == Brightness.dark;
-                  var activeColor = isDarkMode ? Colors.black54 : Colors.white;
-                  return vm.tagFilter.isAny()
-                      ? ActionChip(
-                          side: BorderSide.none,
-                          label: Icon(
-                            Symbols.filter_alt_off,
-                            color: activeColor,
-                          ),
-                          padding: const EdgeInsets.only(top: 6, bottom: 6),
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .secondary,
-                          onPressed: () => vm.clearAll(),
-                        )
-                      : const SizedBox.shrink();
-                },
-              ),
-              Consumer<RecordTagFilterViewModel>(
-                builder: (context, vm, child) {
-                  return vm.tagFilter.isAny()
-                      ? const SizedBox(width: 8)
-                      : const SizedBox.shrink();
-                },
-              ),
-              _createTagFilter(
+        return Consumer<RecordTagFilterViewModel>(
+          builder: (context, vm, _) => FilterTagBar(
+            onClear: vm.tagFilter.isAny() ? vm.clearAll : null,
+            tags: [
+              _tag(
+                context,
+                vm,
                 ID3TagFilters.folderView,
                 locales.folder,
                 Symbols.folder,
               ),
-              Consumer<RecordTagFilterViewModel>(
-                builder: (context, vm, child) {
-                  var isFolderView = (filter as ID3TagFilter).isGrouped;
-                  return !isFolderView ? horizontalSpacer : Container();
-                },
-              ),
-              _createTagFilter(
-                ID3TagFilters.date,
-                locales.date,
-                Symbols.calendar_month,
-              ),
-              horizontalSpacer,
-              _createTagFilter(
+              if (!(filter as ID3TagFilter).isGrouped)
+                _tag(
+                  context,
+                  vm,
+                  ID3TagFilters.date,
+                  locales.date,
+                  Symbols.calendar_month,
+                ),
+              _tag(
+                context,
+                vm,
                 ID3TagFilters.artists,
                 locales.artist,
                 Symbols.artist,
               ),
-              horizontalSpacer,
-              _createTagFilter(
+              _tag(
+                context,
+                vm,
                 ID3TagFilters.genres,
                 locales.genre,
                 Symbols.genres,
               ),
-              horizontalSpacer,
-              _createTagFilter(
+              _tag(
+                context,
+                vm,
                 ID3TagFilters.albums,
                 locales.album,
                 Symbols.library_music,
               ),
-              horizontalSpacer,
-              _createTagFilter(
+              _tag(
+                context,
+                vm,
                 ID3TagFilters.languages,
                 locales.language,
                 Symbols.translate,
               ),
-              horizontalSpacer,
             ],
           ),
         );
@@ -139,46 +93,53 @@ class RecordTagFilter extends ListSubfilterView {
     );
   }
 
-  /// Creates a single tag filter for given [identifier].
-  ///
-  /// [icon] and the [activeBGColor] can be set.
-  Widget _createTagFilter(String identifier, String label, IconData icon) {
-    return Consumer<RecordTagFilterViewModel>(
-      builder: (context, vm, child) {
-        var isFolderView =
-            identifier == ID3TagFilters.date &&
-            (filter as ID3TagFilter).isGrouped;
-        final isActive = vm.tagFilter.isNotEmpty(identifier);
-        final brightness = Theme.of(context).brightness;
-        final isDarkMode = brightness == Brightness.dark;
-        var activeColor = isDarkMode ? Colors.black54 : Colors.white;
-        return isFolderView
-            ? Container()
-            : InputChip(
-                side: BorderSide.none,
-                label: Text(label),
-                labelStyle: isActive ? TextStyle(color: activeColor) : null,
-                backgroundColor: isActive
-                    ? Theme.of(context).colorScheme.secondary
-                    : Theme.of(context).colorScheme.outlineVariant,
-                avatar: Icon(
-                  icon,
-                  color: isActive
-                      ? activeColor
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                deleteIconColor: isActive ? activeColor : null,
-                onPressed: () => identifier == ID3TagFilters.date
-                    ? _handleDateFilter(context, vm)
-                    : identifier == ID3TagFilters.folderView
-                    ? _handleFolderFilter(context, vm)
-                    : _handleFilter(identifier, context, vm),
-                onDeleted: vm.tagFilter.isNotEmpty(identifier)
-                    ? () => {vm.clear(identifier)}
-                    : null,
-              );
-      },
+  /// Creates the filter tag of the given [identifier].
+  Widget _tag(
+    BuildContext context,
+    RecordTagFilterViewModel vm,
+    String identifier,
+    String label,
+    IconData icon,
+  ) {
+    final isActive = vm.tagFilter.isNotEmpty(identifier);
+    return FilterTagChip(
+      label: label,
+      icon: icon,
+      active: isActive,
+      excluded: vm.tagFilter.isInverted(identifier),
+      value: isActive ? _value(context, vm, identifier) : null,
+      onPressed: () => identifier == ID3TagFilters.date
+          ? _handleDateFilter(context, vm, label)
+          : identifier == ID3TagFilters.folderView
+          ? _handleFolderFilter(context, vm)
+          : _handleFilter(identifier, context, vm, label),
+      onCleared: () => vm.clear(identifier),
     );
+  }
+
+  /// Returns the chosen value of the active filter [identifier]: the date
+  /// range or the number of chosen values.
+  String? _value(
+    BuildContext context,
+    RecordTagFilterViewModel vm,
+    String identifier,
+  ) {
+    final tagFilter = vm.tagFilter;
+    if (identifier == ID3TagFilters.date) {
+      final format = DateFormat.yMd(AppLocalizations.of(context)!.localeName);
+      final start = tagFilter.startDate;
+      final end = tagFilter.endDate;
+      if (start == null || end == null) {
+        return null;
+      }
+
+      return start == end
+          ? format.format(start)
+          : '${format.format(start)} – ${format.format(end)}';
+    }
+
+    final values = tagFilter[identifier];
+    return values is List && values.isNotEmpty ? '${values.length}' : null;
   }
 
   /// Updates the folder view tag.
@@ -194,11 +155,12 @@ class RecordTagFilter extends ListSubfilterView {
   Future _handleDateFilter(
     BuildContext context,
     RecordTagFilterViewModel vm,
+    String title,
   ) async {
     var dateUpdated = await showDateRangeDialog(context, [
       vm.tagFilter.startDate,
       vm.tagFilter.endDate,
-    ]);
+    ], title: title);
 
     if (dateUpdated == null || dateUpdated.isEmpty) {
       return;
@@ -215,22 +177,26 @@ class RecordTagFilter extends ListSubfilterView {
     String identifier,
     BuildContext context,
     RecordTagFilterViewModel vm,
+    String title,
   ) async {
     var selectedValues = await showDialog(
       barrierDismissible: false,
       context: context,
       builder: (BuildContext context) {
         return AsyncSelectListDialog(
+          title: title,
           loadData: ({filter, offset, take}) =>
               vm.load(identifier, filter: filter, offset: offset, take: take),
           initialSelected: vm.tagFilter[identifier],
+          initialExcluded: vm.tagFilter.isInverted(identifier),
         );
       },
     );
-    if (selectedValues == null) {
+    if (selectedValues is! (List<dynamic>, bool)) {
       return;
     }
 
-    vm.updateFilter(identifier, selectedValues);
+    final (values, excluded) = selectedValues;
+    vm.updateFilter(identifier, values, inverted: excluded);
   }
 }

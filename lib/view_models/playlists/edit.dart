@@ -1,17 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mml_app/components/progress_indicator.dart';
-import 'package:mml_app/models/playlist.dart';
-import 'package:mml_app/services/db.dart';
-import 'package:mml_app/services/messenger.dart';
-import 'package:mml_app/services/router.dart';
-import 'package:mml_app/l10n/mml_app_localizations.dart';
-import 'package:mml_app/view_models/playlists/states.dart';
+import 'package:mml_app/view_models/common/disposable_notifier.dart';
+import 'package:mml_app/view_models/common/init_once.dart';
+import 'package:mml_app/models/playlists/playlist.dart';
+import 'package:mml_app/services/db/playlist_db.dart';
+import 'package:mml_app/services/common/messenger.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// ViewModel of the create/edit dialog for playlists.
-class PlaylistEditDialogViewModel extends ChangeNotifier {
-  /// [DBService] that handles the requests to the database.
-  final DBService _service = DBService.getInstance();
+class PlaylistEditDialogViewModel extends ChangeNotifier
+    with DisposableNotifier, InitOnce {
+  /// [PlaylistDBService] that handles the requests to the database.
+  final PlaylistDBService _service = PlaylistDBService.getInstance();
 
   /// Key of the user edit form.
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -19,14 +18,8 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
   /// Name of name field in the errors response.
   final String nameField = 'Name';
 
-  /// Current build context.
-  late BuildContext _context;
-
   /// Playlist model for creation or modification.
   late Playlist playlist;
-
-  /// Locales of the application.
-  late AppLocalizations locales;
 
   /// Flag that indicates whether the playlist is successful loaded.
   bool playlistLoadedSuccessfully = false;
@@ -35,11 +28,12 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
   Map<String, List<String>> errors = {};
 
   /// Initializes the ViewModel and loads the user with the given [playlistId] or
-  /// creates an new playlist model if the id is not passed.
-  Future<bool> init(BuildContext context, int? playlistId) async {
-    locales = AppLocalizations.of(context)!;
-    _context = context;
+  /// creates an new playlist model if the id is not passed. Repeated calls
+  /// return the first result.
+  Future<bool> init(BuildContext context, int? playlistId) =>
+      initOnce(context, () => _initialize(context, playlistId));
 
+  Future<bool> _initialize(BuildContext context, int? playlistId) async {
     if (playlistId == null) {
       return Future.microtask(() {
         playlist = Playlist();
@@ -49,7 +43,7 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
       });
     }
 
-    var nav = Navigator.of(_context);
+    var nav = Navigator.of(context);
     playlist = await _service.getPlaylist(playlistId);
     if (playlist.id == null) {
       var messenger = MessengerService.getInstance();
@@ -76,26 +70,28 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
     errors.remove(fieldName);
   }
 
-  /// Saves (creates or updates) the playlist and closes the playlist dialog on success.
-  void savePlaylist() async {
-    var nav = Navigator.of(_context);
+  /// Whether the playlist is being saved; the save button shows the progress.
+  bool saving = false;
 
-    showProgressIndicator();
-
-    if (!playlistLoadedSuccessfully || !formKey.currentState!.validate()) {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-      return;
+  /// Saves (creates or updates) the playlist and returns whether it was saved.
+  Future<bool> savePlaylist() async {
+    if (saving ||
+        !playlistLoadedSuccessfully ||
+        !formKey.currentState!.validate()) {
+      return false;
     }
 
     formKey.currentState!.save();
+    saving = true;
+    notifyListeners();
 
-    var shouldClose = false;
+    var saved = false;
 
     try {
       await (playlist.id != null
           ? _service.updatePlaylist(playlist)
           : _service.createPlaylist(playlist));
-      shouldClose = true;
+      saved = true;
     } on DatabaseException catch (e) {
       if (e.isUniqueConstraintError()) {
         errors = Map.from({
@@ -106,12 +102,12 @@ class PlaylistEditDialogViewModel extends ChangeNotifier {
         formKey.currentState!.validate();
       }
     } finally {
-      RouterService.getInstance().navigatorKey.currentState!.pop();
-
-      if (shouldClose) {
-        nav.pop(EditState.save);
+      saving = false;
+      if (!saved) {
+        notifyListeners();
       }
     }
+    return saved;
   }
 
   /// Adds errors from backend for passed [fieldName] to the [error] string
